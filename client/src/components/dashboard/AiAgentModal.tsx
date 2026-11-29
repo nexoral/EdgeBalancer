@@ -28,6 +28,10 @@ const TOOL_LABELS: Record<string, string> = {
   web_search: 'Googling the fix like a senior developer',
   fetch_url: 'Reading that webpage line by line',
   compact_chat: 'Cutting the extra weight from our chat',
+  count_tokens: 'Counting every token in our chat',
+  get_analytics: 'Crunching your traffic and error numbers',
+  get_health_status: 'Checking the pulse of your origins',
+  restart_origin_health: 'Giving that origin a fresh health check',
   get_current_plan: 'Checking your current plan and limits',
   list_payments: 'Flipping through your payment receipts',
   list_sessions: 'Scrolling through your deployment history',
@@ -825,14 +829,12 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
 
   if (!isOpen) return null;
 
-  const inputLocked = !finished || run.outcome === 'failure' || followUpUsed;
+  const inputLocked = !finished || followUpUsed;
   const placeholder = !finished
     ? 'AI Agent is executing…'
-    : run.outcome === 'failure'
-      ? 'Run stopped — start a new conversation to try again.'
-      : followUpUsed
-        ? 'Follow-up used — start a new conversation to continue.'
-        : 'Reply, give new instructions, or close when done… (Enter to send)';
+    : followUpUsed
+      ? 'Follow-up used — start a new conversation to continue.'
+      : 'Reply, give new instructions, or close when done… (Enter to send)';
 
   const handleSendReply = (text: string) => {
     onReply(text);

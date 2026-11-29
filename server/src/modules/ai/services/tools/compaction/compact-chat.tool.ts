@@ -1,7 +1,7 @@
 import { tool } from '@langchain/core/tools';
 import type { StructuredToolInterface } from '@langchain/core/tools';
-import { ok } from './shared';
-import type { ToolContext } from './types';
+import { ok } from '../shared';
+import type { ToolContext } from '../types';
 
 export function compactChatTool(ctx: ToolContext): StructuredToolInterface {
   return tool(

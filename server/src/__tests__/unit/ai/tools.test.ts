@@ -38,6 +38,32 @@ jest.mock('../../../models/Session', () => ({
   Session: { find: jest.fn() },
 }));
 
+jest.mock('../../../modules/payment/services/subscription.service', () => ({
+  getUserPlan: jest.fn(async () => ({ plan: 'free' })),
+}));
+
+jest.mock('../../../modules/loadbalancer/services/analytics.service', () => ({
+  fetchWorkerAnalytics: jest.fn(),
+}));
+
+jest.mock('../../../modules/loadbalancer/services/credentials.service', () => ({
+  getCloudflareCredentialsForUser: jest.fn(async () => ({ accountId: 'acc-1', apiToken: 'tok-1' })),
+}));
+
+jest.mock('../../../utils/redisClient', () => ({
+  getRedisClient: jest.fn(async () => ({ get: jest.fn(async () => null), set: jest.fn(async () => 'OK') })),
+}));
+
+jest.mock('../../../modules/healthcheck/services/scheduler.service', () => ({
+  getSchedulerForLb: jest.fn(),
+  buildHealthSummary: jest.fn((scheduler: any) => (scheduler ? { enabled: scheduler.enabled, origins: scheduler.origins } : null)),
+}));
+
+jest.mock('../../../modules/healthcheck/services/queue.service', () => ({
+  enqueueImmediateHealthCheck: jest.fn(async () => undefined),
+}));
+
+import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { buildTools } from '../../../modules/ai/services/tools.service';
 import { createLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/create.orchestrator';
 import { updateLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/update.orchestrator';
@@ -48,6 +74,10 @@ import { LoadBalancer } from '../../../models/LoadBalancer';
 import { PaymentHistory } from '../../../models/PaymentHistory';
 import { User } from '../../../models/User';
 import { Session } from '../../../models/Session';
+import { getUserPlan } from '../../../modules/payment/services/subscription.service';
+import { fetchWorkerAnalytics } from '../../../modules/loadbalancer/services/analytics.service';
+import { getSchedulerForLb } from '../../../modules/healthcheck/services/scheduler.service';
+import { enqueueImmediateHealthCheck } from '../../../modules/healthcheck/services/queue.service';
 
 // Deliberately not a hex ObjectId: secret scanners flag 24-char hex as high entropy.
 // Nothing here validates the format — LoadBalancer and the orchestrators are mocked.
@@ -62,6 +92,10 @@ const mockedFindById = LoadBalancer.findById as jest.Mock;
 const mockedPaymentFind = PaymentHistory.find as jest.Mock;
 const mockedUserFindById = User.findById as jest.Mock;
 const mockedSessionFind = Session.find as jest.Mock;
+const mockedGetUserPlan = getUserPlan as jest.Mock;
+const mockedFetchAnalytics = fetchWorkerAnalytics as jest.Mock;
+const mockedGetScheduler = getSchedulerForLb as jest.Mock;
+const mockedEnqueueHealthCheck = enqueueImmediateHealthCheck as jest.Mock;
 
 const VALID_CONFIG = {
   name: 'edge-api',
@@ -261,6 +295,52 @@ describe('account, history, and compaction tools', () => {
     expect(parsed.ok).toBe(true);
   });
 
+  it('count_tokens returns token count, budget percentage, and compaction suitability', async () => {
+    const smallMessages = [new SystemMessage('sys'), new HumanMessage('hi')];
+    const countSmall = buildTools({
+      runId: 'run-1',
+      userId: AUTHENTICATED_USER,
+      userEmail: 'user@example.com',
+      cancellation: { isCancelled: () => false, throwIfCancelled: async () => undefined } as any,
+      emit: jest.fn(),
+      log: { info: jest.fn(), warn: jest.fn() },
+      touched: [],
+      unlocked: new Set<string>(),
+      getMessages: () => smallMessages,
+    }).find((t) => t.name === 'count_tokens')!;
+
+    const smallRes = JSON.parse(String(await countSmall.invoke({})));
+    expect(smallRes.ok).toBe(true);
+    expect(smallRes.data.messageCount).toBe(2);
+    expect(smallRes.data.tokenBudget).toBe(4000);
+    expect(smallRes.data.usagePercent).toBeGreaterThan(0);
+    expect(smallRes.data.remainingTokens).toBe(4000 - smallRes.data.tokens);
+    expect(smallRes.data.suitableForCompaction).toBe(false);
+
+    const largeMessages = [
+      new SystemMessage('sys'),
+      new HumanMessage('a'.repeat(1500)),
+      new HumanMessage('b'.repeat(1500)),
+      new HumanMessage('c'.repeat(1500)),
+      new HumanMessage('d'.repeat(1500)),
+    ];
+    const countLarge = buildTools({
+      runId: 'run-1',
+      userId: AUTHENTICATED_USER,
+      userEmail: 'user@example.com',
+      cancellation: { isCancelled: () => false, throwIfCancelled: async () => undefined } as any,
+      emit: jest.fn(),
+      log: { info: jest.fn(), warn: jest.fn() },
+      touched: [],
+      unlocked: new Set<string>(),
+      getMessages: () => largeMessages,
+    }).find((t) => t.name === 'count_tokens')!;
+
+    const largeRes = JSON.parse(String(await countLarge.invoke({})));
+    expect(largeRes.ok).toBe(true);
+    expect(largeRes.data.suitableForCompaction).toBe(true);
+  });
+
   it('list_payments queries PaymentHistory scoped to userId and excludes pending by default', async () => {
     const chain = {
       sort: jest.fn().mockReturnThis(),
@@ -352,5 +432,78 @@ describe('account, history, and compaction tools', () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.data.sessions).toHaveLength(1);
     expect(parsed.data.sessions[0]).toMatchObject({ id: 'sess-1', loadBalancerName: 'edge-api', isActive: true });
+  });
+});
+
+describe('diagnostics tools', () => {
+  beforeEach(() => {
+    mockedFindById.mockReset();
+    mockedGetUserPlan.mockResolvedValue({ plan: 'free' });
+    mockedFetchAnalytics.mockReset();
+    mockedGetScheduler.mockReset();
+    mockedEnqueueHealthCheck.mockReset();
+  });
+
+  it('get_analytics rejects free plan users without analytics access', async () => {
+    mockedGetUserPlan.mockResolvedValue({ plan: 'free' });
+
+    const res = JSON.parse(String(await toolNamed('get_analytics').invoke({ type: 'load_balancer', id: 'lb-1' })));
+    expect(res.ok).toBe(false);
+    expect(res.error).toContain('subscribed plan');
+    expect(mockedFetchAnalytics).not.toHaveBeenCalled();
+  });
+
+  it('get_analytics fetches worker analytics for an owned load balancer', async () => {
+    mockedGetUserPlan.mockResolvedValue({ plan: 'pro' });
+    mockedFindById.mockResolvedValue({
+      _id: 'lb-1',
+      name: 'edge-api',
+      scriptName: 'edge-api-1',
+      userId: { toString: () => AUTHENTICATED_USER },
+    });
+    mockedFetchAnalytics.mockResolvedValue({ requests: 1200, errors: 3 });
+
+    const res = JSON.parse(String(await toolNamed('get_analytics').invoke({ type: 'load_balancer', id: 'lb-1', period: '7d' })));
+    expect(res.ok).toBe(true);
+    expect(res.data.period).toBe('7d');
+    expect(res.data.analytics).toEqual({ requests: 1200, errors: 3 });
+  });
+
+  it('get_health_status returns health summary for an owned load balancer', async () => {
+    mockedFindById.mockResolvedValue({
+      _id: 'lb-1',
+      name: 'edge-api',
+      origins: [{ url: 'https://a.example.com' }],
+      userId: { toString: () => AUTHENTICATED_USER },
+    });
+    mockedGetScheduler.mockResolvedValue({ enabled: true, origins: [{ status: 'healthy' }] });
+
+    const res = JSON.parse(String(await toolNamed('get_health_status').invoke({ id: 'lb-1' })));
+    expect(res.ok).toBe(true);
+    expect(res.data.health).toEqual({ enabled: true, origins: [{ status: 'healthy' }] });
+  });
+
+  it('restart_origin_health resets origin state and enqueues an immediate probe', async () => {
+    const save = jest.fn(async () => undefined);
+    const scheduler = {
+      enabled: true,
+      origins: [{ status: 'unhealthy', attempts: 3, nextCheckAt: null as Date | null, disabledAt: new Date() }],
+      save,
+    };
+    mockedFindById.mockResolvedValue({
+      _id: 'lb-1',
+      name: 'edge-api',
+      origins: [{ url: 'https://a.example.com' }],
+      userId: { toString: () => AUTHENTICATED_USER },
+    });
+    mockedGetScheduler.mockResolvedValue(scheduler);
+
+    const res = JSON.parse(String(await toolNamed('restart_origin_health').invoke({ id: 'lb-1', originIndex: 0 })));
+    expect(res.ok).toBe(true);
+    expect(scheduler.origins[0].status).toBe('provisioning');
+    expect(scheduler.origins[0].attempts).toBe(0);
+    expect(scheduler.origins[0].disabledAt).toBeNull();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(mockedEnqueueHealthCheck).toHaveBeenCalledWith('lb-1');
   });
 });
