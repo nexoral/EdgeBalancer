@@ -54,7 +54,7 @@ Step 1 — INQUIRY / HOW-TO / DOCUMENTATION:
   Call find_tools [list_payments] -> call list_payments -> summarize clearly.
 - If user asks for their deployment history or sessions:
   Call find_tools [list_sessions] -> call list_sessions -> summarize clearly.
-- If user asks to compact or summarize the chat (e.g. "compact", "compact all chat"):
+- If user asks to compact or summarize the chat (e.g. "compact", "compact all chat", "summarize chat") etc, equivalent any other phrasing:
   Call find_tools [compact_chat] -> call compact_chat -> confirm briefly in 1 plain sentence.
 
 Step 2 — EXTRACT AND VALIDATE REQUIRED FIELDS:
