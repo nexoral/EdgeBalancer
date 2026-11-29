@@ -4,6 +4,7 @@ import { collectLbTools } from './lb';
 import { collectGatewayTools } from './gateway';
 import { collectAccountTools } from './account';
 import { collectCompactionTools } from './compaction';
+import { collectDiagnosticsTools } from './diagnostics';
 import { searchKnowledgeBaseTool } from './search-knowledge-base.tool';
 
 /** Loading one of these is the model stating it means to change something. */
@@ -13,6 +14,7 @@ export const MUTATING_TOOL_NAMES = [
   'delete_load_balancer',
   'pause_load_balancer',
   'resume_load_balancer',
+  'restart_origin_health',
   'create_gateway',
   'update_gateway',
   'delete_gateway',
@@ -26,6 +28,7 @@ export function collectDomainTools(ctx: ToolContext): StructuredToolInterface[] 
     ...collectGatewayTools(ctx),
     ...collectAccountTools(ctx),
     ...collectCompactionTools(ctx),
+    ...collectDiagnosticsTools(ctx),
     searchKnowledgeBaseTool(ctx),
   ];
 }
