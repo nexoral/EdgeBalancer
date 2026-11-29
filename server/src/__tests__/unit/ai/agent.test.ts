@@ -20,11 +20,13 @@ jest.mock('../../../modules/ai/services/conversation.service', () => ({
 }));
 
 import { createTrace, runAgent } from '../../../modules/ai/services/agent.service';
+import { compactHistory } from '../../../modules/ai/services/compaction.service';
 import { invokeWithFallback } from '../../../modules/ai/services/model-router.service';
 import { buildTools } from '../../../modules/ai/services/tools.service';
 import { saveConversation, loadConversation, deleteConversation } from '../../../modules/ai/services/conversation.service';
 
 const mockedInvoke = invokeWithFallback as jest.Mock;
+const mockedCompactHistory = compactHistory as jest.Mock;
 const mockedBuildTools = buildTools as jest.Mock;
 const mockedSaveConversation = saveConversation as jest.Mock;
 const mockedLoadConversation = loadConversation as jest.Mock;
@@ -470,5 +472,31 @@ describe('runAgent failure handling', () => {
 
     expect(mockedSaveConversation).toHaveBeenCalledTimes(1);
     expect(mockedSaveConversation).toHaveBeenCalledWith('user-1', 'conv-xyz', expect.any(Array));
+  });
+
+  it('compacts on the next iteration when compact_chat requests it even if under budget', async () => {
+    mockedCompactHistory.mockClear();
+    mockedBuildTools.mockImplementationOnce((ctx: any) => [
+      fakeTool('compact_chat', jest.fn(async () => {
+        ctx.requestCompaction?.();
+        return JSON.stringify({ ok: true, data: { message: 'Chat compaction scheduled.' } });
+      })),
+    ]);
+
+    mockedInvoke
+      .mockResolvedValueOnce(aiMessage([call('compact_chat')]))
+      .mockResolvedValueOnce(aiMessage([], 'Chat history has been compacted.'));
+
+    const result = await execute('compact all chat');
+
+    expect(result.outcome).toBe('success');
+    expect(result.message).toBe('Chat history has been compacted.');
+    expect(mockedCompactHistory).toHaveBeenCalledTimes(1);
+    expect(mockedCompactHistory).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.any(Object),
+      expect.any(Object),
+      expect.any(Function),
+    );
   });
 });

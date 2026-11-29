@@ -3,7 +3,7 @@ jest.mock('../../../modules/ai/services/model-router.service', () => ({
 }));
 
 import { AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
-import { compactHistory, estimateTokens, findOrphanIndex } from '../../../modules/ai/services/compaction.service';
+import { compactHistory, estimateTokens, findOrphanIndex, needsCompaction } from '../../../modules/ai/services/compaction.service';
 import { invokeWithFallback } from '../../../modules/ai/services/model-router.service';
 
 const mockedInvoke = invokeWithFallback as jest.Mock;
@@ -70,16 +70,15 @@ describe('findOrphanIndex', () => {
   });
 });
 
-describe('compactHistory', () => {
-  it('leaves a history under the token budget alone', async () => {
+describe('needsCompaction', () => {
+  it('returns false when history is under the token budget', () => {
     const messages = buildHistory(1, 1, 50);
 
-    const result = await compactHistory(messages, log, state());
-
-    expect(result.summarized).toBe(false);
-    expect(result.messages).toBe(messages);
-    expect(mockedInvoke).not.toHaveBeenCalled();
+    expect(needsCompaction(messages)).toBe(false);
   });
+});
+
+describe('compactHistory', () => {
 
   // The regression guard: this produced [system, summary, ToolMessage, …] from the eighth tool
   // call onward, which providers reject with a 400.

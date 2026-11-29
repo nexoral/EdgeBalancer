@@ -93,10 +93,6 @@ export async function compactHistory(
   state: RouterState,
   emit?: AiEmitter,
 ): Promise<CompactionResult> {
-  if (!needsCompaction(messages)) {
-    return { messages, summarized: false };
-  }
-
   if (findOrphanIndex(messages) !== -1) {
     return { messages, summarized: false };
   }

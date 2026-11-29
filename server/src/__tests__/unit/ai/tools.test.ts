@@ -26,6 +26,18 @@ jest.mock('../../../models/LoadBalancer', () => ({
   LoadBalancer: { findById: jest.fn() },
 }));
 
+jest.mock('../../../models/PaymentHistory', () => ({
+  PaymentHistory: { find: jest.fn() },
+}));
+
+jest.mock('../../../models/User', () => ({
+  User: { findById: jest.fn() },
+}));
+
+jest.mock('../../../models/Session', () => ({
+  Session: { find: jest.fn() },
+}));
+
 import { buildTools } from '../../../modules/ai/services/tools.service';
 import { createLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/create.orchestrator';
 import { updateLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/update.orchestrator';
@@ -33,6 +45,9 @@ import { deleteLoadBalancerOrchestrator } from '../../../modules/loadbalancer/or
 import { pauseLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/pause.orchestrator';
 import { resumeLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/resume.orchestrator';
 import { LoadBalancer } from '../../../models/LoadBalancer';
+import { PaymentHistory } from '../../../models/PaymentHistory';
+import { User } from '../../../models/User';
+import { Session } from '../../../models/Session';
 
 // Deliberately not a hex ObjectId: secret scanners flag 24-char hex as high entropy.
 // Nothing here validates the format — LoadBalancer and the orchestrators are mocked.
@@ -44,6 +59,9 @@ const mockedDelete = deleteLoadBalancerOrchestrator as jest.Mock;
 const mockedPause = pauseLoadBalancerOrchestrator as jest.Mock;
 const mockedResume = resumeLoadBalancerOrchestrator as jest.Mock;
 const mockedFindById = LoadBalancer.findById as jest.Mock;
+const mockedPaymentFind = PaymentHistory.find as jest.Mock;
+const mockedUserFindById = User.findById as jest.Mock;
+const mockedSessionFind = Session.find as jest.Mock;
 
 const VALID_CONFIG = {
   name: 'edge-api',
@@ -212,5 +230,127 @@ describe('destructive tools execute through their orchestrators', () => {
 
     expect(String(result)).toContain('not found');
     expect(mockedDelete).not.toHaveBeenCalled();
+  });
+});
+
+describe('account, history, and compaction tools', () => {
+  beforeEach(() => {
+    mockedPaymentFind.mockReset();
+    mockedUserFindById.mockReset();
+    mockedSessionFind.mockReset();
+  });
+
+  it('compact_chat schedules on-demand compaction via context callback', async () => {
+    const requestCompaction = jest.fn();
+    const compact = buildTools({
+      runId: 'run-1',
+      userId: AUTHENTICATED_USER,
+      userEmail: 'user@example.com',
+      cancellation: { isCancelled: () => false, throwIfCancelled: async () => undefined } as any,
+      emit: jest.fn(),
+      log: { info: jest.fn(), warn: jest.fn() },
+      touched: [],
+      unlocked: new Set<string>(),
+      requestCompaction,
+    }).find((t) => t.name === 'compact_chat')!;
+
+    const raw = await compact.invoke({});
+    const parsed = JSON.parse(String(raw));
+
+    expect(requestCompaction).toHaveBeenCalledTimes(1);
+    expect(parsed.ok).toBe(true);
+  });
+
+  it('list_payments queries PaymentHistory scoped to userId and excludes pending by default', async () => {
+    const chain = {
+      sort: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([
+        {
+          orderId: 'ord_1',
+          plan: 'pro',
+          amount: 199,
+          currency: 'INR',
+          status: 'SUCCESS',
+          paymentMethod: 'upi',
+          cfPaymentId: 'cf_1',
+          expiresAt: new Date('2027-01-01T00:00:00Z'),
+          createdAt: new Date('2026-11-01T00:00:00Z'),
+        },
+      ]),
+    };
+    mockedPaymentFind.mockReturnValue(chain);
+
+    const raw = await toolNamed('list_payments').invoke({});
+    const parsed = JSON.parse(String(raw));
+
+    expect(mockedPaymentFind).toHaveBeenCalledWith({
+      userId: AUTHENTICATED_USER,
+      status: { $ne: 'PENDING' },
+    });
+    expect(parsed.ok).toBe(true);
+    expect(parsed.data.payments).toHaveLength(1);
+    expect(parsed.data.payments[0]).toMatchObject({ orderId: 'ord_1', plan: 'pro', status: 'SUCCESS' });
+  });
+
+  it('get_current_plan resolves current plan and limits for userId', async () => {
+    mockedUserFindById.mockReturnValue({
+      populate: jest.fn().mockResolvedValue({
+        _id: AUTHENTICATED_USER,
+        name: 'Test User',
+        email: 'user@example.com',
+        username: 'testuser',
+        passkeys: [],
+        totpDevices: [],
+        paymentId: {
+          plan: 'pro',
+          expiresAt: new Date(Date.now() + 86400 * 1000 * 30),
+        },
+        hasEverSubscribed: true,
+      }),
+    });
+
+    const raw = await toolNamed('get_current_plan').invoke({});
+    const parsed = JSON.parse(String(raw));
+
+    expect(mockedUserFindById).toHaveBeenCalledWith(AUTHENTICATED_USER);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.data.plan).toBe('pro');
+    expect(parsed.data.isPro).toBe(true);
+    expect(parsed.data.limits).toBeDefined();
+  });
+
+  it('list_sessions queries Session excluding worker script content and applies filter', async () => {
+    const chain = {
+      select: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([
+        {
+          _id: 'sess-1',
+          loadBalancerName: 'edge-api',
+          domain: 'example.com',
+          subdomain: 'api',
+          strategy: 'round-robin',
+          actionType: 'create',
+          isActive: true,
+        },
+      ]),
+    };
+    mockedSessionFind.mockReturnValue(chain);
+
+    const raw = await toolNamed('list_sessions').invoke({ filter: 'active', limit: 10 });
+    const parsed = JSON.parse(String(raw));
+
+    expect(mockedSessionFind).toHaveBeenCalledWith({
+      userId: AUTHENTICATED_USER,
+      isActive: true,
+    });
+    expect(chain.select).toHaveBeenCalledWith('-content');
+    expect(chain.limit).toHaveBeenCalledWith(10);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.data.sessions).toHaveLength(1);
+    expect(parsed.data.sessions[0]).toMatchObject({ id: 'sess-1', loadBalancerName: 'edge-api', isActive: true });
   });
 });
