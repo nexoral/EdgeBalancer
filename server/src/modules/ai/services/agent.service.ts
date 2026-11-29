@@ -96,6 +96,7 @@ export async function runAgent(params: {
     requestCompaction: () => {
       compactionRequested = true;
     },
+    getMessages: () => messages,
   });
   const toolsByName = new Map(tools.map((t) => [t.name, t]));
 

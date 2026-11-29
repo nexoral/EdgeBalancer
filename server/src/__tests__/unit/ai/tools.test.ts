@@ -38,6 +38,7 @@ jest.mock('../../../models/Session', () => ({
   Session: { find: jest.fn() },
 }));
 
+import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { buildTools } from '../../../modules/ai/services/tools.service';
 import { createLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/create.orchestrator';
 import { updateLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/update.orchestrator';
@@ -259,6 +260,52 @@ describe('account, history, and compaction tools', () => {
 
     expect(requestCompaction).toHaveBeenCalledTimes(1);
     expect(parsed.ok).toBe(true);
+  });
+
+  it('count_tokens returns token count, budget percentage, and compaction suitability', async () => {
+    const smallMessages = [new SystemMessage('sys'), new HumanMessage('hi')];
+    const countSmall = buildTools({
+      runId: 'run-1',
+      userId: AUTHENTICATED_USER,
+      userEmail: 'user@example.com',
+      cancellation: { isCancelled: () => false, throwIfCancelled: async () => undefined } as any,
+      emit: jest.fn(),
+      log: { info: jest.fn(), warn: jest.fn() },
+      touched: [],
+      unlocked: new Set<string>(),
+      getMessages: () => smallMessages,
+    }).find((t) => t.name === 'count_tokens')!;
+
+    const smallRes = JSON.parse(String(await countSmall.invoke({})));
+    expect(smallRes.ok).toBe(true);
+    expect(smallRes.data.messageCount).toBe(2);
+    expect(smallRes.data.tokenBudget).toBe(4000);
+    expect(smallRes.data.usagePercent).toBeGreaterThan(0);
+    expect(smallRes.data.remainingTokens).toBe(4000 - smallRes.data.tokens);
+    expect(smallRes.data.suitableForCompaction).toBe(false);
+
+    const largeMessages = [
+      new SystemMessage('sys'),
+      new HumanMessage('a'.repeat(1500)),
+      new HumanMessage('b'.repeat(1500)),
+      new HumanMessage('c'.repeat(1500)),
+      new HumanMessage('d'.repeat(1500)),
+    ];
+    const countLarge = buildTools({
+      runId: 'run-1',
+      userId: AUTHENTICATED_USER,
+      userEmail: 'user@example.com',
+      cancellation: { isCancelled: () => false, throwIfCancelled: async () => undefined } as any,
+      emit: jest.fn(),
+      log: { info: jest.fn(), warn: jest.fn() },
+      touched: [],
+      unlocked: new Set<string>(),
+      getMessages: () => largeMessages,
+    }).find((t) => t.name === 'count_tokens')!;
+
+    const largeRes = JSON.parse(String(await countLarge.invoke({})));
+    expect(largeRes.ok).toBe(true);
+    expect(largeRes.data.suitableForCompaction).toBe(true);
   });
 
   it('list_payments queries PaymentHistory scoped to userId and excludes pending by default', async () => {

@@ -3,7 +3,7 @@ import type { ToolContext } from './types';
 import { collectLbTools } from './lb';
 import { collectGatewayTools } from './gateway';
 import { collectAccountTools } from './account';
-import { compactChatTool } from './compact-chat.tool';
+import { collectCompactionTools } from './compaction';
 import { searchKnowledgeBaseTool } from './search-knowledge-base.tool';
 
 /** Loading one of these is the model stating it means to change something. */
@@ -25,7 +25,7 @@ export function collectDomainTools(ctx: ToolContext): StructuredToolInterface[] 
     ...collectLbTools(ctx),
     ...collectGatewayTools(ctx),
     ...collectAccountTools(ctx),
-    compactChatTool(ctx),
+    ...collectCompactionTools(ctx),
     searchKnowledgeBaseTool(ctx),
   ];
 }
