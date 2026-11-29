@@ -826,14 +826,12 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
 
   if (!isOpen) return null;
 
-  const inputLocked = !finished || run.outcome === 'failure' || followUpUsed;
+  const inputLocked = !finished || followUpUsed;
   const placeholder = !finished
     ? 'AI Agent is executing…'
-    : run.outcome === 'failure'
-      ? 'Run stopped — start a new conversation to try again.'
-      : followUpUsed
-        ? 'Follow-up used — start a new conversation to continue.'
-        : 'Reply, give new instructions, or close when done… (Enter to send)';
+    : followUpUsed
+      ? 'Follow-up used — start a new conversation to continue.'
+      : 'Reply, give new instructions, or close when done… (Enter to send)';
 
   const handleSendReply = (text: string) => {
     onReply(text);
