@@ -82,8 +82,21 @@ export async function runAgent(params: {
 
   log.info(`prompt: ${history[history.length - 1]?.content ?? ''} (${history.length} turn(s))`);
 
+  let compactionRequested = false;
   const unlocked = new Set<string>([TOOL_FINDER]);
-  const tools = buildTools({ runId, userId, userEmail, cancellation, emit, log, touched: loadBalancers, unlocked });
+  const tools = buildTools({
+    runId,
+    userId,
+    userEmail,
+    cancellation,
+    emit,
+    log,
+    touched: loadBalancers,
+    unlocked,
+    requestCompaction: () => {
+      compactionRequested = true;
+    },
+  });
   const toolsByName = new Map(tools.map((t) => [t.name, t]));
 
   const loadInitialMessages = async (): Promise<BaseMessage[]> => {
@@ -207,7 +220,8 @@ export async function runAgent(params: {
       : tools.filter((t) => unlocked.has(t.name));
     log.info(`${rcaMode ? 'rca' : 'iteration'} ${rcaMode ? rcaStep : iteration - 1} — bound ${bound.length}/${tools.length}: ${bound.map((t) => t.name).join(', ')}`);
 
-    if (needsCompaction(messages)) {
+    if (needsCompaction(messages) || compactionRequested) {
+      compactionRequested = false;
       const { messages: compacted, summarized } = await compactHistory(messages, log, routerState, emit);
       if (summarized) {
         messages = compacted;

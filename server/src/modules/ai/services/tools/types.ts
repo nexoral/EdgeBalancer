@@ -13,4 +13,6 @@ export interface ToolContext {
   touched: unknown[];
   /** Tool names find_tools has loaded; the agent loop binds only these plus find_tools. */
   unlocked: Set<string>;
+  /** Signals the agent loop to compact conversation history before the next model call. */
+  requestCompaction?: () => void;
 }

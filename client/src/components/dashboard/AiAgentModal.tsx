@@ -27,6 +27,10 @@ const TOOL_LABELS: Record<string, string> = {
   resume_gateway: 'Opening the gate back up for traffic',
   web_search: 'Googling the fix like a senior developer',
   fetch_url: 'Reading that webpage line by line',
+  compact_chat: 'Cutting the extra weight from our chat',
+  get_current_plan: 'Checking your current plan and limits',
+  list_payments: 'Flipping through your payment receipts',
+  list_sessions: 'Scrolling through your deployment history',
 };
 
 const labelFor = (tool: string) => TOOL_LABELS[tool] ?? tool.replace(/_/g, ' ');
