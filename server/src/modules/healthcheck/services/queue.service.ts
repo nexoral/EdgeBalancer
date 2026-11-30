@@ -12,7 +12,10 @@ let worker: Worker | null = null;
 
 const getQueue = (): Queue => {
   if (!queue) {
-    queue = new Queue(QUEUE_NAME, { connection: redisConnectionForBullMQ() });
+    queue = new Queue(QUEUE_NAME, {
+      connection: redisConnectionForBullMQ(),
+      defaultJobOptions: { removeOnComplete: true, removeOnFail: true },
+    });
   }
   return queue;
 };
