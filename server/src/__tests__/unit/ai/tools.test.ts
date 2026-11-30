@@ -296,7 +296,7 @@ describe('account, history, and compaction tools', () => {
   });
 
   it('count_tokens returns token count, budget percentage, and compaction suitability', async () => {
-    const smallMessages = [new SystemMessage('sys'), new HumanMessage('hi')];
+    const smallMessages = [new SystemMessage('s'.repeat(4000)), new HumanMessage('hi')];
     const countSmall = buildTools({
       runId: 'run-1',
       userId: AUTHENTICATED_USER,
@@ -312,6 +312,7 @@ describe('account, history, and compaction tools', () => {
     const smallRes = JSON.parse(String(await countSmall.invoke({})));
     expect(smallRes.ok).toBe(true);
     expect(smallRes.data.messageCount).toBe(2);
+    expect(smallRes.data.tokens).toBeLessThan(20);
     expect(smallRes.data.tokenBudget).toBe(4000);
     expect(smallRes.data.usagePercent).toBeGreaterThan(0);
     expect(smallRes.data.remainingTokens).toBe(4000 - smallRes.data.tokens);
@@ -319,10 +320,11 @@ describe('account, history, and compaction tools', () => {
 
     const largeMessages = [
       new SystemMessage('sys'),
-      new HumanMessage('a'.repeat(1500)),
-      new HumanMessage('b'.repeat(1500)),
-      new HumanMessage('c'.repeat(1500)),
-      new HumanMessage('d'.repeat(1500)),
+      new HumanMessage('a'.repeat(1000)),
+      new HumanMessage('b'.repeat(1000)),
+      new HumanMessage('c'.repeat(1000)),
+      new HumanMessage('d'.repeat(1000)),
+      new HumanMessage('e'.repeat(1000)),
     ];
     const countLarge = buildTools({
       runId: 'run-1',

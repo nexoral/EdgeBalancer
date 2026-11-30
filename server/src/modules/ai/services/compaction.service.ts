@@ -43,8 +43,10 @@ const tokensOf = (message: BaseMessage): number => {
   return Math.ceil((textLength(message.content) + calls) / 4) + PER_MESSAGE_OVERHEAD;
 };
 
-export const estimateTokens = (messages: BaseMessage[]): number =>
-  messages.reduce((total, message) => total + tokensOf(message), 0);
+export const estimateTokens = (messages: BaseMessage[]): number => {
+  const compactable = messages.filter((m) => !(m instanceof SystemMessage));
+  return compactable.reduce((total, message) => total + tokensOf(message), 0);
+};
 
 export const needsCompaction = (messages: BaseMessage[]): boolean =>
   estimateTokens(messages) > TOKEN_BUDGET;
