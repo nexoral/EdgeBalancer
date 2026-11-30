@@ -185,6 +185,10 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
         title: '[FEAT:MCP_SERVER] Model Context Protocol (MCP) Server & Supported Clients (mcp, claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
         description: 'EdgeBalancer provides a native Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp (configured in the Control Plane under MCP Access). Supported clients include Claude Code, Codex, OpenCode, Antigravity (AGY), Cline, Kiro CLI, and Cursor. It exposes 15 tools across Traffic Balancers (list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer), Edge Gateways (list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway), and Cloudflare Zones (list_zones).',
       },
+      {
+        title: '[FEAT:MCP_CLIENTS] Exact MCP Client Setup Commands & Configs (claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
+        description: 'How to connect each MCP client to https://apiedge.nexoral.in/mcp: Claude Code -> `claude mcp add edgebalancer --transport http https://apiedge.nexoral.in/mcp`; Codex -> `codex mcp add edgebalancer --url https://apiedge.nexoral.in/mcp` then `codex mcp login edgebalancer` (or TOML [mcp_servers.edgebalancer]); Kiro CLI -> `kiro-cli mcp add edgebalancer --url https://apiedge.nexoral.in/mcp`; OpenCode -> `{"mcp":{"edgebalancer":{"type":"http","url":"https://apiedge.nexoral.in/mcp"}}}`; Antigravity (AGY) -> `{"mcpServers":{"edgebalancer":{"serverUrl":"https://apiedge.nexoral.in/mcp"}}}`; Cline -> `{"mcpServers":{"edgebalancer":{"type":"streamableHttp","url":"https://apiedge.nexoral.in/mcp"}}}`; Cursor -> `{"mcpServers":{"edgebalancer":{"url":"https://apiedge.nexoral.in/mcp"}}}`.',
+      },
     ],
     edge_infrastructure: [
       {
