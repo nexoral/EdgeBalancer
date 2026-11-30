@@ -32,16 +32,16 @@ export const Sidebar = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const items = [
-    { id: 'overview', icon: 'Grid', label: 'Overview' },
-    { id: 'balancers', icon: 'Layers', label: 'Load Balancers' },
-    { id: 'gateways', icon: 'Globe', label: 'API Gateways' },
-    { id: 'sessions', icon: 'History', label: 'Deployment History' },
-    { id: 'ai-runs', icon: 'Zap', label: 'AI Runs' },
-    { id: 'pro', icon: 'Crown', label: 'EdgeBalancer Pro' },
+    { id: 'overview', icon: 'Grid', label: 'Control Plane' },
+    { id: 'balancers', icon: 'Layers', label: 'Traffic Balancers' },
+    { id: 'gateways', icon: 'Globe', label: 'Edge Gateways' },
+    { id: 'sessions', icon: 'History', label: 'Deployments' },
+    { id: 'ai-runs', icon: 'Zap', label: 'Agent Traces' },
+    { id: 'pro', icon: 'Crown', label: 'Pro Plan' },
   ];
 
   const bottom = [
-    { id: 'payments', icon: 'CreditCard', label: 'Payment History' },
+    { id: 'payments', icon: 'CreditCard', label: 'Billing' },
     { id: 'settings', icon: 'Settings', label: 'Settings' },
   ];
 
