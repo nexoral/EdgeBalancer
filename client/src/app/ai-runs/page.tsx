@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { motion, MotionConfig } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -73,7 +74,15 @@ async function fetchRunDetail(runId: string): Promise<AiRunDetail> {
   return promise;
 }
 
-function AiRunDetailModal({ runId, onClose }: { runId: string; onClose: () => void }) {
+function AiRunDetailModal({
+  runId,
+  finalModel,
+  onClose,
+}: {
+  runId: string;
+  finalModel?: string | null;
+  onClose: () => void;
+}) {
   const [run, setRun] = useState<AiRunDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -92,95 +101,235 @@ function AiRunDetailModal({ runId, onClose }: { runId: string; onClose: () => vo
     return () => { cancelled = true; };
   }, [runId]);
 
+  const formattedModel = formatModelName(finalModel);
+  const isSuccess = run?.outcome === 'success';
+
   return (
     <Modal isOpen onClose={onClose} title="AI Run Details" size="lg">
-      {loading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
-          <div style={{
-            width: 28, height: 28, border: '3px solid var(--line)',
-            borderTopColor: 'var(--accent)', borderRadius: '50%',
-            animation: 'spin 0.9s linear infinite',
-          }} />
-        </div>
-      ) : !run ? (
-        <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-3)' }}>Run not found</div>
-      ) : (
-        <div className="no-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: 20, maxHeight: '70vh', overflowY: 'auto', scrollBehavior: 'smooth' }}>
-          {/* Header */}
-          <div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-              <span style={{
-                fontSize: 11, padding: '2px 8px', borderRadius: 4,
-                background: `${outcomeColor(run.outcome)}15`, color: outcomeColor(run.outcome),
-                fontWeight: 600, fontFamily: 'var(--mono)',
-              }}>
-                {outcomeLabel(run.outcome)}
-              </span>
-              <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{relativeTime(run.createdAt)}</span>
-              <span style={{ fontSize: 12, color: 'var(--text-3)' }}>· {formatDuration(run.durationMs)}</span>
-            </div>
-            {/* The thread below already opens with this prompt as its first bubble */}
-            {(!run.turns || run.turns.length === 0) && (
-              <div style={{
-                fontSize: 14, lineHeight: 1.6, padding: 14,
-                background: 'var(--bg-2)', borderRadius: 'var(--radius)',
-                border: '1px solid var(--line)', whiteSpace: 'pre-wrap',
-              }}>
-                {run.prompt}
-              </div>
-            )}
+      <MotionConfig reducedMotion="user">
+        {loading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '8px 0' }}>
+            <div style={{ height: 34, width: '60%', borderRadius: 'var(--radius)', background: 'var(--bg-2)' }} className="animate-pulse" />
+            <div style={{ height: 52, width: '45%', alignSelf: 'flex-end', borderRadius: 16, background: 'var(--bg-2)' }} className="animate-pulse" />
+            <div style={{ height: 84, width: '100%', borderRadius: 'var(--radius-lg)', background: 'var(--bg-2)' }} className="animate-pulse" />
           </div>
-
-          {/* Conversation — every clarification round-trip the run went through */}
-          {run.turns && run.turns.length > 0 && (
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: 'var(--text-2)' }}>Conversation</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {run.turns.map((turn, i) => (
-                  <div
-                    key={i}
+        ) : !run ? (
+          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-3)' }}>Run not found</div>
+        ) : (
+          <div
+            className="no-scrollbar"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+              maxHeight: 'min(72dvh, 680px)',
+              overflowY: 'auto',
+              overscrollBehavior: 'contain',
+              transform: 'translateZ(0)',
+              paddingRight: 2,
+            }}
+          >
+            {/* Metadata Bar */}
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px 12px',
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-lg)',
+                background: 'var(--bg-1)',
+                border: '1px solid var(--line)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, minWidth: 0 }}>
+                <span
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    padding: '3px 9px',
+                    borderRadius: 999,
+                    background: isSuccess ? 'var(--green-dim)' : 'rgba(255, 59, 48, 0.12)',
+                    color: outcomeColor(run.outcome),
+                    border: `1px solid ${isSuccess ? 'rgba(52, 199, 89, 0.28)' : 'rgba(255, 59, 48, 0.28)'}`,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    flexShrink: 0,
+                  }}
+                >
+                  <span
                     style={{
-                      alignSelf: turn.role === 'user' ? 'flex-end' : 'flex-start',
-                      maxWidth: '90%',
-                      padding: '8px 12px', borderRadius: 'var(--radius)',
-                      fontSize: 13, lineHeight: 1.55,
-                      whiteSpace: turn.role === 'user' ? 'pre-wrap' : undefined,
-                      ...(turn.role === 'user'
-                        ? { background: 'var(--accent-dim)', border: '1px solid var(--accent)' }
-                        : { background: 'var(--bg-2)', border: '1px solid var(--line)', color: 'var(--text-2)' }),
+                      width: 5,
+                      height: 5,
+                      borderRadius: '50%',
+                      background: outcomeColor(run.outcome),
+                    }}
+                  />
+                  {outcomeLabel(run.outcome)}
+                </span>
+
+                {formattedModel && (
+                  <span
+                    title={finalModel ?? ''}
+                    className="mono"
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 500,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      background: 'var(--bg-2)',
+                      color: 'var(--text-2)',
+                      border: '1px solid var(--line)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      maxWidth: '100%',
                     }}
                   >
-                    {turn.role === 'user' ? turn.content : <FormattedMessage content={turn.content} />}
-                  </div>
-                ))}
+                    <Icons.Zap size={10} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                    <span style={{ wordBreak: 'break-word' }}>{formattedModel}</span>
+                  </span>
+                )}
               </div>
-            </div>
-          )}
 
-          {/* Final answer or question, as shown to the user */}
-          {run.finalMessage && (
-            <div>
-              <div style={{
-                fontSize: 13.5, lineHeight: 1.65, padding: 14,
-                background: 'var(--bg-2)', borderRadius: 'var(--radius)',
-                border: `1px solid ${outcomeColor(run.outcome)}`,
-              }}>
+              <div className="mono" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--text-3)' }}>
+                <span>{relativeTime(run.createdAt)}</span>
+                <span>·</span>
+                <span style={{ color: 'var(--text-2)', fontWeight: 500 }}>{formatDuration(run.durationMs)}</span>
+              </div>
+            </motion.div>
+
+            {/* Fallback Prompt (when turns array is empty) */}
+            {(!run.turns || run.turns.length === 0) && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  alignSelf: 'flex-end',
+                  maxWidth: 'min(88%, 620px)',
+                  padding: '10px 14px',
+                  borderRadius: '16px 16px 4px 16px',
+                  fontSize: 13.5,
+                  lineHeight: 1.55,
+                  whiteSpace: 'pre-wrap',
+                  background: 'var(--accent)',
+                  color: '#ffffff',
+                  boxShadow: 'var(--shadow-sm)',
+                }}
+              >
+                {run.prompt}
+              </motion.div>
+            )}
+
+            {/* Conversation Thread */}
+            {run.turns && run.turns.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="kicker" style={{ fontSize: 10, color: 'var(--text-3)' }}>
+                  Conversation
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {run.turns.map((turn, i) => {
+                    const isUser = turn.role === 'user';
+                    return (
+                      <motion.div
+                        key={`${turn.role}-${i}`}
+                        initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{
+                          duration: 0.24,
+                          delay: Math.min(i * 0.04, 0.24),
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        style={{
+                          alignSelf: isUser ? 'flex-end' : 'flex-start',
+                          maxWidth: isUser ? 'min(88%, 620px)' : '100%',
+                          width: isUser ? undefined : '100%',
+                          padding: isUser ? '10px 14px' : '12px 15px',
+                          borderRadius: isUser ? '16px 16px 4px 16px' : 'var(--radius-lg)',
+                          fontSize: 13.5,
+                          lineHeight: 1.55,
+                          whiteSpace: isUser ? 'pre-wrap' : undefined,
+                          wordBreak: 'break-word',
+                          userSelect: 'text',
+                          WebkitUserSelect: 'text',
+                          boxShadow: 'var(--shadow-sm)',
+                          ...(isUser
+                            ? {
+                                background: 'var(--accent)',
+                                color: '#ffffff',
+                                border: '1px solid transparent',
+                              }
+                            : {
+                                background: 'var(--bg)',
+                                border: '1px solid var(--line)',
+                                color: 'var(--text)',
+                              }),
+                        }}
+                      >
+                        {isUser ? turn.content : <FormattedMessage content={turn.content} />}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Final Answer */}
+            {run.finalMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: 'var(--radius-lg)',
+                  fontSize: 13.5,
+                  lineHeight: 1.6,
+                  userSelect: 'text',
+                  WebkitUserSelect: 'text',
+                  background: 'var(--bg)',
+                  border: `1px solid ${isSuccess ? 'rgba(52, 199, 89, 0.32)' : 'rgba(255, 59, 48, 0.35)'}`,
+                  color: isSuccess ? 'var(--text)' : 'var(--red)',
+                  boxShadow: 'var(--shadow-sm)',
+                }}
+              >
                 <FormattedMessage content={run.finalMessage} />
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {/* Error */}
-          {run.error && (
-            <div style={{
-              padding: 12, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)',
-              borderRadius: 'var(--radius)', fontSize: 13, color: 'var(--red)',
-            }}>
-              {run.error}
-            </div>
-          )}
-        </div>
-      )}
+            {/* Error */}
+            {run.error && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22 }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 8,
+                  padding: '12px 14px',
+                  background: 'rgba(255, 59, 48, 0.08)',
+                  border: '1px solid rgba(255, 59, 48, 0.24)',
+                  borderRadius: 'var(--radius-lg)',
+                  fontSize: 13,
+                  color: 'var(--red)',
+                }}
+              >
+                <Icons.X size={15} style={{ marginTop: 2, flexShrink: 0 }} />
+                <span>{run.error}</span>
+              </motion.div>
+            )}
+          </div>
+        )}
+      </MotionConfig>
     </Modal>
   );
 }
@@ -491,7 +640,11 @@ export default function AiRunsPage() {
       )}
 
       {selectedRunId && (
-        <AiRunDetailModal runId={selectedRunId} onClose={() => setSelectedRunId(null)} />
+        <AiRunDetailModal
+          runId={selectedRunId}
+          finalModel={runs.find((r) => r._id === selectedRunId)?.finalModel}
+          onClose={() => setSelectedRunId(null)}
+        />
       )}
     </div>
   );
