@@ -259,6 +259,9 @@ export type AiOutcome = 'success' | 'failure';
 export interface ConversationTurn {
   role: 'user' | 'assistant';
   content: string;
+  /** UI-only execution steps & resources from this turn (stripped before sending to server). */
+  steps?: AiStep[];
+  loadBalancers?: LoadBalancer[];
 }
 
 export type AiEvent =

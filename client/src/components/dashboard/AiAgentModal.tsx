@@ -1171,49 +1171,65 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                   background: 'var(--bg-1)',
                 }}
               >
-                {/* Previous conversation turns */}
+                {/* Previous conversation turns (with preserved per-turn execution history) */}
                 {historyMessages.length > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {historyMessages.map((turn, i) => {
                       const isUser = turn.role === 'user';
                       return (
-                        <motion.div
+                        <div
                           key={`${turn.role}-${i}`}
-                          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                           style={{
-                            alignSelf: isUser ? 'flex-end' : 'flex-start',
-                            maxWidth: 'min(88%, 620px)',
-                            padding: '10px 14px',
-                            borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                            fontSize: 13.5,
-                            lineHeight: 1.55,
-                            whiteSpace: isUser ? 'pre-wrap' : undefined,
-                            userSelect: 'text',
-                            WebkitUserSelect: 'text',
-                            boxShadow: 'var(--shadow-sm)',
-                            ...(isUser
-                              ? {
-                                  background: 'var(--accent)',
-                                  color: '#ffffff',
-                                  border: '1px solid transparent',
-                                }
-                              : {
-                                  background: 'var(--bg)',
-                                  border: '1px solid var(--line)',
-                                  color: 'var(--text)',
-                                }),
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 8,
+                            alignItems: isUser ? 'flex-end' : 'stretch',
                           }}
                         >
-                          {isUser ? turn.content : <FormattedMessage content={turn.content} />}
-                        </motion.div>
+                          {!isUser && turn.steps && turn.steps.length > 0 && (
+                            <StepList steps={turn.steps} finished={true} hasFinalMessage={true} />
+                          )}
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                            style={{
+                              alignSelf: isUser ? 'flex-end' : 'flex-start',
+                              maxWidth: isUser ? 'min(88%, 620px)' : '100%',
+                              width: isUser ? undefined : '100%',
+                              padding: isUser ? '10px 14px' : '12px 15px',
+                              borderRadius: isUser ? '16px 16px 4px 16px' : 'var(--radius-lg)',
+                              fontSize: 13.5,
+                              lineHeight: 1.55,
+                              whiteSpace: isUser ? 'pre-wrap' : undefined,
+                              userSelect: 'text',
+                              WebkitUserSelect: 'text',
+                              boxShadow: 'var(--shadow-sm)',
+                              ...(isUser
+                                ? {
+                                    background: 'var(--accent)',
+                                    color: '#ffffff',
+                                    border: '1px solid transparent',
+                                  }
+                                : {
+                                    background: 'var(--bg)',
+                                    border: '1px solid var(--line)',
+                                    color: 'var(--text)',
+                                  }),
+                            }}
+                          >
+                            {isUser ? turn.content : <FormattedMessage content={turn.content} />}
+                          </motion.div>
+                          {!isUser && turn.loadBalancers && turn.loadBalancers.length > 0 && (
+                            <LoadBalancerResultList loadBalancers={turn.loadBalancers} />
+                          )}
+                        </div>
                       );
                     })}
                   </div>
                 )}
 
-                {/* Execution Timeline (auto-collapses on completion when final message is present) */}
+                {/* Current Turn Execution Timeline */}
                 <StepList steps={run.steps} finished={finished} hasFinalMessage={Boolean(finalMessageText)} />
 
                 {/* Latest Assistant Response */}
@@ -1243,45 +1259,7 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
 
                 {/* Deployed Load Balancers */}
                 {succeeded && run.loadBalancers.length > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {run.loadBalancers.map((lb, idx) => (
-                      <motion.div
-                        key={lb.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.05, duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 10,
-                          flexWrap: 'wrap',
-                          padding: '10px 14px',
-                          borderRadius: 'var(--radius-lg)',
-                          border: '1px solid var(--line)',
-                          background: 'var(--bg)',
-                          boxShadow: 'var(--shadow-sm)',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-                          <span
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: '50%',
-                              background: 'var(--green)',
-                              boxShadow: '0 0 8px var(--green)',
-                              flexShrink: 0,
-                            }}
-                          />
-                          <span style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text)' }}>{lb.name}</span>
-                        </div>
-                        <span className="mono" style={{ fontSize: 12, color: 'var(--text-3)' }}>
-                          {lb.fullDomain}
-                        </span>
-                      </motion.div>
-                    ))}
-                  </div>
+                  <LoadBalancerResultList loadBalancers={run.loadBalancers} />
                 )}
               </div>
 
@@ -1727,6 +1705,52 @@ function StepList({
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+function LoadBalancerResultList({ loadBalancers }: { loadBalancers: LoadBalancer[] }) {
+  if (loadBalancers.length === 0) return null;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {loadBalancers.map((lb, idx) => (
+        <motion.div
+          key={lb.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: idx * 0.05, duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            flexWrap: 'wrap',
+            padding: '10px 14px',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--line)',
+            background: 'var(--bg)',
+            boxShadow: 'var(--shadow-sm)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: 'var(--green)',
+                boxShadow: '0 0 8px var(--green)',
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text)' }}>{lb.name}</span>
+          </div>
+          <span className="mono" style={{ fontSize: 12, color: 'var(--text-3)' }}>
+            {lb.fullDomain}
+          </span>
+        </motion.div>
+      ))}
     </div>
   );
 }

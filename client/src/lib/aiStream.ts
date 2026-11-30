@@ -27,7 +27,7 @@ export async function streamAiGeneration(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       prompt,
-      messages: options.history ?? [],
+      messages: (options.history ?? []).map(({ role, content }) => ({ role, content })),
       conversationId: options.conversationId ?? undefined,
     }),
     signal: options.signal,
