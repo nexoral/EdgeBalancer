@@ -508,3 +508,80 @@ export async function initKnowledgeBase(): Promise<void> {
 
   return initPromise;
 }
+
+const KB_STOP_WORDS = new Set([
+  'to', 'in', 'on', 'of', 'is', 'it', 'or', 'an', 'as', 'at', 'by', 'do', 'if', 'my', 'no', 'so', 'up',
+  'how', 'can', 'the', 'and', 'for', 'with', 'what', 'are', 'this', 'that', 'from', 'you', 'your', 'about', 'have', 'does', 'not',
+]);
+
+/**
+ * Search the EdgeBalancer AxioDB knowledge base across one or all collections.
+ * Tries exact phrase match first, then falls back to keyword OR ranked by match count.
+ */
+export async function searchKnowledgeBase(
+  rawQuery: string,
+  options?: { collection?: string; limit?: number },
+): Promise<KnowledgeItem[]> {
+  const q = rawQuery.trim();
+  if (!q) return [];
+
+  await initKnowledgeBase();
+
+  const limit = typeof options?.limit === 'number' && options.limit > 0 ? Math.min(options.limit, 10) : 5;
+  const requestedCol = options?.collection?.trim().toLowerCase() || '';
+
+  const targetCols = Object.entries(collections).filter(([name, col]) => {
+    if (!col) return false;
+    return requestedCol ? name.toLowerCase() === requestedCol : true;
+  });
+
+  if (targetCols.length === 0) {
+    throw new Error(`No matching collection for "${requestedCol}". Available: ${Object.keys(collections).join(', ')}`);
+  }
+
+  const runQuery = async (pattern: string, cap: number): Promise<KnowledgeItem[]> => {
+    const matches: KnowledgeItem[] = [];
+    for (const [, col] of targetCols) {
+      if (!col || matches.length >= cap) break;
+      const res: any = await col
+        .query({
+          $or: [
+            { title: { $regex: pattern, $options: 'i' } },
+            { description: { $regex: pattern, $options: 'i' } },
+          ],
+        })
+        .Limit(cap - matches.length)
+        .exec();
+      for (const doc of res?.data?.documents || []) {
+        if (!matches.some((m) => m.title === doc.title)) {
+          matches.push({ title: doc.title, description: doc.description });
+        }
+        if (matches.length >= cap) break;
+      }
+    }
+    return matches;
+  };
+
+  const safeFull = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const exact = await runQuery(safeFull, limit);
+  if (exact.length > 0) return exact;
+
+  const words = q
+    .split(/\s+/)
+    .map((w) => w.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''))
+    .filter((w) => w.length >= 2 && !KB_STOP_WORDS.has(w))
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+  if (words.length === 0) return [];
+
+  const candidates = await runQuery(words.join('|'), Math.max(limit * 3, 15));
+  return candidates
+    .map((doc) => {
+      const hay = `${doc.title} ${doc.description}`.toLowerCase();
+      const score = words.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0);
+      return { doc, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.doc);
+}
