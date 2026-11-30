@@ -62,4 +62,16 @@ describe('Sidebar', () => {
     fireEvent.click(screen.getAllByText('Log out')[0]);
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
+
+  it('collapses desktop sidebar to icon-only mode when toggle is clicked', () => {
+    localStorage.clear();
+    render(<Sidebar current="balancers" {...baseProps} />);
+    const collapseBtn = screen.getByLabelText('Collapse sidebar');
+    fireEvent.click(collapseBtn);
+
+    expect(screen.getByLabelText('Expand sidebar')).toBeInTheDocument();
+    expect(localStorage.getItem('eb_sidebar_collapsed')).toBe('true');
+    // Mobile drawer still renders text labels (1 instance instead of 2)
+    expect(screen.getAllByText('Traffic Balancers')).toHaveLength(1);
+  });
 });

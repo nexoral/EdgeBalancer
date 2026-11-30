@@ -1,8 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Logo } from '@/components/shared/Logo';
 import { Icons } from '@/components/shared/Icons';
+
+const SIDEBAR_COLLAPSED_KEY = 'eb_sidebar_collapsed';
 
 interface SidebarProps {
   current: string;
@@ -21,15 +24,34 @@ export const Sidebar = ({
   current,
   onNav,
   onLogout,
-  userEmail,
   hasCloudflareCredentials,
   cloudflareOAuthConnected,
   isReady,
-  isPro,
-  plan,
-  planExpiresAt,
 }: SidebarProps) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true') {
+        setCollapsed(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const items = [
     { id: 'overview', icon: 'Grid', label: 'Control Plane' },
@@ -46,178 +68,323 @@ export const Sidebar = ({
     { id: 'settings', icon: 'Settings', label: 'Settings' },
   ];
 
-  const SidebarContent = () => (
-    <>
-      <div style={{ padding: '0 8px 20px' }}>
-        <Logo />
-      </div>
+  const cfConnected = !!hasCloudflareCredentials;
+  const authMethod = cloudflareOAuthConnected ? 'OAuth' : 'API Token';
+  const statusText = isReady ? 'Ready' : 'Not Ready';
+  const cfTitle = `${cfConnected ? 'Cloudflare Connected' : 'Cloudflare Not Connected'} · ${authMethod} · ${statusText}`;
 
-      <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {items.map((it) => {
-          const Ico = Icons[it.icon as keyof typeof Icons];
-          const active = current === it.id;
-          return (
-            <button
-              key={it.id}
-              onClick={() => {
-                onNav(it.id);
-                setMobileOpen(false);
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '9px 12px',
-                borderRadius: 'var(--radius)',
-                background: active ? 'var(--accent-dim)' : 'transparent',
-                color: active ? 'var(--accent)' : 'var(--text-2)',
-                fontSize: 13,
-                textAlign: 'left',
-                borderLeft: `2px solid ${active ? 'var(--accent)' : 'transparent'}`,
-                paddingLeft: 10,
-                width: '100%',
-                border: 'none',
-                cursor: 'pointer',
-                fontWeight: active ? 500 : 400,
-                transition: 'all 160ms cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-            >
-              <Ico size={16} stroke={active ? 'var(--accent)' : 'currentColor'} />
-              <span>{it.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+  const renderNavButton = (
+    it: { id: string; icon: string; label: string },
+    isCollapsed: boolean,
+  ) => {
+    const Ico = Icons[it.icon as keyof typeof Icons];
+    const active = current === it.id;
 
-      <div style={{ flex: 1 }} />
-
-      {/* Cloudflare Connection Status Card */}
-      <div
-        style={{
-          padding: 12,
-          border: '1px solid var(--line)',
-          borderRadius: 'var(--radius)',
-          marginBottom: 12,
-          background: 'var(--bg-2)',
-          fontSize: '11px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 6,
-        }}
-      >
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <div style={{ position: 'relative', width: 7, height: 7, flexShrink: 0 }}>
-            <div
-              className="animate-ping"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: '50%',
-                background: hasCloudflareCredentials ? 'var(--green)' : 'var(--red)',
-                opacity: 0.75,
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: '50%',
-                background: hasCloudflareCredentials ? 'var(--green)' : 'var(--red)',
-              }}
-            />
-          </div>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 11, fontWeight: 500, color: 'var(--text)' }}>
-            {hasCloudflareCredentials ? 'Cloudflare Connected' : 'Cloudflare Not Connected'}
-          </div>
-        </div>
-        <div style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>
-          Auth: {cloudflareOAuthConnected ? 'OAuth' : 'API Token'}
-        </div>
-        <div style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>
-          Status: {isReady ? <span style={{ color: 'var(--green)', fontWeight: 600 }}>Ready</span> : <span style={{ color: 'var(--red)', fontWeight: 600 }}>Not Ready</span>}
-        </div>
-      </div>
-
-      {bottom.map((it) => {
-        const Ico = Icons[it.icon as keyof typeof Icons];
-        return (
-          <button
-            key={it.id}
-            onClick={() => {
-              onNav(it.id);
-              setMobileOpen(false);
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '8px 12px',
-              borderRadius: 'var(--radius)',
-              color: 'var(--text-2)',
-              fontSize: 13,
-              width: '100%',
-              textAlign: 'left',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              fontWeight: 400,
-              transition: 'color 150ms ease, background-color 150ms ease',
-            }}
-          >
-            <Ico size={15} /> <span>{it.label}</span>
-          </button>
-        );
-      })}
-
-      <button
+    return (
+      <motion.button
+        key={it.id}
+        type="button"
+        title={isCollapsed ? it.label : undefined}
+        aria-label={it.label}
+        whileHover={{ x: isCollapsed ? 0 : 2 }}
+        whileTap={{ scale: 0.97 }}
         onClick={() => {
-          onLogout();
+          onNav(it.id);
           setMobileOpen(false);
         }}
         style={{
           display: 'flex',
           alignItems: 'center',
+          justifyContent: isCollapsed ? 'center' : 'flex-start',
           gap: 10,
-          padding: '8px 12px',
+          padding: isCollapsed ? '10px 0' : '9px 11px',
           borderRadius: 'var(--radius)',
-          color: 'var(--text-3)',
+          background: active ? 'var(--accent-dim)' : 'transparent',
+          color: active ? 'var(--accent)' : 'var(--text-2)',
           fontSize: 13,
-          width: '100%',
           textAlign: 'left',
-          background: 'none',
-          border: 'none',
+          width: '100%',
+          border: `1px solid ${active ? 'rgba(0, 113, 227, 0.22)' : 'transparent'}`,
           cursor: 'pointer',
-          fontWeight: 400,
-          transition: 'color 150ms ease',
+          fontWeight: active ? 500 : 400,
+          transition: 'background-color 150ms ease, color 150ms ease, border-color 150ms ease',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
         }}
       >
-        <Icons.Logout size={15} /> <span>Log out</span>
-      </button>
+        <span style={{ display: 'inline-flex', flexShrink: 0 }}>
+          <Ico size={16} stroke={active ? 'var(--accent)' : 'currentColor'} />
+        </span>
+        {!isCollapsed && (
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.16 }}
+            style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
+          >
+            {it.label}
+          </motion.span>
+        )}
+      </motion.button>
+    );
+  };
+
+  const renderSidebarContent = (isCollapsed: boolean, showCollapseToggle: boolean) => (
+    <>
+      {/* Header: Logo + Collapse Toggle */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: isCollapsed ? 'center' : 'space-between',
+          gap: 8,
+          padding: isCollapsed ? '0 0 18px' : '0 4px 18px',
+          minHeight: 38,
+        }}
+      >
+        {!isCollapsed && (
+          <div style={{ minWidth: 0, overflow: 'hidden' }}>
+            <Logo />
+          </div>
+        )}
+        {showCollapseToggle && (
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={toggleCollapsed}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              border: '1px solid var(--line)',
+              background: 'var(--bg-2)',
+              color: 'var(--text-2)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              cursor: 'pointer',
+            }}
+          >
+            <motion.span
+              animate={{ rotate: isCollapsed ? -90 : 90 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              style={{ display: 'inline-flex' }}
+            >
+              <Icons.ChevronDown size={14} />
+            </motion.span>
+          </motion.button>
+        )}
+      </div>
+
+      {/* Primary Nav */}
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {items.map((it) => renderNavButton(it, isCollapsed))}
+      </nav>
+
+      <div style={{ flex: 1, minHeight: 16 }} />
+
+      {/* Redesigned Cloudflare Connection Status Card */}
+      <AnimatePresence mode="wait" initial={false}>
+        {isCollapsed ? (
+          <motion.button
+            key="cf-collapsed"
+            type="button"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => onNav('settings')}
+            title={cfTitle}
+            aria-label={cfTitle}
+            style={{
+              position: 'relative',
+              width: 40,
+              height: 40,
+              margin: '0 auto 12px',
+              borderRadius: 'var(--radius)',
+              border: `1px solid ${cfConnected ? 'rgba(244, 129, 32, 0.3)' : 'rgba(255, 59, 48, 0.3)'}`,
+              background: cfConnected ? 'rgba(244, 129, 32, 0.10)' : 'rgba(255, 59, 48, 0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <Icons.Cloud size={16} style={{ color: cfConnected ? '#F48120' : 'var(--red)' }} />
+            <span
+              style={{
+                position: 'absolute',
+                top: 5,
+                right: 5,
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                background: isReady ? 'var(--green)' : 'var(--red)',
+                boxShadow: isReady ? '0 0 6px var(--green)' : undefined,
+              }}
+            />
+          </motion.button>
+        ) : (
+          <motion.button
+            key="cf-expanded"
+            type="button"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              onNav('settings');
+              setMobileOpen(false);
+            }}
+            style={{
+              width: '100%',
+              textAlign: 'left',
+              padding: '11px 12px',
+              border: `1px solid ${cfConnected ? 'rgba(244, 129, 32, 0.28)' : 'rgba(255, 59, 48, 0.28)'}`,
+              borderRadius: 'var(--radius-lg)',
+              marginBottom: 12,
+              background: cfConnected ? 'rgba(244, 129, 32, 0.07)' : 'rgba(255, 59, 48, 0.06)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              cursor: 'pointer',
+              transition: 'border-color 150ms ease, background 150ms ease',
+            }}
+          >
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
+              <div style={{ position: 'relative', width: 8, height: 8, flexShrink: 0 }}>
+                <div
+                  className="animate-ping"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '50%',
+                    background: cfConnected ? 'var(--green)' : 'var(--red)',
+                    opacity: 0.7,
+                  }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '50%',
+                    background: cfConnected ? 'var(--green)' : 'var(--red)',
+                  }}
+                />
+              </div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {cfConnected ? 'Cloudflare Connected' : 'Cloudflare Not Connected'}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span
+                className="mono"
+                style={{
+                  fontSize: 10,
+                  fontWeight: 500,
+                  padding: '2px 7px',
+                  borderRadius: 999,
+                  background: 'var(--bg)',
+                  border: '1px solid var(--line)',
+                  color: 'var(--text-2)',
+                }}
+              >
+                {authMethod}
+              </span>
+              <span
+                className="mono"
+                style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  padding: '2px 7px',
+                  borderRadius: 999,
+                  background: isReady ? 'var(--green-dim)' : 'rgba(255, 59, 48, 0.12)',
+                  color: isReady ? 'var(--green)' : 'var(--red)',
+                  border: `1px solid ${isReady ? 'rgba(52, 199, 89, 0.28)' : 'rgba(255, 59, 48, 0.28)'}`,
+                }}
+              >
+                {statusText}
+              </span>
+            </div>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom Nav */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        {bottom.map((it) => renderNavButton(it, isCollapsed))}
+
+        <motion.button
+          type="button"
+          title={isCollapsed ? 'Log out' : undefined}
+          aria-label="Log out"
+          whileHover={{ x: isCollapsed ? 0 : 2 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={() => {
+            onLogout();
+            setMobileOpen(false);
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: isCollapsed ? 'center' : 'flex-start',
+            gap: 10,
+            padding: isCollapsed ? '10px 0' : '9px 11px',
+            borderRadius: 'var(--radius)',
+            color: 'var(--text-3)',
+            fontSize: 13,
+            width: '100%',
+            textAlign: 'left',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            fontWeight: 400,
+            transition: 'color 150ms ease',
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <span style={{ display: 'inline-flex', flexShrink: 0 }}>
+            <Icons.Logout size={15} />
+          </span>
+          {!isCollapsed && <span>Log out</span>}
+        </motion.button>
+      </div>
     </>
   );
 
   return (
-    <>
-      {/* Desktop Translucent Sidebar */}
-      <aside
-        className="sidebar-desktop"
+    <MotionConfig reducedMotion="user">
+      {/* Desktop Collapsible Translucent Sidebar */}
+      <motion.aside
+        className="sidebar-desktop no-scrollbar"
+        initial={false}
+        animate={{ width: collapsed ? 68 : 240 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.85 }}
         style={{
-          width: 240,
+          flexShrink: 0,
           borderRight: '1px solid var(--line)',
           background: 'var(--surface, var(--bg-1))',
           backdropFilter: 'blur(20px) saturate(180%)',
           WebkitBackdropFilter: 'blur(20px) saturate(180%)',
           flexDirection: 'column',
-          padding: '20px 12px',
+          padding: collapsed ? '18px 10px' : '18px 12px',
           position: 'sticky',
           top: 0,
           height: '100vh',
           overflowY: 'auto',
+          overflowX: 'hidden',
         }}
         suppressHydrationWarning
       >
-        <SidebarContent />
-      </aside>
+        {renderSidebarContent(collapsed, true)}
+      </motion.aside>
 
       {/* Mobile Sidebar Header with Toggle */}
       <div
@@ -294,10 +461,10 @@ export const Sidebar = ({
             boxShadow: '0 20px 48px rgba(0,0,0,0.25)',
           }}
         >
-          <SidebarContent />
+          {renderSidebarContent(false, false)}
         </aside>
       </>
-    </>
+    </MotionConfig>
   );
 };
 
