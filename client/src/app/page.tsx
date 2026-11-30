@@ -102,7 +102,7 @@ export default function LandingPage() {
 
             <p className="mt-6 text-base sm:text-lg text-[var(--text-2)] leading-relaxed max-w-2xl">
               Connect your Cloudflare account, pick origins and policies, and deploy Workers directly to your own
-              account. Manage everything from the dashboard, our 30-tool <strong className="text-[var(--text)]">Edge Ai</strong>,
+              account. Manage everything from the dashboard, our <strong className="text-[var(--text)]">Edge Ai</strong>,
               or your coding agent via <strong className="text-[var(--text)]">MCP</strong>.
             </p>
 
