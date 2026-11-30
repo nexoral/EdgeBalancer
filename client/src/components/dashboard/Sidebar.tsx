@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useOptionalAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/shared/Logo';
@@ -48,8 +48,9 @@ export const Sidebar = ({
   const auth = useOptionalAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [animateWidth, setAnimateWidth] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
       if (localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true') {
         setCollapsed(true);
@@ -60,6 +61,7 @@ export const Sidebar = ({
   }, []);
 
   const toggleCollapsed = () => {
+    setAnimateWidth(true);
     setCollapsed((prev) => {
       const next = !prev;
       try {
@@ -452,7 +454,7 @@ export const Sidebar = ({
         className="sidebar-desktop no-scrollbar"
         initial={false}
         animate={{ width: collapsed ? 68 : 240 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.85 }}
+        transition={animateWidth ? { type: 'spring', stiffness: 380, damping: 34, mass: 0.85 } : { duration: 0 }}
         style={{
           flexShrink: 0,
           borderRight: '1px solid var(--line)',
