@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
@@ -12,6 +14,10 @@ import { permissionSummary } from '@/lib/cloudflarePermissions';
 import { ConfirmModal } from '@/components/ui/Modal';
 import { isPasskeySupported, registerPasskey } from '@/lib/passkey';
 import type { Credential, SecondFactorMethod } from '@/types/api';
+
+const CF_ORANGE = '#F48120';
+const CF_ORANGE_DIM = 'rgba(244, 129, 32, 0.10)';
+const CF_ORANGE_BORDER = 'rgba(244, 129, 32, 0.28)';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -35,53 +41,170 @@ export default function SettingsPage() {
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{
-            width: 48, height: 48, margin: '0 auto 16px',
+            width: 44, height: 44, margin: '0 auto 14px',
             border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
             borderRadius: '50%', animation: 'spin 0.9s linear infinite',
           }} />
-          <p style={{ color: 'var(--text-3)' }}>Loading...</p>
+          <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading settings…</p>
         </div>
       </div>
     );
   }
 
+  const cfReady = !!user.hasCloudflareCredentials;
+  const isOAuth = !!user.cloudflareOAuthConnected;
+  const totpCount = user.totpDevices?.length ?? 0;
+  const passkeyCount = user.passkeys?.length ?? 0;
+  const total2fa = totpCount + passkeyCount;
+  const planName = user.isPro ? (user.plan === 'pro-annual' ? 'Pro Annual' : 'Pro') : (user.plan || 'Free');
+  const planExpiryFormatted = user.planExpiresAt
+    ? new Date(user.planExpiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
+  const preferredLabel = user.preferredSecondFactor === 'passkey'
+    ? 'Preferred: Passkey'
+    : user.preferredSecondFactor === 'totp'
+      ? 'Preferred: TOTP'
+      : 'Ask at sign-in';
+
   return (
-    <div className="app-shell" style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-      <Sidebar
-        current="settings"
-        onNav={(id) => {
-          if (id === 'overview') router.push('/overview');
-    if (id === 'gateways') router.push('/gateways');
-          else if (id === 'balancers') router.push('/loadbalancers');
-          else if (id === 'sessions') router.push('/sessions');
-          else if (id === 'ai-runs') router.push('/ai-runs');
-          else if (id === 'pro') router.push('/pro');
-          else if (id === 'mcp') router.push('/mcp');
-          else if (id === 'payments') router.push('/payments');
-        }}
-        onLogout={handleLogout}
-        userEmail={user?.email}
-        hasCloudflareCredentials={user?.hasCloudflareCredentials}
-        cloudflareOAuthConnected={user?.cloudflareOAuthConnected}
-        isReady={!!user?.hasCloudflareCredentials}
-        isPro={user?.isPro}
-        plan={user?.plan}
-        planExpiresAt={user?.planExpiresAt}
-      />
-      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <Topbar
-          crumbs={['Overview', 'Settings']}
-          title="Settings"
-          subtitle="Manage your Cloudflare integration"
-        />
-        <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
-          <div className="slide-in settings-grid">
-            <CloudflareTab user={user} refreshUser={refreshUser} />
-            <TwoFactorSection user={user} refreshUser={refreshUser} />
-          </div>
+    <MotionConfig reducedMotion="user">
+      <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', flexDirection: 'column', overflow: 'hidden' }}>
+        <div className="app-shell" style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
+          <Sidebar
+            current="settings"
+            onNav={(id) => {
+              if (id === 'overview') router.push('/overview');
+              else if (id === 'gateways') router.push('/gateways');
+              else if (id === 'balancers') router.push('/loadbalancers');
+              else if (id === 'sessions') router.push('/sessions');
+              else if (id === 'ai-runs') router.push('/ai-runs');
+              else if (id === 'pro') router.push('/pro');
+              else if (id === 'mcp') router.push('/mcp');
+              else if (id === 'payments') router.push('/payments');
+            }}
+            onLogout={handleLogout}
+            userEmail={user.email}
+            hasCloudflareCredentials={user.hasCloudflareCredentials}
+            cloudflareOAuthConnected={user.cloudflareOAuthConnected}
+            isReady={cfReady}
+            isPro={user.isPro}
+            plan={user.plan}
+            planExpiresAt={user.planExpiresAt}
+          />
+
+          <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
+            <Topbar
+              crumbs={['Control Plane', 'Settings']}
+              title="Settings"
+              subtitle="Manage your Cloudflare integration and account security"
+            />
+
+            <div
+              className="no-scrollbar"
+              style={{
+                padding: 'clamp(16px, 3.5vw, 32px)',
+                overflowY: 'auto',
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'clamp(16px, 2.5vw, 24px)',
+              }}
+            >
+              {/* Status & Account Summary Strip */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                  gap: 12,
+                }}
+              >
+                <div className="feature-card" style={{ padding: '14px 16px' }}>
+                  <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>CLOUDFLARE INTEGRATION</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span
+                      style={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: '50%',
+                        background: cfReady ? CF_ORANGE : 'var(--text-3)',
+                        boxShadow: cfReady ? `0 0 8px ${CF_ORANGE}` : undefined,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ fontSize: 13, fontWeight: 600, color: cfReady ? 'var(--text)' : 'var(--text-3)' }}>
+                      {cfReady ? (isOAuth ? 'Connected via OAuth' : 'Connected via API Token') : 'Not Connected'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="feature-card" style={{ padding: '14px 16px' }}>
+                  <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>TWO-FACTOR SECURITY</div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 600, color: total2fa > 0 ? 'var(--green)' : 'var(--orange)' }}>
+                      <span
+                        style={{
+                          width: 7,
+                          height: 7,
+                          borderRadius: '50%',
+                          background: total2fa > 0 ? 'var(--green)' : 'var(--orange)',
+                          boxShadow: total2fa > 0 ? '0 0 8px var(--green)' : undefined,
+                        }}
+                      />
+                      {total2fa > 0 ? 'Protected' : 'Not Enabled'}
+                    </span>
+                    <span className="mono" style={{ fontSize: 11, color: 'var(--text-3)' }}>
+                      {totpCount} TOTP · {passkeyCount} Passkey
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4 }}>
+                    {total2fa > 0 ? preferredLabel : 'Add TOTP or Passkey below'}
+                  </div>
+                </div>
+
+                <div className="feature-card" style={{ padding: '14px 16px' }}>
+                  <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>ACCOUNT & PLAN</div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minWidth: 0 }}>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {user.email}
+                    </span>
+                    <Link href="/pro" style={{ flexShrink: 0 }}>
+                      <span
+                        className="mono"
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 600,
+                          padding: '2px 8px',
+                          borderRadius: 999,
+                          background: user.isPro ? 'var(--accent-dim)' : 'var(--bg-2)',
+                          color: user.isPro ? 'var(--accent)' : 'var(--text-2)',
+                          border: '1px solid var(--line)',
+                          textTransform: 'capitalize',
+                        }}
+                      >
+                        {planName}
+                      </span>
+                    </Link>
+                  </div>
+                  <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    @{user.username}{planExpiryFormatted ? ` · Renews ${planExpiryFormatted}` : ''}
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Main Settings Grid */}
+              <div className="settings-grid">
+                <CloudflareTab user={user} refreshUser={refreshUser} />
+                <TwoFactorSection user={user} refreshUser={refreshUser} />
+              </div>
+            </div>
+          </main>
         </div>
-      </main>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 
@@ -96,21 +219,73 @@ function TwoFactorSection({ user, refreshUser }: any) {
   };
 
   return (
-    <div>
-      <div className="kicker" style={{ marginBottom: 8 }}>// account security</div>
-      <h2 style={{ fontSize: 22, margin: 0, letterSpacing: '-0.02em', fontWeight: 500 }}>
-        Two-Factor Authentication
-      </h2>
-      <p style={{ fontSize: 14, color: 'var(--text-3)', marginTop: 8, marginBottom: 20, lineHeight: 1.6 }}>
-        Add a second step after Google sign-in. Enrol as many as you like — there are no recovery codes,
-        so a spare is what keeps you from being locked out.
-      </p>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
+      <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 22px)', background: 'var(--bg-1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <div
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              background: 'var(--accent-dim)',
+              border: '1px solid var(--line)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Icons.Shield size={15} style={{ color: 'var(--accent)' }} />
+          </div>
+          <div>
+            <div className="kicker" style={{ fontSize: 10 }}>ACCOUNT SECURITY</div>
+            <h2 style={{ fontSize: 18, margin: 0, letterSpacing: '-0.02em', fontWeight: 600 }}>
+              Two-Factor Authentication
+            </h2>
+          </div>
+        </div>
+        <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '6px 0 0', lineHeight: 1.55 }}>
+          Add a second verification step after sign-in. Enroll a spare device — there are no recovery codes, so a backup keeps you from being locked out.
+        </p>
+      </div>
 
       <div className="settings-cards">
         <TotpCard user={user} refreshUser={refreshUser} onPrefer={setPreference} />
         <PasskeyCard user={user} refreshUser={refreshUser} onPrefer={setPreference} />
       </div>
-    </div>
+
+      {/* Security & Session Guarantees */}
+      <div
+        className="feature-card"
+        style={{
+          padding: '14px 16px',
+          background: 'var(--bg-1)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '10px 18px',
+          fontSize: 12,
+          color: 'var(--text-3)',
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Icons.Lock size={13} style={{ color: 'var(--accent)' }} />
+          90s single-use TOTP replay lock
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Icons.Shield size={13} style={{ color: 'var(--green)' }} />
+          httpOnly 24h session cookies
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Icons.Key size={13} style={{ color: 'var(--text-2)' }} />
+          No static recovery codes — enroll a spare device
+        </span>
+      </div>
+    </motion.div>
   );
 }
 
@@ -125,9 +300,9 @@ function PreferToggle({ method, preferred, onPrefer, disabled }: {
   return (
     <label style={{
       display: 'flex', alignItems: 'center', gap: 10, cursor: disabled ? 'not-allowed' : 'pointer',
-      padding: 12, borderRadius: 'var(--radius)',
+      padding: '10px 12px', borderRadius: 'var(--radius)',
       border: `1px solid ${checked ? 'var(--accent)' : 'var(--line)'}`,
-      background: checked ? 'var(--accent-dim)' : 'transparent',
+      background: checked ? 'var(--accent-dim)' : 'var(--bg-2)',
       transition: 'border-color 140ms, background 140ms',
       opacity: disabled ? 0.5 : 1,
     }}>
@@ -138,7 +313,7 @@ function PreferToggle({ method, preferred, onPrefer, disabled }: {
         onChange={() => onPrefer(checked ? null : method)}
         style={{ accentColor: 'var(--accent)', width: 15, height: 15 }}
       />
-      <span style={{ fontSize: 13, color: checked ? 'var(--text)' : 'var(--text-3)' }}>
+      <span style={{ fontSize: 13, fontWeight: checked ? 500 : 400, color: checked ? 'var(--text)' : 'var(--text-2)' }}>
         Prefer this at sign-in
       </span>
     </label>
@@ -152,23 +327,39 @@ function CredentialRow({ credential, active, disabled, onRemove }: {
   onRemove: () => void;
 }) {
   return (
-    <div style={{
-      padding: 16, background: 'var(--bg-2)',
-      border: `1px solid ${active ? 'var(--accent)' : 'var(--line)'}`,
-      borderRadius: 'var(--radius)',
-      display: 'flex', gap: 12, alignItems: 'center',
-      transition: 'border-color 140ms',
-    }}>
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      style={{
+        padding: '12px 14px',
+        background: 'var(--bg-2)',
+        border: `1px solid ${active ? 'var(--accent)' : 'var(--line)'}`,
+        borderRadius: 'var(--radius)',
+        display: 'flex',
+        gap: 12,
+        alignItems: 'center',
+        transition: 'border-color 140ms',
+      }}
+    >
       <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)', boxShadow: '0 0 8px var(--green)', flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="mono" style={{ fontSize: 13, color: 'var(--text)' }}>{credential.name}</div>
+        <div className="mono" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {credential.name}
+        </div>
         <div className="hint">Added {new Date(credential.createdAt).toLocaleDateString()}</div>
       </div>
-      <button type="button" className="btn btn-ghost btn-sm" disabled={disabled}
-        aria-label={`Remove ${credential.name}`} onClick={onRemove}>
+      <motion.button
+        whileTap={{ scale: 0.94 }}
+        type="button"
+        className="btn btn-ghost btn-sm"
+        disabled={disabled}
+        aria-label={`Remove ${credential.name}`}
+        onClick={onRemove}
+      >
         <Icons.Trash size={14} />
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 }
 
@@ -182,14 +373,18 @@ function NameStep({ label, placeholder, busy, onSave, onSkip }: {
   const [value, setValue] = useState('');
 
   return (
-    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
       <div style={{
-        padding: 16, background: 'var(--bg-2)',
-        border: '1px solid var(--green)', borderRadius: 'var(--radius)',
-        display: 'flex', gap: 12, alignItems: 'center',
+        padding: '12px 14px', background: 'var(--green-dim)',
+        border: '1px solid rgba(52, 199, 89, 0.3)', borderRadius: 'var(--radius)',
+        display: 'flex', gap: 10, alignItems: 'center',
       }}>
-        <Icons.Check size={16} stroke="var(--green)" />
-        <div style={{ fontSize: 13, color: 'var(--text-2)' }}>{label}</div>
+        <Icons.Check size={15} stroke="var(--green)" />
+        <div style={{ fontSize: 13, color: 'var(--text)' }}>{label}</div>
       </div>
 
       <div className="field">
@@ -208,13 +403,13 @@ function NameStep({ label, placeholder, busy, onSave, onSkip }: {
         <div className="hint">Leave it blank and we will name it for you.</div>
       </div>
 
-      <div style={{ display: 'flex', gap: 12 }}>
-        <button className="btn btn-primary" disabled={busy || !value.trim()} onClick={() => onSave(value.trim())}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button className="btn btn-primary btn-sm" disabled={busy || !value.trim()} onClick={() => onSave(value.trim())}>
           <Icons.Check size={14} /> Save name
         </button>
-        <button className="btn btn-ghost" disabled={busy} onClick={onSkip}>Skip</button>
+        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={onSkip}>Skip</button>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -298,27 +493,46 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
       : 'This is your last authenticator app — removing it turns two-factor authentication off.';
 
   return (
-    <div className="card" style={{ padding: 28, position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: 20, right: 20, opacity: 0.06, pointerEvents: 'none' }}>
-        <Icons.Shield size={80} />
+    <div className="feature-card" style={{ padding: 'clamp(18px, 2.5vw, 24px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 30, height: 30, borderRadius: 8,
+            background: 'var(--bg-2)', border: '1px solid var(--line)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          }}>
+            <Icons.Shield size={14} style={{ color: 'var(--accent)' }} />
+          </div>
+          <div>
+            <h3 style={{ fontSize: 16, margin: 0, fontWeight: 600, letterSpacing: '-0.015em' }}>Authenticator App (TOTP)</h3>
+            <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Offline 6-digit verification codes</div>
+          </div>
+        </div>
+        <span
+          className="mono"
+          style={{
+            fontSize: 10.5,
+            fontWeight: 600,
+            padding: '2px 8px',
+            borderRadius: 999,
+            background: devices.length > 0 ? 'var(--green-dim)' : 'var(--bg-2)',
+            color: devices.length > 0 ? 'var(--green)' : 'var(--text-3)',
+            border: '1px solid var(--line)',
+            flexShrink: 0,
+          }}
+        >
+          {devices.length > 0 ? `${devices.length} active` : 'Off'}
+        </span>
       </div>
 
-      <div style={{ position: 'relative' }}>
-        <h2 style={{ fontSize: 22, margin: 0, letterSpacing: '-0.02em', fontWeight: 500 }}>
-          TOTP Method
-        </h2>
-        <p style={{ fontSize: 14, color: 'var(--text-3)', marginTop: 8, marginBottom: 20, lineHeight: 1.6 }}>
-          A 6-digit code from an authenticator app, generated offline.
-        </p>
+      {devices.length > 0 && (
+        <PreferToggle method="totp" preferred={user?.preferredSecondFactor ?? null} onPrefer={onPrefer} disabled={busy} />
+      )}
 
-        {devices.length > 0 && (
-          <div style={{ marginBottom: 20 }}>
-            <PreferToggle method="totp" preferred={user?.preferredSecondFactor ?? null} onPrefer={onPrefer} disabled={busy} />
-          </div>
-        )}
-
+      <AnimatePresence mode="wait">
         {mode === 'naming' ? (
           <NameStep
+            key="totp-naming"
             label="Authenticator app verified and enabled."
             placeholder="e.g. iPhone, Authy, 1Password"
             busy={busy}
@@ -326,23 +540,30 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
             onSkip={reset}
           />
         ) : mode === 'enrolling' && enrolment ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div className="kicker">
+          <motion.div
+            key="totp-enrolling"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+          >
+            <div className="kicker" style={{ fontSize: 10 }}>
               Setting up <span style={{ color: 'var(--accent)' }}>{enrolment.name}</span>
             </div>
 
             <div style={{
-              display: 'flex', justifyContent: 'center', padding: 16,
-              background: '#fff', borderRadius: 'var(--radius)', alignSelf: 'center',
+              display: 'flex', justifyContent: 'center', padding: 14,
+              background: '#fff', borderRadius: 'var(--radius-lg)', alignSelf: 'center',
+              border: '1px solid var(--line)',
             }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={enrolment.qrDataUrl} alt="Scan this QR code with your authenticator app" width={200} height={200} />
+              <img src={enrolment.qrDataUrl} alt="Scan this QR code with your authenticator app" width={180} height={180} />
             </div>
 
-            <div style={{ padding: 16, background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 'var(--radius)' }}>
-              <div className="kicker" style={{ marginBottom: 8 }}>Or enter this key manually</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
-                <span className="mono" style={{ fontSize: 13, color: 'var(--text)', wordBreak: 'break-all' }}>
+            <div style={{ padding: '12px 14px', background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 'var(--radius)' }}>
+              <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>Or enter this key manually</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'space-between' }}>
+                <span className="mono" style={{ fontSize: 12.5, color: 'var(--text)', wordBreak: 'break-all' }}>
                   {enrolment.secret.replace(/(.{4})/g, '$1 ').trim()}
                 </span>
                 <button
@@ -353,13 +574,13 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
                     toast.success('Key copied');
                   }}
                 >
-                  <Icons.Copy size={14} />
+                  <Icons.Copy size={13} />
                 </button>
               </div>
             </div>
 
             <div>
-              <div className="field-label" style={{ marginBottom: 12 }}>{codePrompt}</div>
+              <div className="field-label" style={{ marginBottom: 10 }}>{codePrompt}</div>
               <OtpInput
                 value={code}
                 onChange={(value) => { setCode(value); if (codeError) setCodeError(false); }}
@@ -369,22 +590,25 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
               />
             </div>
 
-            <button type="button" className="btn btn-ghost" onClick={reset} disabled={busy} style={{ alignSelf: 'flex-start' }}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={reset} disabled={busy} style={{ alignSelf: 'flex-start' }}>
               Cancel
             </button>
-          </div>
+          </motion.div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <motion.div
+            key="totp-list"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          >
             {devices.length === 0 ? (
               <div style={{
-                padding: 16, background: 'var(--bg-2)',
+                padding: '12px 14px', background: 'var(--bg-2)',
                 border: '1px solid var(--line)', borderRadius: 'var(--radius)',
-                display: 'flex', gap: 12, alignItems: 'center',
+                display: 'flex', gap: 10, alignItems: 'center',
               }}>
-                <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--text-3)' }} />
-                <div style={{ fontSize: 13, color: 'var(--text-2)' }}>
-                  No authenticator app enrolled
-                </div>
+                <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--text-3)' }} />
+                <div style={{ fontSize: 13, color: 'var(--text-3)' }}>No authenticator app enrolled</div>
               </div>
             ) : (
               devices.map((device) => (
@@ -405,20 +629,29 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
                     }}
                   />
 
-                  {mode === 'removing' && removeTarget?.id === device.id && (
-                    <div className="fade-in" style={{ paddingTop: 16 }}>
-                      <div className="hint" style={{ marginBottom: 12, color: devices.length > 1 ? 'var(--text-3)' : 'var(--red)' }}>
-                        {codePrompt}
-                      </div>
-                      <OtpInput
-                        value={code}
-                        onChange={(value) => { setCode(value); if (codeError) setCodeError(false); }}
-                        onComplete={submitCode}
-                        error={codeError}
-                        disabled={busy}
-                      />
-                    </div>
-                  )}
+                  <AnimatePresence>
+                    {mode === 'removing' && removeTarget?.id === device.id && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <div style={{ paddingTop: 12 }}>
+                          <div className="hint" style={{ marginBottom: 10, color: devices.length > 1 ? 'var(--text-3)' : 'var(--red)' }}>
+                            {codePrompt}
+                          </div>
+                          <OtpInput
+                            value={code}
+                            onChange={(value) => { setCode(value); if (codeError) setCodeError(false); }}
+                            onComplete={submitCode}
+                            error={codeError}
+                            disabled={busy}
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               ))
             )}
@@ -429,21 +662,19 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', paddingTop: 8, flexWrap: 'wrap' }}>
-              <button
-                className="btn btn-primary"
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', paddingTop: 4, flexWrap: 'wrap' }}>
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                className="btn btn-primary btn-sm"
                 onClick={startEnrolment}
                 disabled={busy}
               >
                 <Icons.Plus size={14} /> Add authenticator app
-              </button>
-              <span className="hint">
-                {devices.length === 1 ? '1 app enrolled' : `${devices.length} apps enrolled`}
-              </span>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -498,43 +729,60 @@ function PasskeyCard({ user, refreshUser, onPrefer }: any) {
   };
 
   return (
-    <div className="card" style={{ padding: 28, position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: 20, right: 20, opacity: 0.06, pointerEvents: 'none' }}>
-        <Icons.Key size={80} />
+    <div className="feature-card" style={{ padding: 'clamp(18px, 2.5vw, 24px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 30, height: 30, borderRadius: 8,
+            background: 'var(--bg-2)', border: '1px solid var(--line)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          }}>
+            <Icons.Key size={14} style={{ color: 'var(--accent)' }} />
+          </div>
+          <div>
+            <h3 style={{ fontSize: 16, margin: 0, fontWeight: 600, letterSpacing: '-0.015em' }}>Passkeys (WebAuthn)</h3>
+            <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Biometrics, security keys, or password managers</div>
+          </div>
+        </div>
+        <span
+          className="mono"
+          style={{
+            fontSize: 10.5,
+            fontWeight: 600,
+            padding: '2px 8px',
+            borderRadius: 999,
+            background: passkeys.length > 0 ? 'var(--green-dim)' : 'var(--bg-2)',
+            color: passkeys.length > 0 ? 'var(--green)' : 'var(--text-3)',
+            border: '1px solid var(--line)',
+            flexShrink: 0,
+          }}
+        >
+          {passkeys.length > 0 ? `${passkeys.length} active` : 'Off'}
+        </span>
       </div>
 
-      <div style={{ position: 'relative' }}>
-        <h2 style={{ fontSize: 22, margin: 0, letterSpacing: '-0.02em', fontWeight: 500 }}>
-          Passkey
-        </h2>
-        <p style={{ fontSize: 14, color: 'var(--text-3)', marginTop: 8, marginBottom: 20, lineHeight: 1.6 }}>
-          A security key, phone, or password manager like Bitwarden. Nothing to type.
-        </p>
+      {passkeys.length > 0 && (
+        <PreferToggle method="passkey" preferred={user?.preferredSecondFactor ?? null} onPrefer={onPrefer} disabled={busy} />
+      )}
 
-        {passkeys.length > 0 && (
-          <div style={{ marginBottom: 20 }}>
-            <PreferToggle method="passkey" preferred={user?.preferredSecondFactor ?? null} onPrefer={onPrefer} disabled={busy} />
-          </div>
-        )}
-
-        {namingId ? (
-          <NameStep
-            label="Passkey registered and enabled."
-            placeholder="e.g. YubiKey, Bitwarden, MacBook"
-            busy={busy}
-            onSave={saveName}
-            onSkip={() => setNamingId(null)}
-          />
-        ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {namingId ? (
+        <NameStep
+          label="Passkey registered and enabled."
+          placeholder="e.g. YubiKey, Bitwarden, MacBook"
+          busy={busy}
+          onSave={saveName}
+          onSkip={() => setNamingId(null)}
+        />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {passkeys.length === 0 ? (
             <div style={{
-              padding: 16, background: 'var(--bg-2)',
+              padding: '12px 14px', background: 'var(--bg-2)',
               border: '1px solid var(--line)', borderRadius: 'var(--radius)',
-              display: 'flex', gap: 12, alignItems: 'center',
+              display: 'flex', gap: 10, alignItems: 'center',
             }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--text-3)' }} />
-              <div style={{ fontSize: 13, color: 'var(--text-2)' }}>No passkey registered</div>
+              <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--text-3)' }} />
+              <div style={{ fontSize: 13, color: 'var(--text-3)' }}>No passkey registered</div>
             </div>
           ) : (
             passkeys.map((passkey) => (
@@ -553,19 +801,21 @@ function PasskeyCard({ user, refreshUser, onPrefer }: any) {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', paddingTop: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-primary" onClick={add} disabled={busy || !supported}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', paddingTop: 4, flexWrap: 'wrap' }}>
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              className="btn btn-primary btn-sm"
+              onClick={add}
+              disabled={busy || !supported}
+            >
               <Icons.Plus size={14} /> Add passkey
-            </button>
-            <span className="hint">
-              {!supported
-                ? 'This browser does not support passkeys.'
-                : passkeys.length === 1 ? '1 passkey registered' : `${passkeys.length} passkeys registered`}
-            </span>
+            </motion.button>
+            {!supported && (
+              <span className="hint">This browser does not support passkeys.</span>
+            )}
           </div>
         </div>
-        )}
-      </div>
+      )}
 
       <ConfirmModal
         isOpen={!!removeTarget}
@@ -584,10 +834,6 @@ function PasskeyCard({ user, refreshUser, onPrefer }: any) {
     </div>
   );
 }
-
-const CF_ORANGE = '#F48120';
-const CF_ORANGE_DIM = 'rgba(244, 129, 32, 0.10)';
-const CF_ORANGE_BORDER = 'rgba(244, 129, 32, 0.28)';
 
 function CloudflareTab({ user, refreshUser }: any) {
   const [loading, setLoading] = useState(false);
@@ -613,7 +859,7 @@ function CloudflareTab({ user, refreshUser }: any) {
           apiToken: response.data.apiToken,
         });
       }
-    } catch (error) {
+    } catch {
       // Silent fail
     }
   };
@@ -690,259 +936,329 @@ function CloudflareTab({ user, refreshUser }: any) {
   };
 
   return (
-    <div className="card" style={{
-      padding: 28, position: 'relative', overflow: 'hidden',
-      borderColor: CF_ORANGE_BORDER,
-    }}>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+      className="feature-card"
+      style={{
+        padding: 'clamp(18px, 2.5vw, 24px)',
+        position: 'relative',
+        overflow: 'hidden',
+        borderColor: CF_ORANGE_BORDER,
+      }}
+    >
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: 3,
         background: CF_ORANGE,
-        borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0',
       }} />
 
-      <div style={{
-        position: 'absolute', top: 20, right: 20,
-        opacity: 0.07, pointerEvents: 'none', color: CF_ORANGE,
-      }}>
-        <Icons.Cloud size={80} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <div
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 9,
+            background: CF_ORANGE_DIM,
+            border: `1px solid ${CF_ORANGE_BORDER}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Icons.Cloud size={16} style={{ color: CF_ORANGE }} />
+        </div>
+        <div>
+          <div className="kicker" style={{ fontSize: 10, color: CF_ORANGE }}>CLOUDFLARE INTEGRATION</div>
+          <h2 style={{ fontSize: 18, margin: 0, letterSpacing: '-0.02em', fontWeight: 600 }}>
+            Cloudflare Connection
+          </h2>
+        </div>
       </div>
 
-      <div style={{ position: 'relative' }}>
-        <div className="kicker" style={{ marginBottom: 8, color: CF_ORANGE }}>// cloudflare integration</div>
-        <h2 style={{ fontSize: 22, margin: 0, letterSpacing: '-0.02em', fontWeight: 500 }}>
-          Cloudflare Connection
-        </h2>
-        <p style={{ fontSize: 14, color: 'var(--text-3)', marginTop: 8, marginBottom: 32, lineHeight: 1.6 }}>
-          {isOAuth
-            ? 'Connected via Cloudflare OAuth. Tokens are refreshed automatically.'
-            : 'Your credentials are encrypted with AES-256-GCM and stored securely.'}
-        </p>
+      <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '0 0 20px', lineHeight: 1.55 }}>
+        {isOAuth
+          ? 'Connected via Cloudflare OAuth. Access tokens refresh automatically.'
+          : 'API tokens are encrypted at rest with AES-256-GCM and never exposed to the browser.'}
+      </p>
 
-        {/* Current connection status */}
-        {user?.hasCloudflareCredentials ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {/* Connection method indicator */}
+      {user?.hasCloudflareCredentials ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{
+            padding: '12px 14px',
+            background: CF_ORANGE_DIM,
+            border: `1px solid ${CF_ORANGE_BORDER}`,
+            borderRadius: 'var(--radius)',
+            display: 'flex', gap: 12, alignItems: 'center',
+          }}>
             <div style={{
-              padding: 16,
-              background: CF_ORANGE_DIM,
-              border: `1px solid ${CF_ORANGE_BORDER}`,
-              borderRadius: 'var(--radius)',
-              display: 'flex', gap: 12, alignItems: 'center',
-            }}>
-              <div style={{
-                width: 8, height: 8, borderRadius: '50%',
-                background: CF_ORANGE,
-                boxShadow: `0 0 8px ${CF_ORANGE}`,
-                flexShrink: 0,
-              }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 500 }}>
-                  {isOAuth ? 'Connected via OAuth' : 'Connected via API Token'}
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
-                  {isOAuth
-                    ? 'Automatic connection — no manual token needed'
-                    : `Account ID: ${credentials.accountId || '••••'}`}
-                </div>
+              width: 8, height: 8, borderRadius: '50%',
+              background: CF_ORANGE,
+              boxShadow: `0 0 8px ${CF_ORANGE}`,
+              flexShrink: 0,
+            }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 13, color: 'var(--text)', fontWeight: 500 }}>
+                {isOAuth ? 'Connected via OAuth' : 'Connected via API Token'}
+              </div>
+              <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {isOAuth
+                  ? 'Automatic connection — no manual token needed'
+                  : `Account ID: ${credentials.accountId || '••••'}`}
               </div>
             </div>
+          </div>
 
-            {/* Switch connection method */}
-            <div style={{
-              padding: 16, background: 'var(--bg-2)',
-              border: '1px solid var(--line)', borderRadius: 'var(--radius)',
-            }}>
-              <div style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 12 }}>
-                Switch connection method
-              </div>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                {!isOAuth && (
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleOAuthConnect}
-                    disabled={loading}
-                  >
-                    <Icons.Cloud size={14} /> Switch to OAuth
-                  </button>
-                )}
-                {isOAuth && (
-                  <button
-                    className="btn btn-ghost"
-                    onClick={() => setEditing(true)}
-                    disabled={loading}
-                  >
-                    <Icons.Key size={14} /> Switch to Manual Token
-                  </button>
-                )}
-                <button
-                  className="btn btn-ghost"
-                  onClick={isOAuth ? handleOAuthDisconnect : handleManualDisconnect}
+          <div style={{
+            padding: '14px', background: 'var(--bg-2)',
+            border: '1px solid var(--line)', borderRadius: 'var(--radius)',
+          }}>
+            <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-2)', marginBottom: 10 }}>
+              Connection actions
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {!isOAuth && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="btn btn-primary btn-sm"
+                  onClick={handleOAuthConnect}
                   disabled={loading}
-                  style={{ color: 'var(--red)' }}
                 >
-                  <Icons.Trash size={14} /> Disconnect
-                </button>
-              </div>
+                  <Icons.Cloud size={14} /> Switch to OAuth
+                </motion.button>
+              )}
+              {isOAuth && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setEditing((prev) => !prev)}
+                  disabled={loading}
+                >
+                  <Icons.Key size={14} /> {editing ? 'Hide Manual Form' : 'Switch to Manual Token'}
+                </motion.button>
+              )}
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                className="btn btn-ghost btn-sm"
+                onClick={isOAuth ? handleOAuthDisconnect : handleManualDisconnect}
+                disabled={loading}
+                style={{ color: 'var(--red)' }}
+              >
+                <Icons.Trash size={14} /> Disconnect
+              </motion.button>
             </div>
+          </div>
 
-            {/* Manual token edit form (when switching from OAuth to manual) */}
+          <AnimatePresence>
             {editing && isOAuth && (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <div style={{
-                  padding: 12, background: 'var(--accent-dim)',
-                  border: '1px solid var(--accent)', borderRadius: 'var(--radius)',
-                  fontSize: 13, color: 'var(--text-2)',
-                }}>
-                  Switching to manual token will disconnect your OAuth connection.
-                </div>
-                <div className="field">
-                  <label className="field-label">
-                    Cloudflare Account ID <span className="req">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    className="input input-mono"
-                    placeholder="32-character hexadecimal account ID"
-                    value={formData.accountId}
-                    onChange={(e) => setFormData({ ...formData, accountId: e.target.value })}
-                    disabled={loading}
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label">
-                    Cloudflare API Token <span className="req">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    className="input input-mono"
-                    placeholder="Paste your API token here"
-                    value={formData.apiToken}
-                    onChange={(e) => setFormData({ ...formData, apiToken: e.target.value })}
-                    disabled={loading}
-                  />
-                  <div className="hint">
-                    Token must have <span className="mono" style={{ color: 'var(--accent)' }}>{permissionSummary()}</span>
+              <motion.form
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                style={{ overflow: 'hidden' }}
+                onSubmit={handleSubmit}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 4 }}>
+                  <div style={{
+                    padding: '10px 12px', background: 'var(--accent-dim)',
+                    border: '1px solid rgba(0, 113, 227, 0.3)', borderRadius: 'var(--radius)',
+                    fontSize: 12.5, color: 'var(--text-2)',
+                  }}>
+                    Switching to a manual token will disconnect your OAuth session.
+                  </div>
+                  <div className="field">
+                    <label className="field-label">
+                      Cloudflare Account ID <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="input input-mono"
+                      placeholder="32-character hexadecimal account ID"
+                      value={formData.accountId}
+                      onChange={(e) => setFormData({ ...formData, accountId: e.target.value })}
+                      disabled={loading}
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field-label">
+                      Cloudflare API Token <span className="req">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      className="input input-mono"
+                      placeholder="Paste your API token here"
+                      value={formData.apiToken}
+                      onChange={(e) => setFormData({ ...formData, apiToken: e.target.value })}
+                      disabled={loading}
+                    />
+                    <div className="hint">
+                      Token must have <span className="mono" style={{ color: 'var(--accent)' }}>{permissionSummary()}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+                      {loading ? 'Verifying…' : 'Save Credentials'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        setEditing(false);
+                        setFormData({ accountId: '', apiToken: '' });
+                      }}
+                      disabled={loading}
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <button type="submit" className="btn btn-primary" disabled={loading}>
-                    {loading ? 'Verifying...' : 'Save Credentials'}
-                  </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => {
-                    setEditing(false);
-                    setFormData({ accountId: '', apiToken: '' });
-                  }} disabled={loading}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
+              </motion.form>
             )}
+          </AnimatePresence>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={handleOAuthConnect}
+            disabled={loading}
+            style={{
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              width: '100%', padding: '12px 20px', borderRadius: 'var(--radius-xl)',
+              fontSize: 14.5, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
+              border: `1px solid ${CF_ORANGE}`,
+              background: CF_ORANGE,
+              color: '#fff',
+              opacity: loading ? 0.7 : 1,
+              boxShadow: '0 1px 2px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.18)',
+            }}
+          >
+            <Icons.Cloud size={17} />
+            {loading ? 'Redirecting…' : 'Connect with Cloudflare'}
+            {!loading && <Icons.Arrow size={14} />}
+          </motion.button>
+
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+            color: 'var(--text-3)', fontSize: 12.5,
+          }}>
+            <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
+            <span>or</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
           </div>
-        ) : (
-          /* Not connected state */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center' }}>
-            <button
-              onClick={handleOAuthConnect}
-              disabled={loading}
-              style={{
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-                width: '100%', padding: '12px 22px', borderRadius: 'var(--radius-xl)',
-                fontSize: 15, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer',
-                border: `1px solid ${CF_ORANGE}`,
-                background: CF_ORANGE,
-                color: '#fff',
-                opacity: loading ? 0.7 : 1,
-                transition: 'filter 150ms ease, box-shadow 150ms ease',
-                boxShadow: `0 1px 2px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.18)`,
-              }}
-              onMouseEnter={e => { if (!loading) (e.currentTarget as HTMLButtonElement).style.filter = 'brightness(1.08)'; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.filter = ''; }}
-            >
-              <Icons.Cloud size={18} />
-              {loading ? 'Redirecting...' : 'Connect with Cloudflare'}
-              {!loading && <Icons.Arrow size={14} />}
-            </button>
 
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 12, width: '100%',
-              color: 'var(--text-3)', fontSize: 13,
-            }}>
-              <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
-              <span>or</span>
-              <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
-            </div>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setEditing((prev) => !prev)}
+            disabled={loading}
+            style={{ color: 'var(--text-2)' }}
+          >
+            <Icons.Key size={14} />
+            {editing ? 'Hide manual token form' : 'Enter API token manually'}
+          </button>
 
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => setEditing(true)}
-              disabled={loading}
-              style={{ fontSize: 14, color: 'var(--text-3)' }}
-            >
-              <Icons.Key size={14} />
-              Enter API token manually
-            </button>
-
+          <AnimatePresence>
             {editing && (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%' }}>
-                <div className="field">
-                  <label className="field-label">
-                    Cloudflare Account ID <span className="req">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    className="input input-mono"
-                    placeholder="32-character hexadecimal account ID"
-                    value={formData.accountId}
-                    onChange={(e) => setFormData({ ...formData, accountId: e.target.value })}
-                    disabled={loading}
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label">
-                    Cloudflare API Token <span className="req">*</span>
-                  </label>
-                  <input
-                    type="password"
-                    className="input input-mono"
-                    placeholder="Paste your API token here"
-                    value={formData.apiToken}
-                    onChange={(e) => setFormData({ ...formData, apiToken: e.target.value })}
-                    disabled={loading}
-                  />
-                  <div className="hint">
-                    Token must have <span className="mono" style={{ color: 'var(--accent)' }}>{permissionSummary()}</span>
+              <motion.form
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                style={{ overflow: 'hidden', width: '100%' }}
+                onSubmit={handleSubmit}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 4 }}>
+                  <div className="field">
+                    <label className="field-label">
+                      Cloudflare Account ID <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="input input-mono"
+                      placeholder="32-character hexadecimal account ID"
+                      value={formData.accountId}
+                      onChange={(e) => setFormData({ ...formData, accountId: e.target.value })}
+                      disabled={loading}
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field-label">
+                      Cloudflare API Token <span className="req">*</span>
+                    </label>
+                    <input
+                      type="password"
+                      className="input input-mono"
+                      placeholder="Paste your API token here"
+                      value={formData.apiToken}
+                      onChange={(e) => setFormData({ ...formData, apiToken: e.target.value })}
+                      disabled={loading}
+                    />
+                    <div className="hint">
+                      Token must have <span className="mono" style={{ color: 'var(--accent)' }}>{permissionSummary()}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+                      {loading ? 'Verifying…' : 'Save Credentials'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        setEditing(false);
+                        setFormData({ accountId: '', apiToken: '' });
+                      }}
+                      disabled={loading}
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <button type="submit" className="btn btn-primary" disabled={loading}>
-                    {loading ? 'Verifying...' : 'Save Credentials'}
-                  </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => {
-                    setEditing(false);
-                    setFormData({ accountId: '', apiToken: '' });
-                  }} disabled={loading}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
+              </motion.form>
             )}
-          </div>
-        )}
-      </div>
+          </AnimatePresence>
+        </div>
+      )}
 
-      <style jsx>{`
-        @media (max-width: 768px) {
-          div[style*="padding"] {
-            padding: 16px !important;
-          }
-        }
-        @media (max-width: 640px) {
-          div[style*="gridTemplateColumns"] {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
-    </div>
+      {/* Cloudflare Permissions & Security Guarantees */}
+      <div
+        style={{
+          marginTop: 20,
+          paddingTop: 16,
+          borderTop: '1px solid var(--line)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
+        <div style={{ padding: '10px 12px', borderRadius: 'var(--radius)', background: 'var(--bg-2)', border: '1px solid var(--line)' }}>
+          <div className="kicker" style={{ fontSize: 9.5, marginBottom: 4 }}>REQUIRED CLOUDFLARE PERMISSIONS</div>
+          <div className="mono" style={{ fontSize: 11.5, color: 'var(--accent)', lineHeight: 1.5 }}>
+            {permissionSummary()}
+          </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 4 }}>
+            Used for deploying Worker scripts, attaching custom domains/routes, and auto-creating DNS A records for raw-IP origins.
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', fontSize: 11.5, color: 'var(--text-3)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <Icons.Lock size={12} style={{ color: 'var(--green)' }} />
+            AES-256-GCM encrypted at rest
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <Icons.Shield size={12} style={{ color: 'var(--accent)' }} />
+            1:1 Cloudflare account lock
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <Icons.Server size={12} style={{ color: 'var(--text-2)' }} />
+            Server-only API proxy
+          </span>
+        </div>
+      </div>
+    </motion.div>
   );
 }
