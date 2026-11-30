@@ -97,7 +97,7 @@ const MCP_WRITE_TOOLS = [
 const MCP_CLIENTS = [
   { name: 'Claude Code', code: 'claude mcp add edgebalancer --transport http https://apiedge.nexoral.in/mcp' },
   { name: 'Codex', code: 'codex mcp add edgebalancer --url https://apiedge.nexoral.in/mcp\ncodex mcp login edgebalancer' },
-  { name: 'Kiro CLI', code: 'kiro-cli mcp add edgebalancer --url https://apiedge.nexoral.in/mcp' },
+  { name: 'Kiro CLI', code: 'kiro-cli mcp add --name edgebalancer --url https://apiedge.nexoral.in/mcp' },
   { name: 'Cursor', code: '{\n  "mcpServers": {\n    "edgebalancer": { "url": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },
   { name: 'OpenCode', code: '{\n  "mcp": {\n    "edgebalancer": { "type": "http", "url": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },
   { name: 'Antigravity (AGY)', code: '{\n  "mcpServers": {\n    "edgebalancer": { "serverUrl": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },

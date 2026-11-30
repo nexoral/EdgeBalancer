@@ -84,7 +84,7 @@ const MCP_CLIENTS: McpClientConfig[] = [
     target: 'CLI or ~/.kiro/settings/mcp.json',
     format: 'Shell / JSON',
     note: 'Register via kiro-cli or add to ~/.kiro/settings/mcp.json.',
-    snippet: `kiro-cli mcp add edgebalancer --url ${MCP_ENDPOINT}\n\n# Or in ~/.kiro/settings/mcp.json:\n${JSON.stringify(
+    snippet: `kiro-cli mcp add --name edgebalancer --url ${MCP_ENDPOINT}\n\n# Or in ~/.kiro/settings/mcp.json:\n${JSON.stringify(
       { mcpServers: { edgebalancer: { url: MCP_ENDPOINT } } },
       null,
       2,
