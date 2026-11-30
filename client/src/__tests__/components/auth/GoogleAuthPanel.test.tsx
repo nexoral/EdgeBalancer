@@ -34,11 +34,18 @@ beforeEach(() => {
 });
 
 describe('GoogleAuthPanel', () => {
-  it('offers Google and GitHub', () => {
+  it('offers Google and GitHub gated behind DPDP consent', async () => {
     render(<GoogleAuthPanel />);
-    expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Continue with GitHub/i })).toBeInTheDocument();
-    expect(document.querySelectorAll('input')).toHaveLength(0);
+    const googleBtn = screen.getByRole('button', { name: /Continue with Google/i });
+    const githubBtn = screen.getByRole('button', { name: /Continue with GitHub/i });
+    const consentBox = screen.getByLabelText(/Accept DPDP Privacy Policy and Terms/i);
+
+    expect(googleBtn).toBeDisabled();
+    expect(githubBtn).toBeDisabled();
+
+    await userEvent.click(consentBox);
+    expect(googleBtn).toBeEnabled();
+    expect(githubBtn).toBeEnabled();
   });
 
   it('signs in with Google and redirects to overview', async () => {
@@ -46,6 +53,7 @@ describe('GoogleAuthPanel', () => {
     mockUseAuth.mockReturnValue(authState({ loginWithGoogle }));
 
     render(<GoogleAuthPanel />);
+    await userEvent.click(screen.getByLabelText(/Accept DPDP Privacy Policy and Terms/i));
     await userEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
 
     await waitFor(() => expect(loginWithGoogle).toHaveBeenCalledTimes(1));
@@ -57,6 +65,7 @@ describe('GoogleAuthPanel', () => {
     mockUseAuth.mockReturnValue(authState({ loginWithGitHub }));
 
     render(<GoogleAuthPanel />);
+    await userEvent.click(screen.getByLabelText(/Accept DPDP Privacy Policy and Terms/i));
     await userEvent.click(screen.getByRole('button', { name: /Continue with GitHub/i }));
 
     await waitFor(() => expect(loginWithGitHub).toHaveBeenCalledTimes(1));
@@ -68,6 +77,7 @@ describe('GoogleAuthPanel', () => {
 
   const signIn = async () => {
     render(<GoogleAuthPanel />);
+    await userEvent.click(screen.getByLabelText(/Accept DPDP Privacy Policy and Terms/i));
     await userEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
   };
 
@@ -156,6 +166,7 @@ describe('GoogleAuthPanel', () => {
     mockUseAuth.mockReturnValue(authState({ loginWithGitHub }));
 
     render(<GoogleAuthPanel />);
+    await userEvent.click(screen.getByLabelText(/Accept DPDP Privacy Policy and Terms/i));
     await userEvent.click(screen.getByRole('button', { name: /Continue with GitHub/i }));
 
     expect(screen.getByRole('button', { name: /Signing in with GitHub.../i })).toBeInTheDocument();

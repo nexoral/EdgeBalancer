@@ -50,6 +50,8 @@ export interface IUser extends Document {
   preferredSecondFactor?: SecondFactorMethod | null;
   paymentId?: Types.ObjectId | null;
   hasEverSubscribed?: boolean;
+  dpdpConsentAt?: Date | null;
+  dpdpConsentVersion?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -209,6 +211,14 @@ const UserSchema = new Schema<IUser>(
     hasEverSubscribed: {
       type: Boolean,
       default: false,
+    },
+    dpdpConsentAt: {
+      type: Date,
+      default: null,
+    },
+    dpdpConsentVersion: {
+      type: String,
+      default: null,
     },
   },
   {

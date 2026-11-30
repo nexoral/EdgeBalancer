@@ -45,6 +45,7 @@ it('runs the passkey ceremony exactly once and reports no error', async () => {
 
   render(<AuthProvider><GoogleAuthPanel /></AuthProvider>);
   await waitFor(() => screen.getByRole('button', { name: /Continue with Google/i }));
+  await userEvent.click(screen.getByLabelText(/Accept DPDP Privacy Policy and Terms/i));
   await userEvent.click(screen.getByRole('button', { name: /Continue with Google/i }));
   await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
 

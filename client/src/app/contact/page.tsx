@@ -64,8 +64,10 @@ export default function ContactPage() {
 
           <div className="feature-card p-6 mt-8 max-w-4xl flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-semibold">Legal &amp; Compliance</h3>
-              <p className="text-xs text-[var(--text-3)] mt-1">DPDP Act 2023 &amp; GDPR aligned policies</p>
+              <h3 className="text-base font-semibold">DPDP Grievance Officer &amp; Compliance</h3>
+              <p className="text-xs text-[var(--text-3)] mt-1">
+                Ankan Saha (Founder) · Near Daluabari Bazar, Daluabari, Nadia, West Bengal, 741504 · Response within 48 hours
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <a href="/privacy" className="btn btn-ghost btn-sm">Privacy</a>

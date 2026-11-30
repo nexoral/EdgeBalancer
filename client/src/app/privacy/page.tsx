@@ -5,38 +5,61 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy — EdgeBalancer',
   description:
-    'EdgeBalancer Privacy Policy — how we collect, encrypt (AES-256-GCM), and protect account data in compliance with DPDP Act 2023 and GDPR.',
+    'EdgeBalancer Privacy Policy — DPDP Act 2023 and GDPR notice, Data Fiduciary & Grievance Officer details, AES-256-GCM encryption, retention schedule, and 72-hour breach notification.',
   alternates: { canonical: 'https://edge.nexoral.in/privacy' },
 };
 
 const SECTIONS = [
   {
-    title: '1. Information We Collect',
+    title: '1. Data Fiduciary & Grievance Officer (DPDP Act 2023)',
     items: [
-      'Account information: Name, email address, and Firebase UID when signing in via Google or GitHub OAuth, plus optional phone number collected once for Cashfree billing.',
+      'Data Fiduciary: Ankan Saha (operating EdgeBalancer / Nexoral).',
+      'Registered Address: Near Daluabari Bazar, Daluabari, Nadia, West Bengal, 741504, India.',
+      'Grievance Officer: Ankan Saha, Founder — Email: connect@ankan.in.',
+      'Grievance Response SLA: All privacy and data protection complaints or rights requests sent to connect@ankan.in are responded to within 48 hours.',
+    ],
+  },
+  {
+    title: '2. Information We Collect & Consent',
+    items: [
+      'Account information: Name, email address, and Firebase UID when signing in via Google or GitHub OAuth (with explicit consent recorded via dpdpConsentAt and dpdpConsentVersion).',
+      'Phone number (optional, billing only): Collected once with explicit consent before Cashfree INR checkout for payment verification and receipts.',
       'Cloudflare credentials: Cloudflare Account ID and API/OAuth tokens, encrypted with AES-256-GCM before storage in MongoDB Atlas.',
       '2FA credentials: Encrypted TOTP secrets and WebAuthn Passkey public key descriptors.',
       'Configuration metadata: Load balancer & gateway origins, routing strategies, weights, rules, and immutable deployment Session snapshots. We never collect or proxy production visitor traffic.',
     ],
   },
   {
-    title: '2. How We Use Your Information',
+    title: '3. How We Use Your Information',
     items: [
       'Authenticate your account (httpOnly SameSite=Strict JWT cookies, 2FA, and MCP OAuth 2.0 + PKCE tokens).',
       'Deploy, update, pause, resume, and monitor Cloudflare Workers on your connected Cloudflare account.',
-      'Process one-time INR subscription orders via Cashfree and show billing history.',
+      'Process one-time INR subscription orders via Cashfree and display billing history.',
       'Execute Edge Ai prompts you initiate (passing necessary tool context to configured AI providers).',
     ],
   },
   {
-    title: '3. Security & Encryption',
+    title: '4. Security & Encryption Safeguards',
     items: [
       'Sensitive credentials are encrypted at rest with AES-256-GCM using per-value IVs and authentication tags; ENCRYPTION_KEY (64 hex chars) is stored strictly in server environment.',
       'All data in transit uses TLS. Redis enforces 90-second single-use TOTP locks and distributed deployment locks.',
     ],
   },
   {
-    title: '4. Data Sharing',
+    title: '5. Data Retention & Deletion Schedule',
+    items: [
+      'Account & Configuration Erasure: Upon a verified deletion request to connect@ankan.in, your user profile, Cloudflare credentials, 2FA devices, and Load Balancer/Gateway configurations are permanently erased within 24 hours.',
+      'Payment & Billing Records: Cashfree order and transaction records are retained for 10 years to comply with Indian tax and accounting laws.',
+    ],
+  },
+  {
+    title: '6. Data Breach Notification',
+    items: [
+      'In the event of a personal data breach, we will notify affected users and the Data Protection Board of India / CERT-In within 72 hours of becoming aware of the breach.',
+    ],
+  },
+  {
+    title: '7. Data Sharing',
     items: [
       'Cloudflare: API calls initiated by you to deploy Workers, manage DNS A-records for IP origins, and fetch analytics.',
       'MongoDB Atlas & Redis: Persistent configuration storage and transient lock/rate-limit state.',
@@ -46,9 +69,9 @@ const SECTIONS = [
     ],
   },
   {
-    title: '5. Your Rights (DPDP Act 2023 & GDPR)',
+    title: '8. Your Rights (DPDP Act 2023 & GDPR)',
     items: [
-      'You may request access, correction, export, or deletion of your account data at any time by emailing connect@ankan.in.',
+      'You have the right to access, correct, update, withdraw consent, or request erasure of your personal data by emailing connect@ankan.in (responded to within 48 hours).',
       'You can also disconnect your Cloudflare credentials or revoke OAuth access directly from Settings or your Cloudflare dashboard.',
     ],
   },
