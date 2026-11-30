@@ -12,7 +12,10 @@ let worker: Worker | null = null;
 export async function startPendingPaymentCleanup(): Promise<void> {
   const connection = redisConnectionForBullMQ();
 
-  queue = new Queue(QUEUE_NAME, { connection });
+  queue = new Queue(QUEUE_NAME, {
+    connection,
+    defaultJobOptions: { removeOnComplete: true, removeOnFail: true },
+  });
 
   worker = new Worker(
     QUEUE_NAME,
