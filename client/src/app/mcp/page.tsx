@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 
 const MCP_ENDPOINT = 'https://apiedge.nexoral.in/mcp';
+const TEST_PROMPT = 'List my Cloudflare zones and load balancers';
 
 interface McpClientConfig {
   id: string;
@@ -88,6 +90,14 @@ const MCP_CLIENTS: McpClientConfig[] = [
   },
 ];
 
+const OAUTH_ENDPOINTS = [
+  { label: 'Protected Resource Metadata', path: '/.well-known/oauth-protected-resource' },
+  { label: 'Authorization Server Metadata', path: '/.well-known/oauth-authorization-server' },
+  { label: 'Dynamic Client Registration', path: '/mcp/auth/register' },
+  { label: 'Authorization Endpoint (PKCE)', path: '/mcp/auth/authorize' },
+  { label: 'Token Exchange Endpoint', path: '/mcp/auth/token' },
+];
+
 const FEATURE_ACCESS = [
   {
     feature: 'Traffic Balancers',
@@ -127,6 +137,7 @@ export default function McpSettingsPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const [selectedClient, setSelectedClient] = useState<string>('claude-code');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showDiscovery, setShowDiscovery] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -173,6 +184,7 @@ export default function McpSettingsPage() {
   }
 
   const activeClient = MCP_CLIENTS.find((c) => c.id === selectedClient) ?? MCP_CLIENTS[0];
+  const cfReady = !!user.hasCloudflareCredentials;
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'column' }}>
@@ -184,7 +196,7 @@ export default function McpSettingsPage() {
           userEmail={user.email}
           hasCloudflareCredentials={user.hasCloudflareCredentials}
           cloudflareOAuthConnected={user.cloudflareOAuthConnected}
-          isReady={!!user.hasCloudflareCredentials}
+          isReady={cfReady}
           isPro={user.isPro}
           plan={user.plan}
           planExpiresAt={user.planExpiresAt}
@@ -205,7 +217,54 @@ export default function McpSettingsPage() {
             flexDirection: 'column',
             gap: 'clamp(18px, 3vw, 24px)',
           }}>
-            {/* Endpoint Card */}
+            {/* Status & Connection Summary Strip */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+              gap: 12,
+            }}>
+              <div className="feature-card" style={{ padding: '14px 16px' }}>
+                <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>ACCOUNT READINESS</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    fontSize: 13, fontWeight: 600,
+                    color: cfReady ? 'var(--green)' : 'var(--orange)',
+                  }}>
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: cfReady ? 'var(--green)' : 'var(--orange)' }} />
+                    {cfReady ? 'Cloudflare Connected' : 'Cloudflare Required'}
+                  </span>
+                  {!cfReady && (
+                    <Link href="/settings" style={{ fontSize: 11.5, color: 'var(--accent)', fontWeight: 500 }}>
+                      Connect →
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              <div className="feature-card" style={{ padding: '14px 16px' }}>
+                <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>TRANSPORT</div>
+                <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                  Streamable HTTP
+                </div>
+              </div>
+
+              <div className="feature-card" style={{ padding: '14px 16px' }}>
+                <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>AUTHENTICATION</div>
+                <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                  OAuth 2.0 + PKCE
+                </div>
+              </div>
+
+              <div className="feature-card" style={{ padding: '14px 16px' }}>
+                <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>SCOPES</div>
+                <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                  mcp:read · mcp:write
+                </div>
+              </div>
+            </div>
+
+            {/* Endpoint & OAuth Discovery Card */}
             <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 22px)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                 <div>
@@ -215,18 +274,69 @@ export default function McpSettingsPage() {
                     <code className="mono" style={{ fontSize: 13.5, color: 'var(--text)' }}>{MCP_ENDPOINT}</code>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}>
-                    Uses OAuth 2.0 auto-discovery (`mcp:read`, `mcp:write`) — your client will prompt you to sign in on first connect.
+                    Supports Dynamic Client Registration — your client discovers OAuth endpoints automatically and opens a sign-in prompt on first connect.
                   </div>
                 </div>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => copyText('endpoint', MCP_ENDPOINT)}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                >
-                  {copiedId === 'endpoint' ? <Icons.Check size={13} style={{ color: 'var(--green)' }} /> : <Icons.Copy size={13} />}
-                  <span>{copiedId === 'endpoint' ? 'Copied' : 'Copy URL'}</span>
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setShowDiscovery((prev) => !prev)}
+                  >
+                    {showDiscovery ? 'Hide OAuth URLs' : 'OAuth URLs'}
+                  </button>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => copyText('endpoint', MCP_ENDPOINT)}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  >
+                    {copiedId === 'endpoint' ? <Icons.Check size={13} style={{ color: 'var(--green)' }} /> : <Icons.Copy size={13} />}
+                    <span>{copiedId === 'endpoint' ? 'Copied' : 'Copy URL'}</span>
+                  </button>
+                </div>
               </div>
+
+              {showDiscovery && (
+                <div style={{
+                  marginTop: 14,
+                  paddingTop: 14,
+                  borderTop: '1px solid var(--line)',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                  gap: 8,
+                }}>
+                  {OAUTH_ENDPOINTS.map((ep) => {
+                    const fullUrl = `https://apiedge.nexoral.in${ep.path}`;
+                    return (
+                      <div
+                        key={ep.path}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          padding: '8px 10px',
+                          borderRadius: 'var(--radius)',
+                          border: '1px solid var(--line)',
+                          background: 'var(--bg-2)',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{ep.label}</div>
+                          <code className="mono" style={{ fontSize: 11.5, color: 'var(--text-2)', wordBreak: 'break-all' }}>{ep.path}</code>
+                        </div>
+                        <button
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => copyText(ep.path, fullUrl)}
+                          style={{ padding: '3px 7px', flexShrink: 0 }}
+                          title={`Copy ${fullUrl}`}
+                        >
+                          {copiedId === ep.path ? <Icons.Check size={12} style={{ color: 'var(--green)' }} /> : <Icons.Copy size={12} />}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Client Setup */}
@@ -294,6 +404,35 @@ export default function McpSettingsPage() {
                   {activeClient.snippet}
                 </pre>
               </div>
+
+              {/* Quick Verify Prompt */}
+              <div style={{
+                marginTop: 12,
+                padding: '10px 12px',
+                borderRadius: 'var(--radius)',
+                border: '1px solid var(--line)',
+                background: 'var(--bg)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                flexWrap: 'wrap',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <span className="kicker" style={{ fontSize: 10, flexShrink: 0 }}>TEST PROMPT</span>
+                  <code className="mono" style={{ fontSize: 12, color: 'var(--text-2)' }}>
+                    {TEST_PROMPT}
+                  </code>
+                </div>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => copyText('test-prompt', TEST_PROMPT)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px' }}
+                >
+                  {copiedId === 'test-prompt' ? <Icons.Check size={12} style={{ color: 'var(--green)' }} /> : <Icons.Copy size={12} />}
+                  <span>{copiedId === 'test-prompt' ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
             </div>
 
             {/* Accessible Features & Tool Names */}
@@ -338,6 +477,31 @@ export default function McpSettingsPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Guardrails strip */}
+              <div style={{
+                marginTop: 14,
+                paddingTop: 14,
+                borderTop: '1px solid var(--line)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 16,
+                fontSize: 12,
+                color: 'var(--text-3)',
+              }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Icons.Shield size={13} style={{ color: 'var(--green)' }} />
+                  Per-user OAuth 2.0 isolation
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Icons.Lock size={13} style={{ color: 'var(--accent)' }} />
+                  Redis create locks & automatic rollback on failure
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Icons.History size={13} style={{ color: 'var(--text-2)' }} />
+                  Every mutation records an immutable deployment snapshot
+                </span>
               </div>
             </div>
           </div>
