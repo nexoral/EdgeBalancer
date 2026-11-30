@@ -214,6 +214,7 @@ resource "aws_ecs_task_definition" "app" {
         { name = "FIREBASE_CLIENT_EMAIL", value = var.firebase_client_email },
         { name = "FIREBASE_PRIVATE_KEY", value = var.firebase_private_key },
         { name = "GROQ_API_KEY", value = var.groq_api_key },
+        { name = "GEMINI_API_KEY", value = var.gemini_api_key },
         { name = "OPENROUTER_API_KEY", value = var.openrouter_api_key },
         { name = "CLOUDFLARE_OAUTH_CLIENT_ID", value = var.cloudflare_oauth_client_id },
         { name = "CLOUDFLARE_OAUTH_CLIENT_SECRET", value = var.cloudflare_oauth_client_secret },

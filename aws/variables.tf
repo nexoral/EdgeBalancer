@@ -72,6 +72,12 @@ variable "groq_api_key" {
   default     = ""
 }
 
+variable "gemini_api_key" {
+  type        = string
+  description = "Google Gemini API key"
+  default     = ""
+}
+
 variable "openrouter_api_key" {
   type        = string
   description = "OpenRouter API key"

@@ -10,6 +10,10 @@ export const FREE_MODELS = [
   'recursive/flint-v1.0:free', // 40B MoE / 2.5B active — Fallback runner (256k context)
 ];
 
+export const GEMINI_MODELS = [
+  { model: 'gemini-3.5-flash-lite', rps: 0.25 }, // 15 req/min (500 RPD, 250k TPM)
+];
+
 export const GROQ_MODELS = [
   { model: 'qwen/qwen3.8-27b', rps: 0.50 }, // 613ms latency (30 req/min, 1K RPD, 8k TPM, 131k context)
   { model: 'openai/gpt-oss-20b', rps: 0.50 }, // 906ms latency (30 req/min, 1K RPD, 8k TPM, 840 t/s, 131k context)
@@ -18,5 +22,6 @@ export const GROQ_MODELS = [
 
 export const MODEL_LADDER: ModelDescriptor[] = [
   ...FREE_MODELS.map((model) => ({ provider: 'openrouter' as const, model })),
+  ...GEMINI_MODELS.map(({ model, rps }) => ({ provider: 'gemini' as const, model, rps })),
   ...GROQ_MODELS.map(({ model, rps }) => ({ provider: 'groq' as const, model, rps })),
 ];

@@ -4,6 +4,7 @@ jest.mock('../../../modules/ai/config/models', () => ({
     { provider: 'openrouter', model: 'free-b' },
     { provider: 'groq', model: 'paid-best', rps: 0.5 },
     { provider: 'groq', model: 'paid-small', rps: 5 },
+    { provider: 'gemini', model: 'gemini-fast', rps: 0.25 },
   ],
 }));
 
@@ -228,6 +229,24 @@ describe('quota handling', () => {
 
     expect((await run()).model).toBe('paid-small');
     expect(markModelExhausted).toHaveBeenCalledWith('paid-best', undefined, 90);
+  });
+
+  it('stands Gemini down for 24h on daily 429 and 90s on minute 429', async () => {
+    mockedProviderExhausted.mockImplementation(async (p: string) => p === 'openrouter' || p === 'groq');
+    mockedCreate.mockImplementation(() => throws(rateLimited('Quota exceeded for requests per day (RPD)')));
+
+    await expect(run()).rejects.toThrow('All AI models are unavailable right now due to rate limits.');
+    expect(markProviderExhausted).toHaveBeenCalledWith('gemini');
+
+    jest.clearAllMocks();
+    mockedGetApiKey.mockReturnValue('test-key');
+    mockedProviderExhausted.mockImplementation(async (p: string) => p === 'openrouter' || p === 'groq');
+    mockedModelExhausted.mockResolvedValue(false);
+    mockedConsume.mockResolvedValue(true);
+    mockedCreate.mockImplementation(() => throws(rateLimited('Resource exhausted: RPM limit reached')));
+
+    await expect(run()).rejects.toThrow('All AI models are unavailable right now due to rate limits.');
+    expect(markModelExhausted).toHaveBeenCalledWith('gemini-fast', undefined, 90);
   });
 
   it('skips every model of a provider already in cooldown', async () => {
