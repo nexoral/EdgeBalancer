@@ -225,7 +225,7 @@ export async function updateGatewayOrchestrator(params: {
           workerUrl: `https://${nextHostname}`,
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
 
     if (!updated) {

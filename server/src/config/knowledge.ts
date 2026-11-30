@@ -63,11 +63,23 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
         title: '[ARCH:PROXY_HEADERS] Injected & Forwarded Edge Headers (cf-ray, cf-connecting-ip, x-forwarded-for, x-forwarded-proto, client-headers)',
         description: 'EdgeBalancer automatically passes through and enriches edge proxy headers: CF-Connecting-IP contains the visitor\'s true public IP, CF-Ray provides a unique request trace ID across Cloudflare\'s edge, CF-IPCountry identifies the visitor\'s country code, and X-Forwarded-Proto indicates whether the user connected via http or https.',
       },
+      {
+        title: '[ARCH:CF_OAUTH] Cloudflare Account Connection: OAuth 2.0 vs Scoped API Token (cloudflare-oauth, api-token, onboarding)',
+        description: 'EdgeBalancer supports two ways to connect your Cloudflare account (one Cloudflare account per EdgeBalancer user): 1) One-click Cloudflare OAuth 2.0 flow with automatic token refresh; or 2) A scoped Cloudflare API Token + Account ID. Both are encrypted at rest with AES-256-GCM.',
+      },
+      {
+        title: '[ARCH:AI_LADDER] Autonomous Edge AI Multi-Provider Model Ladder & Compaction (openrouter, gemini, nvidia, groq, compaction)',
+        description: 'The EdgeBalancer AI Agent routes requests through a 4-provider failover ladder: OpenRouter (free MoE models) -> Google Gemini (gemini-3.5-flash-lite, 250k TPM / 500 RPD) -> NVIDIA NIM (6 latency-sorted Nemotron/MiniMax/Step models, ~40 RPM) -> Groq (qwen3.8-27b, gpt-oss-20b, gpt-oss-120b). Redis enforces per-second pacing, 90s/Retry-After per-model cooldowns on burst 429s, and 24h provider cooldowns on daily quota exhaustion. Conversation history auto-compacts above 4,000 non-system tokens while preserving system instructions, active turns, and tool-call chains.',
+      },
+      {
+        title: '[ARCH:MCP_OAUTH] MCP Server OAuth 2.0 & Discovery Architecture (mcp-auth, pkce, dynamic-client-registration, scopes)',
+        description: 'EdgeBalancer exposes a Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp secured with OAuth 2.0 + PKCE and Dynamic Client Registration. Standard discovery endpoints (/.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server) advertise /mcp/auth/register, /mcp/auth/authorize, and /mcp/auth/token with scopes mcp:read and mcp:write. Every MCP tool call executes under the authenticated user\'s account with Redis locks, automatic rollback, and immutable session snapshots.',
+      },
     ],
     features: [
       {
-        title: '[FEAT:STRATEGIES] Load Balancing Strategies Overview (round-robin, least-latency, geo-steering, ip-hash, failover)',
-        description: 'EdgeBalancer provides 5 traffic distribution algorithms: Round-Robin distributes requests evenly one after another; Least-Latency sends traffic to the fastest origin based on real-time probe measurements; Geo-Steering routes visitors to servers in their geographic region; IP-Hash ensures a user always reaches the same server for sticky sessions; Active-Passive Failover sends all traffic to a primary server and only switches to backup servers if the primary goes down.',
+        title: '[FEAT:STRATEGIES] Load Balancing Strategies Overview (round-robin, weighted-round-robin, ip-hash, cookie-sticky, weighted-cookie-sticky, failover, geo-steering)',
+        description: 'EdgeBalancer provides 7 traffic distribution strategies across all plans: 1) round-robin distributes requests evenly; 2) weighted-round-robin distributes proportionally by origin weight; 3) ip-hash hashes CF-Connecting-IP for consistent client-to-origin affinity; 4) cookie-sticky pins sessions via an edge cookie; 5) weighted-cookie-sticky combines weights with cookie affinity; 6) failover sends traffic to the primary origin and switches to standby backups on failure; 7) geo-steering routes visitors by country/region.',
       },
       {
         title: '[FEAT:ROUND_ROBIN] Round-Robin Load Balancing (equal-distribution, weighted-round-robin, uniform-traffic)',
@@ -157,6 +169,26 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
         title: '[FEAT:CACHE_PURGE] Edge Micro-Cache Invalidation & TTL Controls (cache-purge, stale-while-revalidate, max-age, s-maxage, cache-bypass)',
         description: 'Edge micro-caching respects standard Cache-Control response headers including max-age, s-maxage, and stale-while-revalidate directives. You can configure automatic cache bypass for requests containing Authorization or Cookie headers, ensuring private user data is never cached.',
       },
+      {
+        title: '[FEAT:BFF_AGGREGATION] Edge BFF Fan-Out & Response Aggregation (bff, fan-out, aggregation, microservices-composition)',
+        description: 'Available on Pro plans, BFF (Backend-for-Frontend) aggregation lets a single Edge API Gateway endpoint fan out parallel requests to multiple upstream microservices at the edge and merge their JSON responses into one payload, reducing client round-trips.',
+      },
+      {
+        title: '[FEAT:PAUSE_RESUME] Zero-Risk Pause & Resume Modes (pause-balancer, keep-domain, release-domain, maintenance)',
+        description: 'You can pause and resume any Load Balancer or Edge Gateway at any time. Pausing supports keep-domain (keeps the custom domain attached and returns a clean 503 maintenance response) or release-domain (detaches the hostname while preserving your configuration for one-click resume later).',
+      },
+      {
+        title: '[FEAT:AI_AGENT] Autonomous Edge AI Studio & Execution Traces (edge-ai, sse-streaming, count-tokens, compact-chat, rca)',
+        description: 'Pro users can orchestrate Load Balancers, Edge Gateways, Cloudflare zones, deployment history, and billing in plain English via Edge AI Studio. Runs stream live SSE progress, show a live context-usage ring (% of the 4,000-token compaction budget), support on-demand count_tokens and compact_chat tools, enforce Redis create locks with automatic rollback, and enter read-only Root Cause Analysis (RCA) if a tool fails.',
+      },
+      {
+        title: '[FEAT:MCP_SERVER] Model Context Protocol (MCP) Server & Supported Clients (mcp, claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
+        description: 'EdgeBalancer provides a native Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp (configured in the Control Plane under MCP Access). Supported clients include Claude Code, Codex, OpenCode, Antigravity (AGY), Cline, Kiro CLI, and Cursor. It exposes 15 tools across Traffic Balancers (list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer), Edge Gateways (list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway), and Cloudflare Zones (list_zones).',
+      },
+      {
+        title: '[FEAT:MCP_CLIENTS] Exact MCP Client Setup Commands & Configs (claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
+        description: 'How to connect each MCP client to https://apiedge.nexoral.in/mcp: Claude Code -> `claude mcp add edgebalancer --transport http https://apiedge.nexoral.in/mcp`; Codex -> `codex mcp add edgebalancer --url https://apiedge.nexoral.in/mcp` then `codex mcp login edgebalancer` (or TOML [mcp_servers.edgebalancer]); Kiro CLI -> `kiro-cli mcp add edgebalancer --url https://apiedge.nexoral.in/mcp`; OpenCode -> `{"mcp":{"edgebalancer":{"type":"http","url":"https://apiedge.nexoral.in/mcp"}}}`; Antigravity (AGY) -> `{"mcpServers":{"edgebalancer":{"serverUrl":"https://apiedge.nexoral.in/mcp"}}}`; Cline -> `{"mcpServers":{"edgebalancer":{"type":"streamableHttp","url":"https://apiedge.nexoral.in/mcp"}}}`; Cursor -> `{"mcpServers":{"edgebalancer":{"url":"https://apiedge.nexoral.in/mcp"}}}`.',
+      },
     ],
     edge_infrastructure: [
       {
@@ -193,45 +225,45 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
     tiers: [
       {
         title: '[PLAN:FREE] Free Plan Tier Details & Limits (free-tier, starter, pricing, hobbyist, limits)',
-        description: 'The Free plan is designed for individual developers and testing. It costs $0 and includes: 5 active load balancers, 1 API gateway, up to 4 backend servers per load balancer, 2 active health checks, 5 gateway routes, standard Round-Robin and Least-Latency strategies, and basic analytics. It does not include AI agent generations, edge micro-caching, response body shaping, or canary routing.',
+        description: 'The Free plan costs ₹0 forever and includes: up to 5 load balancers, all 7 routing strategies, 2 load balancers with active health checks, 1 Edge API Gateway with up to 5 routes, 1 rate-limit rule, 3 header rules, 5 IP rules, 2 mock routes, 1 schema rule, and 1 body-shaping rule. It does not include AI Agent generations, analytics, script download, custom placement editing, JWT auth, caching, canary, or BFF aggregation.',
       },
       {
-        title: '[PLAN:STUDENT] Student Plan Tier Details & Limits (student-tier, academic, discounted-pricing)',
-        description: 'The Student plan is tailored for students and open-source contributors with verified academic email. It includes: 10 active load balancers, 3 API gateways, 5 active health checks, up to 10 gateway routes, extended rate limiting (up to 3 rules per gateway), basic JWT auth validation, and standard analytics.',
+        title: '[PLAN:TRIAL] Student\'s Support Trial Tier (trial, 14-days, free-trial)',
+        description: 'The 14-day Student\'s Support Trial costs ₹0 (no card required) and mirrors Student plan limits: up to 10 load balancers, all 7 strategies, 5 health-check load balancers, 3 API gateways (20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules), analytics, script download, placement editing, JWT auth, caching, and identity rate limiting.',
       },
       {
-        title: '[PLAN:PRO] Pro Plan Tier Details & Capabilities (pro-tier, production-scale, unlimited-gateways, full-features)',
-        description: 'The Pro plan is built for production businesses and high-traffic applications. It includes: 50 active load balancers, unlimited API gateways, up to 20 origins per load balancer, unlimited health checks, full AI agent automation access, response body shaping, edge micro-caching, traffic shadowing, canary progressive rollouts, custom placement editing, and priority email support.',
+        title: '[PLAN:STUDENT] Student\'s Support Plan Details & Pricing (student-tier, student-annual, pricing)',
+        description: 'Student\'s Support is ₹49 for 30 days (or ₹470/year for Student Annual, 365 days). It includes: up to 10 load balancers, all 7 strategies, 5 health-check load balancers, 3 API gateways (up to 20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules), analytics, script download, placement editing, JWT auth, edge caching, and identity rate limiting. AI Agent, Canary, Traffic Shadowing, and BFF Aggregation require Pro.',
       },
       {
-        title: '[PLAN:ENTERPRISE] Enterprise & Annual Plans (annual-billing, custom-quotas, dedicated-sla, volume-scale)',
-        description: 'Enterprise and Annual plans provide discounted annual billing, custom load balancer and origin limits exceeding 100+ servers, multi-zone Cloudflare deployments, dedicated account support, and guaranteed 99.99% uptime service level agreements (SLAs).',
+        title: '[PLAN:PRO] Pro & Pro Annual Plan Details & Pricing (pro-tier, pro-annual, unlimited, full-features)',
+        description: 'Pro is ₹299 for 30 days (or ₹2,870/year for Pro Annual, 365 days). It unlocks everything with unlimited quotas: unlimited load balancers, unlimited API gateways, unlimited health checks, unlimited gateway routes, rate-limit rules, header rules, IP rules, mock routes, RBAC, schema, and body-shaping rules, plus Autonomous Edge AI Studio, Canary deployments, Traffic Shadowing, BFF Aggregation, Header Injection, JWT auth, Edge Caching, Analytics, and Script Download.',
       },
       {
         title: '[PLAN:UPGRADE_FLOW] How Upgrading & Payment Works (cashfree, payment-gateway, instant-activation, billing-cycle)',
-        description: 'You can upgrade your plan at any time from the Settings > Subscription page. EdgeBalancer uses Cashfree Payment Gateway for secure payments (supporting UPI, credit/debit cards, and net banking). Once payment succeeds, your account is immediately upgraded and higher limits apply instantly.',
+        description: 'You can upgrade at any time from the Pro Plan page (/pro). EdgeBalancer uses Cashfree Payment Gateway (UPI, cards, net banking). Once payment succeeds, your plan upgrades immediately and all higher quotas take effect right away.',
       },
       {
         title: '[PLAN:DOWNGRADE_POLICY] Plan Downgrade & Fleet Retention Behavior (downgrade-flow, quota-exceeded, grace-period, active-workers)',
-        description: 'If you downgrade your plan or your subscription expires, your currently active Cloudflare Workers remain deployed and continue serving traffic without sudden outage. However, creating new load balancers or editing existing configurations is locked until your fleet is brought within your plan limits.',
+        description: 'If your subscription expires and reverts to Free, your existing deployed Cloudflare Workers remain online and continue serving traffic without outage. Creating new resources beyond Free limits or using Pro-only features (like Edge AI Studio) is locked until you renew or bring your fleet within Free limits.',
       },
       {
-        title: '[PLAN:BILLING_INVOICES] Invoicing, GST & Payment Receipts (cashfree-receipts, tax-invoices, gst-number, billing-history)',
-        description: 'After every successful subscription payment processed through Cashfree, EdgeBalancer automatically generates an itemized tax invoice. You can enter your company name and GSTIN in Settings > Billing to receive GST-compliant business invoices directly via email.',
+        title: '[PLAN:BILLING_INVOICES] Payment History & Billing Records (cashfree-receipts, billing-history, payments)',
+        description: 'All successful and past subscription transactions processed through Cashfree are recorded and viewable in the Billing page (/payments), showing plan, amount, currency, status, and timestamps.',
       },
     ],
     quotas_and_limits: [
       {
-        title: '[PLAN:QUOTA_LBS] Load Balancer & Origin Quotas by Tier (max-loadbalancers, max-origins, fleet-caps)',
-        description: 'Total load balancers allowed: Free plan allows up to 5 load balancers; Student plan allows up to 10 load balancers; Pro plan allows up to 50 load balancers. Origins allowed per load balancer: Free allows up to 4 servers; Pro allows up to 20 servers. Active health checks: Free allows 2; Student allows 5; Pro allows unlimited.',
+        title: '[PLAN:QUOTA_LBS] Load Balancer & Health Check Quotas by Tier (max-loadbalancers, health-checks, fleet-caps)',
+        description: 'Load balancers allowed: Free allows 5; Trial/Student allow 10; Pro/Pro Annual allow unlimited. Active health-check load balancers: Free allows 2; Trial/Student allow 5; Pro/Pro Annual allow unlimited. All 7 routing strategies are allowed on every plan.',
       },
       {
         title: '[PLAN:QUOTA_GW] API Gateway Route & Policy Quotas (gateway-limits, max-routes, rate-limit-rules)',
-        description: 'API Gateway limits per plan: Free plan includes 1 gateway with up to 5 routes, 1 rate-limit rule, 3 header rules, and 2 mock routes. Pro plan includes unlimited gateways with up to 50 routes per gateway, 20 rate-limit rules, and unlimited mock routes.',
+        description: 'API Gateway limits per plan: Free allows 1 gateway (5 routes, 1 rate-limit rule, 3 header rules, 5 IP rules, 2 mock routes, 0 RBAC rules, 1 schema rule, 1 body-shaping rule). Trial/Student allow 3 gateways (20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules). Pro/Pro Annual allow unlimited gateways and unlimited routes/rules.',
       },
       {
-        title: '[PLAN:QUOTA_AI] AI Generation Rate Limits (3-runs-per-15m, ai-cooldowns, fair-use)',
-        description: 'To ensure reliable service and prevent upstream model budget exhaustion, the AI Agent has a fair-use limit of 3 generation runs per 15-minute rolling window per user. The system uses a fast multi-model ladder (free high-quality OpenRouter models first, falling back to Groq models) with automatic Redis rate-limit cooldowns.',
+        title: '[PLAN:QUOTA_AI] AI Generation Rate Limits & Failover Ladder (3-runs-per-15m, ai-cooldowns, fair-use, context-budget)',
+        description: 'The AI Agent (Pro / Pro Annual) allows 3 generation runs per 15-minute rolling window per user. Requests route across OpenRouter -> Google Gemini -> NVIDIA NIM -> Groq with automatic Redis cooldowns (24h provider stand-down on daily quota exhaustion; 90s or Retry-After per-model cooldown on burst 429s). Conversation context auto-compacts above 4,000 non-system tokens.',
       },
       {
         title: '[PLAN:QUOTA_HEALTH] Health Check Probe Frequency Limits (probe-intervals, timeout-caps, active-monitors)',
@@ -256,16 +288,16 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
     ],
     feature_matrix: [
       {
-        title: '[PLAN:MATRIX_SEC] Security & Compliance Feature Matrix (rbac, jwt, schema-validation, body-shaping)',
-        description: 'Comparison of security features across plans: Basic CORS and IP allow/block lists are available on all plans (including Free). Advanced security features—such as JWT signature validation, RBAC role authorization, JSON schema validation, and sensitive response field masking—require a Pro or Enterprise plan.',
+        title: '[PLAN:MATRIX_SEC] Security & Gateway Feature Matrix (rbac, jwt, schema-validation, body-shaping, identity-rate-limit)',
+        description: 'Comparison across plans: Basic header rules, IP allow/block lists, mock routes, and 1 schema/body-shaping rule are available on Free. JWT validation, RBAC rules, identity rate limiting, and Edge Caching unlock on Trial/Student (up to 5 RBAC/schema/body-shaping rules) and become unlimited on Pro. Header Injection requires Pro.',
       },
       {
-        title: '[PLAN:MATRIX_PERF] Performance & Routing Feature Matrix (caching, geo-steering, canary, analytics)',
-        description: 'Comparison of routing features across plans: Round-Robin, Least-Latency, and Active-Passive Failover are available on all plans. Geo-Steering, IP-Hash sticky sessions, Edge Micro-Caching, Traffic Shadowing, and Canary routing require a Pro or Enterprise subscription.',
+        title: '[PLAN:MATRIX_PERF] Performance & Routing Feature Matrix (strategies, caching, canary, traffic-shadowing, bff, analytics)',
+        description: 'All 7 routing strategies are available on every plan (including Free). Analytics, script download, placement editing, and Edge Caching unlock on Trial/Student and Pro. Canary deployments, Traffic Shadowing, BFF Aggregation, and Autonomous Edge AI Studio require Pro or Pro Annual.',
       },
       {
-        title: '[PLAN:MATRIX_SUPPORT] Support SLAs & Monitoring Matrix (email-support, priority-sla, dedicated-manager)',
-        description: 'Free tier includes community documentation and standard ticket response within 48 hours. Pro tier includes priority email support with responses within 8 hours. Enterprise plans include a dedicated account manager, emergency phone support, and 99.99% uptime guarantees.',
+        title: '[PLAN:MATRIX_SUPPORT] MCP & Control Plane Access Matrix (mcp, control-plane, agent-traces, deployments)',
+        description: 'All plans include the Control Plane (/overview), Deployment History (/sessions), and MCP Access (/mcp) with OAuth 2.0 + 15 MCP tools scoped to your plan quotas. Pro and Pro Annual unlock unlimited resources and full Autonomous Edge AI Studio access.',
       },
     ],
   },

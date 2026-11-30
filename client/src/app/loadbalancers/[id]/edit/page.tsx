@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
+import { BuilderRail, BuilderCard, BuilderStickyBar } from '@/components/shared/BuilderPrimitives';
 import { DeploymentOverlay, DeploymentSuccessModal } from '@/components/loadbalancers/DeploymentExperience';
 import { MultiSelect } from '@/components/ui/MultiSelect';
 import { LoadBalancerVisualization } from '@/components/loadbalancers/LoadBalancerVisualization';
@@ -26,35 +27,7 @@ const STRATEGIES = [
 
 const FREE_STRATEGIES = new Set(['round-robin', 'cookie-sticky', 'ip-hash']);
 
-interface FieldBlockProps {
-  n: number;
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}
-
-const FieldBlock = ({ n, title, subtitle, children }: FieldBlockProps) => (
-  <div style={{
-    padding: 'clamp(16px, 3vw, 24px)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)',
-    background: 'var(--bg-1)',
-  }}>
-    <div style={{ display: 'flex', gap: 'clamp(12px, 2vw, 16px)', marginBottom: 16, flexWrap: 'wrap' }}>
-      <div style={{
-        minWidth: 28, height: 28, borderRadius: 6,
-        background: 'var(--accent-dim)', color: 'var(--accent)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontFamily: 'var(--mono)', fontSize: 'clamp(11px, 2vw, 12px)', fontWeight: 600,
-        border: '1px solid var(--accent)',
-        flexShrink: 0,
-      }}>{n}</div>
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <h3 style={{ margin: 0, fontSize: 'clamp(14px, 3vw, 16px)', letterSpacing: '-0.01em', fontWeight: 500 }}>{title}</h3>
-        <div style={{ color: 'var(--text-3)', fontSize: 'clamp(12px, 2vw, 13px)', marginTop: 4 }}>{subtitle}</div>
-      </div>
-    </div>
-    <div>{children}</div>
-  </div>
-);
+const FieldBlock = BuilderCard;
 
 export default function EditLoadBalancerPage() {
   const params = useParams<{ id: string }>();
@@ -364,58 +337,23 @@ export default function EditLoadBalancerPage() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'row' }}>
-      <aside style={{
-        width: 280, borderRight: '1px solid var(--line)',
-        padding: 'clamp(20px, 3vw, 32px)', position: 'sticky', top: 0, height: '100vh',
-        display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 3vw, 24px)',
-        fontSize: 'clamp(12px, 2vw, 13px)',
-        overflow: 'auto',
-      }} className="hide-md">
-        <button onClick={() => router.push('/loadbalancers')} style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          fontFamily: 'var(--mono)', fontSize: 'clamp(9px, 2vw, 11px)', color: 'var(--text-3)',
-          textTransform: 'uppercase', letterSpacing: '0.06em',
-          background: 'none', border: 'none', cursor: 'pointer',
-        }}>
-          <Icons.Arrow size={12} style={{ transform: 'rotate(180deg)' }} /> Back to Load Balancers
-        </button>
-
-        <div>
-          <div className="kicker" style={{ marginBottom: 8, fontSize: 'clamp(9px, 2vw, 11px)' }}>// editing</div>
-          <h2 style={{ margin: 0, fontSize: 'clamp(18px, 3vw, 20px)', letterSpacing: '-0.02em', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {loadBalancer.name}
-          </h2>
-          <div style={{ color: 'var(--text-3)', fontSize: 'clamp(11px, 2vw, 12px)', marginTop: 6, lineHeight: 1.5 }}>
-            Update routing strategy, origins, or domain configuration.
-          </div>
-        </div>
-
-        <div style={{
-          padding: 14, border: '1px solid var(--line)', borderRadius: 'var(--radius)',
-          background: 'var(--bg-1)',
-          fontSize: 'clamp(11px, 2vw, 12px)',
-        }}>
-          <div className="kicker" style={{ marginBottom: 10, fontSize: 'clamp(9px, 2vw, 11px)' }}>// preview</div>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 'clamp(10px, 2vw, 11px)', color: 'var(--text-2)', lineHeight: 1.7 }}>
-            <div>name: <span style={{ color: 'var(--accent)' }}>{loadBalancer.name}</span></div>
-            <div>host: <span style={{ color: 'var(--accent)' }}>{fullHost}</span></div>
-            <div>origins: <span style={{ color: 'var(--accent)' }}>{form.origins.filter(s => s.url).length}</span></div>
-            <div>strategy: <span style={{ color: 'var(--accent)' }}>{form.strategy}</span></div>
-          </div>
-        </div>
-
-        <div style={{ flex: 1 }} />
-
-        <div style={{
-          padding: 14, border: '1px solid var(--line)', borderRadius: 'var(--radius)',
-          background: 'var(--bg-1)',
-        }}>
-          <div className="kicker" style={{ marginBottom: 8, color: 'var(--text-3)' }}>// note</div>
-          <div style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.5 }}>
-            Worker name cannot be changed after creation. Updates deploy through Worker Versions.
-          </div>
-        </div>
-      </aside>
+      <BuilderRail
+        backLabel="Back to Load Balancers"
+        onBack={() => router.push('/loadbalancers')}
+        eyebrow="Editing"
+        title={loadBalancer.name}
+        subtitle="Update routing strategy, origins, or domain configuration. Worker name is locked."
+        steps={[]}
+        activeStep={1}
+        onStepClick={() => {}}
+        specTitle="Live spec"
+        specRows={[
+          { label: 'Name', value: loadBalancer.name, accent: true },
+          { label: 'Host', value: fullHost, accent: true },
+          { label: 'Origins', value: form.origins.filter(s => s.url).length, accent: true },
+          { label: 'Strategy', value: form.strategy, accent: true },
+        ]}
+      />
 
       <main style={{ flex: 1, minWidth: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
         <Topbar
@@ -427,7 +365,7 @@ export default function EditLoadBalancerPage() {
           }
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: 32, padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
+        <div className="builder-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 28, padding: 'clamp(16px, 3vw, 28px)', overflow: 'auto', flex: 1, alignItems: 'start' }}>
           {/* Form Column */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 2vw, 20px)' }}>
           <FieldBlock n={1} title="Hostname"
@@ -1556,46 +1494,20 @@ export default function EditLoadBalancerPage() {
             )}
           </div>
 
-          <div style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '16px 20px', border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-lg)', background: 'var(--bg-1)',
-          }}>
-            <div style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text-3)' }}>
-              {allValid ? (
-                <><span style={{ color: 'var(--green)' }}>✓</span> Ready to deploy update</>
-              ) : (
-                <>Complete required fields to deploy</>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-ghost" onClick={() => router.push('/loadbalancers')}>Cancel</button>
-              <button
-                className="btn btn-primary"
-                disabled={!allValid || deploying}
-                onClick={deploy}
-                style={{ opacity: (!allValid || deploying) ? 0.5 : 1 }}>
-                {deploying ? (
-                  <>
-                    <span style={{
-                      width: 14, height: 14, border: '2px solid currentColor',
-                      borderRightColor: 'transparent', borderRadius: '50%',
-                      animation: 'spin 0.7s linear infinite',
-                    }} />
-                    Updating…
-                  </>
-                ) : (
-                  <>
-                    <Icons.Check size={14} /> Save Changes
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+          <BuilderStickyBar
+            readyLabel="Ready to deploy update"
+            isReady={allValid}
+            onCancel={() => router.push('/loadbalancers')}
+            submitLabel="Save Changes"
+            submittingLabel="Updating…"
+            submitting={deploying}
+            canSubmit={allValid}
+            onSubmit={deploy}
+          />
           </div>
 
           {/* Visualization Column */}
-          <div className="visualization-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+          <div className="visualization-panel" style={{ display: 'flex', flexDirection: 'column', position: 'sticky', top: 24 }}>
             <LoadBalancerVisualization
               domain={loadBalancer?.domain}
               subdomain={form.subdomain}

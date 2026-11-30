@@ -370,7 +370,7 @@ export async function updateLoadBalancerOrchestrator(params: {
         },
       },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }
     );

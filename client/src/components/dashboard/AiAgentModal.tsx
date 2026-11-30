@@ -49,10 +49,13 @@ export interface AiRunState {
   activeModel: string | null;
   modelNote: string | null;
   isChangingModel?: boolean;
+  isCompacting?: boolean;
   outcome: AiOutcome | null;
   message: string;
   loadBalancers: LoadBalancer[];
   tokensSaved?: number;
+  contextTokens?: number;
+  tokenBudget?: number;
 }
 
 export const initialAiRunState: AiRunState = {
@@ -64,10 +67,13 @@ export const initialAiRunState: AiRunState = {
   activeModel: null,
   modelNote: null,
   isChangingModel: false,
+  isCompacting: false,
   outcome: null,
   message: '',
   loadBalancers: [],
   tokensSaved: 0,
+  contextTokens: 0,
+  tokenBudget: 4000,
 };
 
 /** Single place mapping the server's SSE contract onto what the modal renders. */
@@ -88,6 +94,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'tool_start':
       return {
         ...state,
+        isCompacting: event.payload.name === 'compact_chat' ? true : state.isCompacting,
         statusMessage: labelFor(event.payload.name),
         steps: [...state.steps, { label: labelFor(event.payload.name), state: 'running' }],
       };
@@ -98,6 +105,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'compaction_start':
       return {
         ...state,
+        isCompacting: true,
         statusMessage: 'Tidying up the chat so my brain does not explode',
         steps: [
           ...state.steps,
@@ -114,7 +122,9 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'compaction_result':
       return {
         ...state,
+        isCompacting: false,
         tokensSaved: (state.tokensSaved ?? 0) + (event.payload.tokensSaved ?? 0),
+        contextTokens: event.payload.ok ? event.payload.tokensAfter : state.contextTokens,
         statusMessage: event.payload.ok ? 'Chat is clean and light again' : state.statusMessage,
         steps: closeLastStep(
           state.steps,
@@ -125,12 +135,20 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
         ),
       };
 
+    case 'context_usage':
+      return {
+        ...state,
+        contextTokens: event.payload.tokens,
+        tokenBudget: event.payload.tokenBudget,
+      };
+
     case 'done':
       return {
         ...state,
         phase: 'done',
         progress: 100,
         isChangingModel: false,
+        isCompacting: false,
         outcome: event.payload.outcome,
         message: event.payload.message,
         loadBalancers: event.payload.loadBalancers ?? [],
@@ -141,6 +159,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
         ...state,
         phase: 'done',
         isChangingModel: false,
+        isCompacting: false,
         outcome: 'failure',
         message: event.payload.message,
         steps: closeLastStep(state.steps, false, event.payload.message),
@@ -428,58 +447,52 @@ export function AiPromptCard({ value, onChange, onSubmit, disabled, isPro }: AiP
               </div>
               <div
                 className="hide-sm"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
                 aria-label="Powered by OpenRouter, Gemini, NVIDIA, Groq"
               >
                 {/* OpenRouter */}
                 <span title="OpenRouter" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <rect width="24" height="24" rx="6" fill="#6466F1" fillOpacity="0.14" />
-                    <path d="M5 12h6l4-5h4M11 12l4 5h4" stroke="#6466F1" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="5" cy="12" r="1.6" fill="#6466F1" />
-                    <circle cx="19" cy="7" r="1.6" fill="#8B5CF6" />
-                    <circle cx="19" cy="17" r="1.6" fill="#6466F1" />
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 12C6.5 12 8.2 7 12.5 7H20M20 7L17 4M20 7L17 10M3 12C6.5 12 8.2 17 12.5 17H20M20 17L17 14M20 17L17 20"
+                      stroke="#6366F1"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </span>
-                {/* Gemini */}
+                {/* Google Gemini */}
                 <span title="Google Gemini" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <defs>
                       <linearGradient id="gemini-sparkle" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#4285F4" />
-                        <stop offset="50%" stopColor="#9B72CB" />
-                        <stop offset="100%" stopColor="#D96570" />
+                        <stop offset="0%" stopColor="#1C7DF7" />
+                        <stop offset="50%" stopColor="#8E63F3" />
+                        <stop offset="100%" stopColor="#E15A64" />
                       </linearGradient>
                     </defs>
                     <path
-                      d="M12 2C12 7.52 16.48 12 22 12C16.48 12 12 16.48 12 22C12 16.48 7.52 12 2 12C7.52 12 12 7.52 12 2Z"
+                      d="M12 1.5C12.35 7.45 16.55 11.65 22.5 12C16.55 12.35 12.35 16.55 12 22.5C11.65 16.55 7.45 12.35 1.5 12C7.45 11.65 11.65 7.45 12 1.5Z"
                       fill="url(#gemini-sparkle)"
                     />
                   </svg>
                 </span>
                 {/* NVIDIA */}
                 <span title="NVIDIA NIM" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <rect width="24" height="24" rx="6" fill="#76B900" fillOpacity="0.16" />
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
-                      d="M4.5 12.2C6.8 8.3 10.7 6.8 14.5 7.4C17.4 7.9 19.6 9.8 20 12.2C18.6 15.6 15.2 17.4 11.7 16.9C8.9 16.5 7 14.7 6.8 12.3C7.9 10.6 9.8 9.7 11.9 9.9C13.7 10.1 15 11.2 15.3 12.6C14.4 13.9 12.8 14.5 11.3 14.1C10.2 13.8 9.5 13 9.4 12.1"
-                      stroke="#76B900"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                      d="M9.7 9.6V7.9C9.85 7.89 10 7.88 10.16 7.88C14.37 7.75 17.13 11.49 17.13 11.49C17.13 11.49 14.15 15.63 10.95 15.63C10.5 15.63 10.09 15.56 9.7 15.44V10.7C11.35 10.9 11.68 11.63 12.67 13.28L14.88 11.42C14.88 11.42 13.27 9.31 10.55 9.31C10.25 9.31 9.97 9.33 9.7 9.37V9.6ZM9.7 4.75V6.73L10.16 6.7C16.01 6.51 19.83 11.49 19.83 11.49C19.83 11.49 15.44 16.82 10.87 16.82C10.46 16.82 10.07 16.78 9.7 16.71V17.94C10.02 17.98 10.35 18 10.69 18C14.95 18 18.03 15.82 21 13.25C21.49 13.65 23.51 14.62 23.92 15.04C21.11 17.4 14.56 19.3 10.74 19.3C10.38 19.3 10.04 19.28 9.7 19.24V21H24V4.75H9.7ZM9.7 15.44C7.42 14.74 6.79 11.57 6.79 11.57C6.79 11.57 7.87 9.81 9.7 9.6V7.9C6.13 8.19 3.09 11.22 3.09 11.22C3.09 11.22 4.82 16.21 9.7 16.71V15.44ZM0 11.33L1.75 9.73C4.04 7.77 6.86 6.84 9.7 6.73V4.75H0V11.33Z"
+                      fill="#76B900"
                     />
                   </svg>
                 </span>
                 {/* Groq */}
                 <span title="Groq" style={{ display: 'inline-flex', alignItems: 'center' }}>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <rect width="24" height="24" rx="6" fill="#F55036" fillOpacity="0.15" />
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
-                      d="M16.5 9.2A5.5 5.5 0 1 0 17.5 12.5H12.5"
-                      stroke="#F55036"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                      d="M12 2.5C6.75 2.5 2.5 6.75 2.5 12C2.5 17.25 6.75 21.5 12 21.5C15.65 21.5 18.82 19.44 20.41 16.41L17.42 14.84C16.39 16.8 14.35 18.14 12 18.14C8.61 18.14 5.86 15.39 5.86 12C5.86 8.61 8.61 5.86 12 5.86C14.78 5.86 17.13 7.71 17.89 10.25H12.2V13.4H21.38C21.46 12.95 21.5 12.48 21.5 12C21.5 6.75 17.25 2.5 12 2.5Z"
+                      fill="#F55036"
                     />
                   </svg>
                 </span>
@@ -560,7 +573,7 @@ export function AiPromptCard({ value, onChange, onSubmit, disabled, isPro }: AiP
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px' }}
             >
               <Icons.Zap size={13} />
-              <span>Deploy</span>
+              <span>Run</span>
               <span className="mono" style={{ fontSize: 10, opacity: 0.8 }}>↵</span>
             </button>
           </div>
@@ -890,8 +903,8 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
   const placeholder = !finished
     ? 'AI Agent is executing…'
     : followUpUsed
-      ? 'Follow-up used — start a new conversation to continue.'
-      : 'Reply, give new instructions, or close when done… (Enter to send)';
+      ? 'Follow-up used — start a new chat.'
+      : 'Reply or give instructions…';
 
   const handleSendReply = (text: string) => {
     onReply(text);
@@ -946,11 +959,11 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                   <CasinoRollText text={statusLabel} />
                 </span>
 
-                {/* Model Badge: Real-time model name or "Changing model…" with Casino Roll */}
+                {/* Model Badge: Real-time model name or "Changing model…" with Casino Roll (desktop inline) */}
                 {modelDisplayText && (
                   <span
                     title={rawModel ?? ''}
-                    className="mono"
+                    className="mono hide-sm"
                     style={{
                       fontSize: 10, fontWeight: 500, letterSpacing: '0.02em',
                       padding: '2px 7px', borderRadius: 'var(--radius-sm, 4px)',
@@ -987,6 +1000,29 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                   {displayStatus}
                 </span>
               </div>
+              {/* Model Badge on mobile — placed below status so the full model name is readable */}
+              {modelDisplayText && (
+                <div className="show-sm" style={{ marginTop: 4, alignItems: 'center' }}>
+                  <span
+                    title={rawModel ?? ''}
+                    className="mono"
+                    style={{
+                      fontSize: 10, fontWeight: 500, letterSpacing: '0.02em',
+                      padding: '2px 7px', borderRadius: 'var(--radius-sm, 4px)',
+                      background: isChangingModel ? 'rgba(255, 149, 0, 0.12)' : 'var(--bg-2)',
+                      color: isChangingModel ? 'var(--orange)' : 'var(--text-2)',
+                      border: `1px solid ${isChangingModel ? 'rgba(255, 149, 0, 0.3)' : 'var(--line-2)'}`,
+                      display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%',
+                      transition: 'all 0.3s ease',
+                    }}
+                  >
+                    <Icons.Zap size={10} style={{ color: isChangingModel ? 'var(--orange)' : 'var(--accent)', flexShrink: 0 }} />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <CasinoRollText text={modelDisplayText} />
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1088,6 +1124,9 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
         <AiReplyInput
           inputLocked={inputLocked}
           placeholder={placeholder}
+          contextTokens={run.contextTokens ?? 0}
+          tokenBudget={run.tokenBudget ?? 4000}
+          isCompacting={Boolean(run.isCompacting)}
           onSend={handleSendReply}
         />
       </div>
@@ -1098,12 +1137,124 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
 interface AiReplyInputProps {
   inputLocked: boolean;
   placeholder: string;
+  contextTokens: number;
+  tokenBudget: number;
+  isCompacting: boolean;
   onSend: (text: string) => void;
 }
 
-function AiReplyInput({ inputLocked, placeholder, onSend }: AiReplyInputProps) {
+function ContextRing({
+  tokens,
+  budget,
+  isCompacting,
+  disabled,
+  onCompact,
+}: {
+  tokens: number;
+  budget: number;
+  isCompacting: boolean;
+  disabled: boolean;
+  onCompact: () => void;
+}) {
+  const safeBudget = budget > 0 ? budget : 4000;
+  const ratio = Math.min(1, Math.max(0, tokens / safeBudget));
+  const pct = Math.round(ratio * 100);
+  const size = 34;
+  const stroke = 3;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = isCompacting ? circumference * 0.65 : circumference * (1 - ratio);
+  const color = isCompacting
+    ? 'var(--accent)'
+    : ratio >= 0.85
+      ? 'var(--red)'
+      : ratio >= 0.6
+        ? 'var(--orange)'
+        : 'var(--accent)';
+  const canClick = !disabled && !isCompacting && tokens > 0;
+  const label = isCompacting
+    ? 'Compacting chat history…'
+    : `${tokens.toLocaleString()} / ${safeBudget.toLocaleString()} tokens (${pct}%) — click to compact chat`;
+
+  return (
+    <button
+      type="button"
+      onClick={canClick ? onCompact : undefined}
+      disabled={!canClick}
+      title={label}
+      aria-label={label}
+      style={{
+        position: 'relative',
+        width: size,
+        height: size,
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+        flexShrink: 0,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 5,
+        cursor: canClick ? 'pointer' : 'default',
+        opacity: disabled && !isCompacting ? 0.65 : 1,
+      }}
+    >
+      <svg
+        width={size}
+        height={size}
+        className={isCompacting ? 'animate-spin' : undefined}
+        style={{ transform: isCompacting ? undefined : 'rotate(-90deg)' }}
+        aria-hidden="true"
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--line-2)"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset 0.35s ease, stroke 0.25s ease' }}
+        />
+      </svg>
+      <span
+        className="mono"
+        style={{
+          position: 'absolute',
+          fontSize: 8.5,
+          fontWeight: 600,
+          color: 'var(--text-2)',
+          lineHeight: 1,
+          letterSpacing: '-0.04em',
+        }}
+      >
+        {isCompacting ? '…' : `${pct}%`}
+      </span>
+    </button>
+  );
+}
+
+function AiReplyInput({ inputLocked, placeholder, contextTokens, tokenBudget, isCompacting, onSend }: AiReplyInputProps) {
   const [reply, setReply] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canSend = !inputLocked && reply.trim().length > 0;
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, 44), 120)}px`;
+  }, [reply]);
 
   const submit = () => {
     if (!canSend) return;
@@ -1114,14 +1265,21 @@ function AiReplyInput({ inputLocked, placeholder, onSend }: AiReplyInputProps) {
   return (
     <div style={{
       borderTop: '1px solid var(--line)',
-      padding: 'clamp(12px, 2vw, 16px) clamp(16px, 3vw, 24px)',
-      display: 'flex', gap: 10, alignItems: 'center',
+      padding: '10px clamp(12px, 3vw, 24px)',
+      display: 'flex', gap: 10, alignItems: 'flex-end',
       background: 'var(--bg)',
     }}>
+      <ContextRing
+        tokens={contextTokens}
+        budget={tokenBudget}
+        isCompacting={isCompacting}
+        disabled={inputLocked}
+        onCompact={() => onSend('compact')}
+      />
       <textarea
+        ref={textareaRef}
         className="textarea"
         rows={1}
-        autoFocus
         maxLength={MAX_PROMPT_LENGTH}
         value={reply}
         disabled={inputLocked}
@@ -1134,11 +1292,16 @@ function AiReplyInput({ inputLocked, placeholder, onSend }: AiReplyInputProps) {
         }}
         placeholder={placeholder}
         style={{
-          flex: 1, resize: 'none', minHeight: 40, maxHeight: 120,
-          fontSize: 13, padding: '9px 12px',
+          flex: 1, minWidth: 0, resize: 'none', minHeight: 44, maxHeight: 120,
+          fontSize: 16, lineHeight: 1.4, padding: '10px 12px',
         }}
       />
-      <button className="btn btn-primary btn-sm" onClick={submit} disabled={!canSend}>
+      <button
+        className="btn btn-primary btn-sm"
+        onClick={submit}
+        disabled={!canSend}
+        style={{ height: 44, paddingInline: 14, flexShrink: 0 }}
+      >
         Send
       </button>
     </div>

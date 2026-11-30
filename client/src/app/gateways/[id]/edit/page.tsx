@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
+import { BuilderRail, BuilderCard, BuilderStickyBar } from '@/components/shared/BuilderPrimitives';
 import Link from 'next/link';
 import { DeploymentOverlay, DeploymentSuccessModal } from '@/components/loadbalancers/DeploymentExperience';
 import { MultiSelect } from '@/components/ui/MultiSelect';
@@ -41,65 +42,7 @@ const JWT_ALGORITHMS = [
   { code: 'ES256', name: 'ES256' },
 ];
 
-interface StepIndicatorProps {
-  n: number;
-  active: boolean;
-  done: boolean;
-  label: string;
-  onJump: () => void;
-}
-
-const StepIndicator = ({ n, active, done, label, onJump }: StepIndicatorProps) => (
-  <button onClick={onJump} style={{
-    display: 'flex', alignItems: 'center', gap: 10,
-    padding: '8px 12px', borderRadius: 'var(--radius)',
-    background: active ? 'var(--accent-dim)' : 'transparent',
-    border: `1px solid ${active ? 'var(--accent)' : 'transparent'}`,
-    color: active ? 'var(--text)' : (done ? 'var(--text-2)' : 'var(--text-3)'),
-    textAlign: 'left', fontSize: 13,
-  }}>
-    <div style={{
-      width: 22, height: 22, borderRadius: '50%',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: active ? 'var(--accent)' : (done ? 'oklch(0.78 0.14 150 / 0.15)' : 'var(--bg-2)'),
-      color: active ? 'oklch(0.18 0.02 60)' : (done ? 'var(--green)' : 'var(--text-3)'),
-      border: `1px solid ${done ? 'var(--green)' : (active ? 'var(--accent)' : 'var(--line)')}`,
-      fontFamily: 'var(--mono)', fontSize: 11, fontWeight: 600, flexShrink: 0,
-    }}>
-      {done ? <Icons.Check size={12} strokeWidth={2.4} /> : n}
-    </div>
-    {label}
-  </button>
-);
-
-interface FieldBlockProps {
-  n: number;
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}
-
-const FieldBlock = ({ n, title, subtitle, children }: FieldBlockProps) => (
-  <div style={{
-    padding: 'clamp(16px, 3vw, 24px)', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)',
-    background: 'var(--bg-1)',
-  }}>
-    <div style={{ display: 'flex', gap: 'clamp(12px, 2vw, 16px)', marginBottom: 16, flexWrap: 'wrap' }}>
-      <div style={{
-        minWidth: 28, height: 28, borderRadius: 6,
-        background: 'var(--accent-dim)', color: 'var(--accent)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontFamily: 'var(--mono)', fontSize: 'clamp(11px, 2vw, 12px)', fontWeight: 600,
-        border: '1px solid var(--accent)', flexShrink: 0,
-      }}>{n}</div>
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <h3 style={{ margin: 0, fontSize: 'clamp(14px, 3vw, 16px)', letterSpacing: '-0.01em', fontWeight: 500 }}>{title}</h3>
-        <div style={{ color: 'var(--text-3)', fontSize: 'clamp(12px, 2vw, 13px)', marginTop: 4 }}>{subtitle}</div>
-      </div>
-    </div>
-    <div>{children}</div>
-  </div>
-);
+const FieldBlock = BuilderCard;
 
 function TagListInput({
   tags,
@@ -517,42 +460,23 @@ export default function EditGatewayPage() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'row' }}>
-      <aside style={{
-        width: 280, borderRight: '1px solid var(--line)',
-        padding: 'clamp(20px, 3vw, 32px)', position: 'sticky', top: 0, height: '100vh',
-        display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 3vw, 24px)',
-        fontSize: 'clamp(12px, 2vw, 13px)', overflow: 'auto',
-      }} className="hide-md">
-        <button onClick={() => router.push('/gateways')} style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          fontFamily: 'var(--mono)', fontSize: 'clamp(9px, 2vw, 11px)', color: 'var(--text-3)',
-          textTransform: 'uppercase', letterSpacing: '0.06em', background: 'none', border: 'none', cursor: 'pointer',
-        }}>
-          <Icons.Arrow size={12} style={{ transform: 'rotate(180deg)' }} /> Back to Gateways
-        </button>
-        <div>
-          <div className="kicker" style={{ marginBottom: 8, fontSize: 'clamp(9px, 2vw, 11px)' }}>// edit gateway</div>
-          <h2 style={{ margin: 0, fontSize: 'clamp(18px, 3vw, 20px)', letterSpacing: '-0.02em', fontWeight: 500 }}>{form.name ? form.name : 'Edit API Gateway'}</h2>
-          <div style={{ color: 'var(--text-3)', fontSize: 'clamp(11px, 2vw, 12px)', marginTop: 6, lineHeight: 1.5 }}>
-            Update routing, auth and transforms — then redeploy to Cloudflare.
-          </div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {STEPS.map(s => (
-            <StepIndicator key={s.n} n={s.n} label={s.label} active={activeStep === s.n} done={activeStep > s.n} onJump={() => setActiveStep(s.n)} />
-          ))}
-        </div>
-        <div style={{ flex: 1 }} />
-        <div style={{ padding: 14, border: '1px solid var(--line)', borderRadius: 'var(--radius)', background: 'var(--bg-1)', fontSize: 'clamp(11px, 2vw, 12px)' }}>
-          <div className="kicker" style={{ marginBottom: 10, fontSize: 'clamp(9px, 2vw, 11px)' }}>// preview</div>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 'clamp(10px, 2vw, 11px)', color: 'var(--text-2)', lineHeight: 1.7 }}>
-            <div>name: <span style={{ color: form.name ? 'var(--accent)' : 'var(--text-3)' }}>{form.name || '—'}</span></div>
-            <div>host: <span style={{ color: selectedZone ? 'var(--accent)' : 'var(--text-3)' }}>{fullHost}</span></div>
-            <div>upstreams: <span style={{ color: 'var(--accent)' }}>{form.upstreams.filter(s => s.url).length}</span></div>
-            <div>plan: <span style={{ color: 'var(--accent)' }}>{plan}</span></div>
-          </div>
-        </div>
-      </aside>
+      <BuilderRail
+        backLabel="Back to Gateways"
+        onBack={() => router.push('/gateways')}
+        eyebrow="Edit gateway"
+        title={form.name ? form.name : 'Edit API Gateway'}
+        subtitle="Update routing, auth and transforms — then redeploy to Cloudflare."
+        steps={STEPS}
+        activeStep={activeStep}
+        onStepClick={setActiveStep}
+        specTitle="Live spec"
+        specRows={[
+          { label: 'Name', value: form.name || '—', accent: !!form.name },
+          { label: 'Host', value: fullHost, accent: !!selectedZone },
+          { label: 'Upstreams', value: form.upstreams.filter(s => s.url).length, accent: true },
+          { label: 'Plan', value: plan, accent: true },
+        ]}
+      />
 
       <main style={{ flex: 1, minWidth: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
         <Topbar
@@ -562,7 +486,7 @@ export default function EditGatewayPage() {
           actions={<button className="btn btn-ghost btn-sm" onClick={() => router.push('/gateways')}>Cancel</button>}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: 32, padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
+        <div className="builder-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 28, padding: 'clamp(16px, 3vw, 28px)', overflow: 'auto', flex: 1, alignItems: 'start' }}>
           <div className="create-form-shell" style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 2vw, 20px)' }}>
 
             <FieldBlock n={1} title="Gateway Name" subtitle="Locked after creation — deployed as the exact Worker script name">
@@ -1366,30 +1290,20 @@ export default function EditGatewayPage() {
               </div>
             </FieldBlock>
 
-            <div className="deploy-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-1)' }}>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text-3)' }}>
-                {allValid ? <><span style={{ color: 'var(--green)' }}>✓</span> Ready to deploy • ~90s</> : <>Complete required fields to deploy</>}
-              </div>
-              <div className="deploy-actions" style={{ display: 'flex', gap: 8 }}>
-                <button className="btn btn-ghost" onClick={() => router.push('/gateways')}>Cancel</button>
-                <button className="btn btn-primary" disabled={!allValid || deploying} onClick={deploy} style={{ opacity: (!allValid || deploying) ? 0.5 : 1 }}>
-                  {deploying ? (
-                    <>
-                      <span style={{ width: 14, height: 14, border: '2px solid currentColor', borderRightColor: 'transparent', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
-                      Deploying gateway…
-                    </>
-                  ) : (
-                    <>
-                      <Icons.Zap size={14} /> Deploy gateway
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+            <BuilderStickyBar
+              readyLabel="Ready to deploy • ~90s"
+              isReady={allValid}
+              onCancel={() => router.push('/gateways')}
+              submitLabel="Deploy gateway"
+              submittingLabel="Deploying gateway…"
+              submitting={deploying}
+              canSubmit={allValid}
+              onSubmit={deploy}
+            />
 
           </div>
 
-          <div className="visualization-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="visualization-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'sticky', top: 24 }}>
             <div style={{ padding: 20, border: '1px solid var(--line)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-1)' }}>
               <div className="kicker" style={{ marginBottom: 12 }}>// live preview</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--text-2)' }}>

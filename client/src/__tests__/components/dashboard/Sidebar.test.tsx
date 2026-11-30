@@ -21,28 +21,28 @@ const baseProps = {
 describe('Sidebar', () => {
   it('renders all navigation items', () => {
     render(<Sidebar current="balancers" {...baseProps} />);
-    expect(screen.getAllByText('Load Balancers').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Deployment History').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('AI Runs').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Traffic Balancers').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Deployments').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Agent Traces').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Settings').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('marks AI Runs as active when current="ai-runs"', () => {
+  it('marks Agent Traces as active when current="ai-runs"', () => {
     render(<Sidebar current="ai-runs" {...baseProps} />);
-    const btn = screen.getAllByText('AI Runs')[0].closest('button');
+    const btn = screen.getAllByText('Agent Traces')[0].closest('button');
     expect(btn).toHaveStyle('font-weight: 500');
   });
 
-  it('does NOT mark AI Runs as active when current="balancers"', () => {
+  it('does NOT mark Agent Traces as active when current="balancers"', () => {
     render(<Sidebar current="balancers" {...baseProps} />);
-    const btn = screen.getAllByText('AI Runs')[0].closest('button');
+    const btn = screen.getAllByText('Agent Traces')[0].closest('button');
     expect(btn).toHaveStyle('font-weight: 400');
   });
 
-  it('calls onNav with "ai-runs" when AI Runs is clicked', () => {
+  it('calls onNav with "ai-runs" when Agent Traces is clicked', () => {
     const onNav = jest.fn();
     render(<Sidebar current="ai-runs" {...baseProps} onNav={onNav} />);
-    fireEvent.click(screen.getAllByText('AI Runs')[0]);
+    fireEvent.click(screen.getAllByText('Agent Traces')[0]);
     expect(onNav).toHaveBeenCalledWith('ai-runs');
   });
 

@@ -5,7 +5,7 @@ import { invokeWithFallback, createRouterState } from './model-router.service';
 import { buildTools, MUTATING_TOOL_NAMES } from './tools.service';
 import { RESEARCH_TOOL_NAMES } from './research.service';
 import { logRun } from './log.service';
-import { compactHistory, needsCompaction } from './compaction.service';
+import { compactHistory, estimateTokens, needsCompaction, TOKEN_BUDGET } from './compaction.service';
 import { saveConversation, loadConversation } from './conversation.service';
 import type { RequestCancellation } from '../../../utils/requestCancellation';
 import type { AiEmitter, AiOutcome, ConversationTurn, ModelAttempt, ToolCallRecord } from '../types/ai.types';
@@ -135,6 +135,11 @@ export async function runAgent(params: {
 
   let messages: BaseMessage[] = await loadInitialMessages();
 
+  const emitContextUsage = () =>
+    emit('context_usage', { tokens: estimateTokens(messages), tokenBudget: TOKEN_BUDGET });
+
+  emitContextUsage();
+
   const failuresByTool = new Map<string, number>();
   const routerState = createRouterState();
 
@@ -149,6 +154,7 @@ export async function runAgent(params: {
     if (!(last instanceof AIMessage) && message) {
       messages.push(new AIMessage(message));
     }
+    emitContextUsage();
     await saveCurrentState();
     return { outcome, message, loadBalancers };
   };
@@ -226,6 +232,7 @@ export async function runAgent(params: {
       const { messages: compacted, summarized } = await compactHistory(messages, log, routerState, emit);
       if (summarized) {
         messages = compacted;
+        emitContextUsage();
         log.info(`History compacted: ${messages.length} messages retained`);
       }
     }

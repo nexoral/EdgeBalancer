@@ -774,7 +774,7 @@ export const updateLoadBalancer = async (req: Request, res: Response, next: Next
           },
         },
         {
-          new: true,
+          returnDocument: 'after',
           runValidators: true,
         }
       );

@@ -32,16 +32,17 @@ export const Sidebar = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const items = [
-    { id: 'overview', icon: 'Grid', label: 'Overview' },
-    { id: 'balancers', icon: 'Layers', label: 'Load Balancers' },
-    { id: 'gateways', icon: 'Globe', label: 'API Gateways' },
-    { id: 'sessions', icon: 'History', label: 'Deployment History' },
-    { id: 'ai-runs', icon: 'Zap', label: 'AI Runs' },
-    { id: 'pro', icon: 'Crown', label: 'EdgeBalancer Pro' },
+    { id: 'overview', icon: 'Grid', label: 'Control Plane' },
+    { id: 'balancers', icon: 'Layers', label: 'Traffic Balancers' },
+    { id: 'gateways', icon: 'Globe', label: 'Edge Gateways' },
+    { id: 'sessions', icon: 'History', label: 'Deployments' },
+    { id: 'ai-runs', icon: 'Zap', label: 'Agent Traces' },
+    { id: 'pro', icon: 'Crown', label: 'Pro Plan' },
   ];
 
   const bottom = [
-    { id: 'payments', icon: 'CreditCard', label: 'Payment History' },
+    { id: 'mcp', icon: 'Link', label: 'MCP Access' },
+    { id: 'payments', icon: 'CreditCard', label: 'Billing' },
     { id: 'settings', icon: 'Settings', label: 'Settings' },
   ];
 
@@ -49,74 +50,6 @@ export const Sidebar = ({
     <>
       <div style={{ padding: '0 8px 20px' }}>
         <Logo />
-        {plan && plan !== 'free' && planExpiresAt && new Date(planExpiresAt) > new Date() && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 12px',
-              borderRadius: 'var(--radius)',
-              background: plan?.includes('pro')
-                ? 'rgba(255, 149, 0, 0.12)'
-                : 'var(--accent-dim)',
-              border: plan?.includes('pro')
-                ? '1px solid rgba(255, 149, 0, 0.3)'
-                : '1px solid rgba(0, 113, 227, 0.3)',
-              marginTop: 12,
-              boxShadow: 'var(--shadow-sm)',
-            }}
-          >
-            <div
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: '50%',
-                background: plan?.includes('pro') ? 'var(--orange)' : 'var(--accent)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-              }}
-            >
-              <Icons.Crown size={12} fill="#fff" stroke="#fff" />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: plan?.includes('pro') ? 'var(--orange)' : 'var(--accent)',
-                  fontFamily: 'var(--mono)',
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {plan?.includes('pro') ? 'Pro User' : plan?.includes('student') ? 'Student' : 'Trial'}
-              </div>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: 'var(--text-3)',
-                  marginTop: 1,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                Until {new Date(planExpiresAt)
-                  .toLocaleString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true,
-                  })
-                  .replace(/\b(am|pm)\b/g, (m) => m.toUpperCase())}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
