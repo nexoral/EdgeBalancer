@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Icons } from '@/components/shared/Icons';
 import { FormattedMessage } from '@/components/shared/FormattedMessage';
 import type { AiEvent, AiOutcome, AiStep, ConversationTurn, LoadBalancer } from '@/types/api';
@@ -62,7 +63,7 @@ export const initialAiRunState: AiRunState = {
   phase: 'running',
   runId: null,
   progress: 4,
-  statusMessage: 'Connecting to the AI Agent',
+  statusMessage: 'Connecting to Edge Ai',
   steps: [],
   activeModel: null,
   modelNote: null,
@@ -875,16 +876,16 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
 
   const statusTheme = finished
     ? (succeeded
-        ? { bg: 'rgba(52, 199, 89, 0.12)', color: 'var(--green)', border: '1px solid rgba(52, 199, 89, 0.28)' }
+        ? { bg: 'var(--green-dim)', color: 'var(--green)', border: '1px solid rgba(52, 199, 89, 0.28)' }
         : { bg: 'rgba(255, 59, 48, 0.12)', color: 'var(--red)', border: '1px solid rgba(255, 59, 48, 0.28)' })
     : (activeStep
         ? { bg: 'rgba(255, 149, 0, 0.12)', color: 'var(--orange)', border: '1px solid rgba(255, 149, 0, 0.28)' }
-        : { bg: 'var(--accent-dim)', color: 'var(--accent)', border: '1px solid var(--accent)' });
+        : { bg: 'var(--accent-dim)', color: 'var(--accent)', border: '1px solid rgba(0, 113, 227, 0.28)' });
 
   const rawModel = run.activeModel;
   const isChangingModel = Boolean(run.isChangingModel);
   const formattedModel = formatModelName(rawModel);
-  const modelDisplayText = isChangingModel ? 'Changing model…' : formattedModel;
+  const modelDisplayText = isChangingModel ? 'Switching model…' : formattedModel;
 
   const lastIsAssistant = messages.length > 0 && messages[messages.length - 1].role === 'assistant';
   const historyMessages = lastIsAssistant ? messages.slice(0, -1) : messages;
@@ -897,14 +898,12 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
     el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [run.steps.length, messages.length, finalMessageText]);
 
-  if (!isOpen) return null;
-
   const inputLocked = !finished || followUpUsed;
   const placeholder = !finished
-    ? 'AI Agent is executing…'
+    ? 'Edge Ai is executing…'
     : followUpUsed
       ? 'Follow-up used — start a new chat.'
-      : 'Reply or give instructions…';
+      : 'Ask Edge Ai for a follow-up or adjustment…';
 
   const handleSendReply = (text: string) => {
     onReply(text);
@@ -912,225 +911,394 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, zIndex: 90,
-        background: 'rgba(8, 10, 14, 0.65)',
-        backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 'clamp(12px, 3vw, 32px)',
-      }}
-      role="dialog"
-      aria-modal="true"
-    >
-      <div style={{
-        width: '100%', maxWidth: 760, maxHeight: '88vh', display: 'flex', flexDirection: 'column',
-        background: 'var(--bg)', border: '1px solid var(--line-2)', borderRadius: 'var(--radius-lg)',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.6)', overflow: 'hidden',
-      }}>
-
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: 'clamp(14px, 2.5vw, 18px) clamp(16px, 3vw, 24px)',
-          borderBottom: '1px solid var(--line)',
-          background: 'var(--bg)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'nowrap', minWidth: 0 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', flexShrink: 0 }}>
-                  AI Agent
-                </span>
-
-                {/* Status Badge: Thinking / Working / Delivered / Failed */}
-                <span style={{
-                  fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em',
-                  padding: '2px 8px', borderRadius: 999,
-                  background: statusTheme.bg, color: statusTheme.color, border: statusTheme.border,
-                  display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0,
-                  transition: 'background 0.3s ease, color 0.3s ease, border-color 0.3s ease',
-                }}>
-                  {!finished && (
-                    <span style={{
-                      width: 5, height: 5, borderRadius: '50%',
-                      background: statusTheme.color, flexShrink: 0,
-                    }} className="animate-pulse" />
-                  )}
-                  <CasinoRollText text={statusLabel} />
-                </span>
-
-                {/* Model Badge: Real-time model name or "Changing model…" with Casino Roll (desktop inline) */}
-                {modelDisplayText && (
-                  <span
-                    title={rawModel ?? ''}
-                    className="mono hide-sm"
-                    style={{
-                      fontSize: 10, fontWeight: 500, letterSpacing: '0.02em',
-                      padding: '2px 7px', borderRadius: 'var(--radius-sm, 4px)',
-                      background: isChangingModel ? 'rgba(255, 149, 0, 0.12)' : 'var(--bg-2)',
-                      color: isChangingModel ? 'var(--orange)' : 'var(--text-2)',
-                      border: `1px solid ${isChangingModel ? 'rgba(255, 149, 0, 0.3)' : 'var(--line-2)'}`,
-                      display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 1, minWidth: 0,
-                      maxWidth: 160,
-                      transition: 'all 0.3s ease',
-                    }}
-                  >
-                    <Icons.Zap size={10} style={{ color: isChangingModel ? 'var(--orange)' : 'var(--accent)', flexShrink: 0 }} />
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <CasinoRollText text={modelDisplayText} />
-                    </span>
-                  </span>
-                )}
-              </div>
-              <div style={{
-                fontSize: 12, color: 'var(--text-3)', marginTop: 2,
-                display: 'flex', alignItems: 'center', gap: 6,
-                minHeight: 18,
-              }}>
-                {!finished && (
-                  <span style={{
-                    display: 'inline-block', width: 6, height: 6, borderRadius: '50%',
-                    background: 'var(--accent)',
-                    flexShrink: 0,
-                  }} className="animate-pulse" />
-                )}
-                <span key={displayStatus} className="animate-fade-in" style={{
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                }}>
-                  {displayStatus}
-                </span>
-              </div>
-              {/* Model Badge on mobile — placed below status so the full model name is readable */}
-              {modelDisplayText && (
-                <div className="show-sm" style={{ marginTop: 4, alignItems: 'center' }}>
-                  <span
-                    title={rawModel ?? ''}
-                    className="mono"
-                    style={{
-                      fontSize: 10, fontWeight: 500, letterSpacing: '0.02em',
-                      padding: '2px 7px', borderRadius: 'var(--radius-sm, 4px)',
-                      background: isChangingModel ? 'rgba(255, 149, 0, 0.12)' : 'var(--bg-2)',
-                      color: isChangingModel ? 'var(--orange)' : 'var(--text-2)',
-                      border: `1px solid ${isChangingModel ? 'rgba(255, 149, 0, 0.3)' : 'var(--line-2)'}`,
-                      display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%',
-                      transition: 'all 0.3s ease',
-                    }}
-                  >
-                    <Icons.Zap size={10} style={{ color: isChangingModel ? 'var(--orange)' : 'var(--accent)', flexShrink: 0 }} />
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <CasinoRollText text={modelDisplayText} />
-                    </span>
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div style={{ flexShrink: 0, marginLeft: 12 }}>
-            {!finished ? (
-              <button className="btn btn-ghost btn-sm" onClick={onCancel} style={{ color: 'var(--text-3)' }}>
-                Cancel
-              </button>
-            ) : (
-              <button className="btn btn-ghost btn-sm" onClick={onClose}>
-                Close
-              </button>
-            )}
-          </div>
-        </div>
-
-        {!finished && (
-          <div style={{
-            height: 2, width: '100%', background: 'var(--bg-2)', overflow: 'hidden',
-          }}>
-            <div style={{
-              height: '100%', width: `${Math.max(run.progress, 12)}%`,
-              background: 'linear-gradient(90deg, var(--accent) 0%, var(--green) 100%)',
-              transition: 'width 0.4s ease-out',
-            }} />
-          </div>
-        )}
-
-        <div ref={threadRef} style={{ flex: 1, overflowY: 'auto', padding: 'clamp(14px, 2.5vw, 20px) clamp(16px, 3vw, 24px)' }}>
-          {historyMessages.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
-              {historyMessages.map((turn, i) => (
-                <div
-                  key={i}
-                  className="message-pop"
-                  style={{
-                    alignSelf: turn.role === 'user' ? 'flex-end' : 'flex-start',
-                    maxWidth: '85%',
-                    padding: '10px 14px', borderRadius: 'var(--radius-lg)',
-                    fontSize: 13, lineHeight: 1.55,
-                    whiteSpace: turn.role === 'user' ? 'pre-wrap' : undefined,
-                    userSelect: 'text',
-                    WebkitUserSelect: 'text',
-                    transformOrigin: turn.role === 'user' ? 'bottom right' : 'bottom left',
-                    willChange: 'transform, opacity',
-                    ...(turn.role === 'user'
-                      ? { background: 'var(--accent-dim)', border: '1px solid var(--accent)', color: 'var(--text)' }
-                      : { background: 'var(--bg-2)', border: '1px solid var(--line)', color: 'var(--text-2)' }),
-                  }}
-                >
-                  {turn.role === 'user' ? turn.content : <FormattedMessage content={turn.content} />}
-                </div>
-              ))}
-            </div>
-          )}
-
-          <StepList steps={run.steps} />
-
-          {finalMessageText && (
-            <div
-              className="message-pop"
-              style={{
-                alignSelf: 'flex-start',
-                maxWidth: '85%',
-                padding: '10px 14px',
-                borderRadius: 'var(--radius-lg)',
-                fontSize: 13,
-                lineHeight: 1.55,
-                userSelect: 'text',
-                WebkitUserSelect: 'text',
-                transformOrigin: 'bottom left',
-                willChange: 'transform, opacity',
-                background: 'var(--bg-2)',
-                border: `1px solid ${finished && !succeeded ? 'var(--red)' : 'var(--line)'}`,
-                color: finished && !succeeded ? 'var(--red)' : 'var(--text-2)',
-              }}
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="edge-ai-backdrop"
+            className="edge-ai-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edge Ai"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <motion.div
+              key="edge-ai-dialog"
+              className="edge-ai-dialog"
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.85 }}
             >
-              <FormattedMessage content={finalMessageText} />
-            </div>
-          )}
+              {/* Header */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: 'clamp(14px, 2.2vw, 18px) clamp(16px, 3vw, 22px)',
+                  borderBottom: '1px solid var(--line)',
+                  background: 'var(--glass)',
+                  backdropFilter: 'blur(20px) saturate(180%)',
+                  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                  position: 'relative',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+                  {/* Edge Ai Emblem */}
+                  <motion.div
+                    animate={!finished ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+                    transition={!finished ? { duration: 2, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 10,
+                      background: 'linear-gradient(135deg, var(--accent-dim) 0%, rgba(175, 82, 222, 0.12) 100%)',
+                      border: '1px solid var(--line-2)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      boxShadow: 'var(--shadow-sm)',
+                    }}
+                  >
+                    <Icons.Zap size={16} style={{ color: 'var(--accent)' }} />
+                  </motion.div>
 
-          {succeeded && run.loadBalancers.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 14 }}>
-              {run.loadBalancers.map((lb) => (
-                <div key={lb.id} style={{
-                  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
-                  padding: '10px 13px', borderRadius: 'var(--radius-lg)',
-                  border: '1px solid var(--line)', background: 'var(--bg-2)',
-                }}>
-                  <Icons.Check size={14} style={{ color: 'var(--green)' }} />
-                  <span style={{ fontSize: 13, color: 'var(--text)' }}>{lb.name}</span>
-                  <span className="mono" style={{ fontSize: 12, color: 'var(--text-3)' }}>{lb.fullDomain}</span>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'nowrap', minWidth: 0 }}>
+                      <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.015em', color: 'var(--text)', flexShrink: 0 }}>
+                        Edge Ai
+                      </span>
+
+                      {/* Status Pill */}
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 600,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.05em',
+                          padding: '2px 8px',
+                          borderRadius: 999,
+                          background: statusTheme.bg,
+                          color: statusTheme.color,
+                          border: statusTheme.border,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          flexShrink: 0,
+                          transition: 'background 0.25s ease, color 0.25s ease, border-color 0.25s ease',
+                        }}
+                      >
+                        {!finished && (
+                          <motion.span
+                            animate={{ opacity: [0.4, 1, 0.4] }}
+                            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                            style={{
+                              width: 5,
+                              height: 5,
+                              borderRadius: '50%',
+                              background: statusTheme.color,
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        <CasinoRollText text={statusLabel} />
+                      </span>
+
+                      {/* Model Badge (tablet/desktop inline) */}
+                      {modelDisplayText && (
+                        <span
+                          title={rawModel ?? ''}
+                          className="mono hide-sm"
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: 500,
+                            letterSpacing: '0.01em',
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: isChangingModel ? 'rgba(255, 149, 0, 0.12)' : 'var(--bg-2)',
+                            color: isChangingModel ? 'var(--orange)' : 'var(--text-2)',
+                            border: `1px solid ${isChangingModel ? 'rgba(255, 149, 0, 0.3)' : 'var(--line)'}`,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            flexShrink: 1,
+                            minWidth: 0,
+                            maxWidth: 190,
+                            transition: 'all 0.25s ease',
+                          }}
+                        >
+                          <Icons.Zap size={10} style={{ color: isChangingModel ? 'var(--orange)' : 'var(--accent)', flexShrink: 0 }} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <CasinoRollText text={modelDisplayText} />
+                          </span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Subtitle */}
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: 'var(--text-3)',
+                        marginTop: 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        minHeight: 18,
+                      }}
+                    >
+                      {!finished && (
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            width: 5,
+                            height: 5,
+                            borderRadius: '50%',
+                            background: 'var(--accent)',
+                            flexShrink: 0,
+                          }}
+                          className="animate-pulse"
+                        />
+                      )}
+                      <span
+                        key={displayStatus}
+                        className="animate-fade-in"
+                        style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      >
+                        {displayStatus}
+                      </span>
+                    </div>
+
+                    {/* Model Badge on mobile */}
+                    {modelDisplayText && (
+                      <div className="show-sm" style={{ marginTop: 5, alignItems: 'center' }}>
+                        <span
+                          title={rawModel ?? ''}
+                          className="mono"
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 500,
+                            padding: '2px 7px',
+                            borderRadius: 999,
+                            background: isChangingModel ? 'rgba(255, 149, 0, 0.12)' : 'var(--bg-2)',
+                            color: isChangingModel ? 'var(--orange)' : 'var(--text-2)',
+                            border: `1px solid ${isChangingModel ? 'rgba(255, 149, 0, 0.3)' : 'var(--line)'}`,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            maxWidth: '100%',
+                          }}
+                        >
+                          <Icons.Zap size={10} style={{ color: isChangingModel ? 'var(--orange)' : 'var(--accent)', flexShrink: 0 }} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <CasinoRollText text={modelDisplayText} />
+                          </span>
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
 
-        <AiReplyInput
-          inputLocked={inputLocked}
-          placeholder={placeholder}
-          contextTokens={run.contextTokens ?? 0}
-          tokenBudget={run.tokenBudget ?? 4000}
-          isCompacting={Boolean(run.isCompacting)}
-          onSend={handleSendReply}
-        />
-      </div>
-    </div>
+                {/* Action Button */}
+                <div style={{ flexShrink: 0 }}>
+                  {!finished ? (
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={onCancel}
+                      style={{ color: 'var(--text-2)', minHeight: 34 }}
+                    >
+                      Cancel
+                    </motion.button>
+                  ) : (
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={onClose}
+                      style={{ minHeight: 34 }}
+                    >
+                      Close
+                    </motion.button>
+                  )}
+                </div>
+
+                {/* Live Progress Seam */}
+                {!finished && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 2,
+                      background: 'var(--bg-3)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <motion.div
+                      initial={{ width: '8%' }}
+                      animate={{ width: `${Math.max(run.progress, 10)}%` }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      style={{
+                        height: '100%',
+                        background: 'linear-gradient(90deg, var(--accent) 0%, var(--green) 100%)',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Scrollable Thread */}
+              <div
+                ref={threadRef}
+                style={{
+                  flex: 1,
+                  overflowY: 'auto',
+                  padding: 'clamp(14px, 2.5vw, 22px) clamp(14px, 3vw, 24px)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 14,
+                  background: 'var(--bg-1)',
+                }}
+              >
+                {/* Previous conversation turns */}
+                {historyMessages.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {historyMessages.map((turn, i) => {
+                      const isUser = turn.role === 'user';
+                      return (
+                        <motion.div
+                          key={`${turn.role}-${i}`}
+                          initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                          style={{
+                            alignSelf: isUser ? 'flex-end' : 'flex-start',
+                            maxWidth: 'min(88%, 620px)',
+                            padding: '10px 14px',
+                            borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
+                            fontSize: 13.5,
+                            lineHeight: 1.55,
+                            whiteSpace: isUser ? 'pre-wrap' : undefined,
+                            userSelect: 'text',
+                            WebkitUserSelect: 'text',
+                            boxShadow: 'var(--shadow-sm)',
+                            ...(isUser
+                              ? {
+                                  background: 'var(--accent)',
+                                  color: '#ffffff',
+                                  border: '1px solid transparent',
+                                }
+                              : {
+                                  background: 'var(--bg)',
+                                  border: '1px solid var(--line)',
+                                  color: 'var(--text)',
+                                }),
+                          }}
+                        >
+                          {isUser ? turn.content : <FormattedMessage content={turn.content} />}
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Execution Timeline (auto-collapses on completion when final message is present) */}
+                <StepList steps={run.steps} finished={finished} hasFinalMessage={Boolean(finalMessageText)} />
+
+                {/* Latest Assistant Response */}
+                {finalMessageText && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    style={{
+                      alignSelf: 'flex-start',
+                      width: '100%',
+                      padding: '14px 16px',
+                      borderRadius: 'var(--radius-lg)',
+                      fontSize: 13.5,
+                      lineHeight: 1.6,
+                      userSelect: 'text',
+                      WebkitUserSelect: 'text',
+                      background: 'var(--bg)',
+                      border: `1px solid ${finished && !succeeded ? 'rgba(255, 59, 48, 0.35)' : 'var(--line-2)'}`,
+                      color: finished && !succeeded ? 'var(--red)' : 'var(--text)',
+                      boxShadow: 'var(--shadow-sm)',
+                    }}
+                  >
+                    <FormattedMessage content={finalMessageText} />
+                  </motion.div>
+                )}
+
+                {/* Deployed Load Balancers */}
+                {succeeded && run.loadBalancers.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {run.loadBalancers.map((lb, idx) => (
+                      <motion.div
+                        key={lb.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05, duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 10,
+                          flexWrap: 'wrap',
+                          padding: '10px 14px',
+                          borderRadius: 'var(--radius-lg)',
+                          border: '1px solid var(--line)',
+                          background: 'var(--bg)',
+                          boxShadow: 'var(--shadow-sm)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                          <span
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: '50%',
+                              background: 'var(--green)',
+                              boxShadow: '0 0 8px var(--green)',
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text)' }}>{lb.name}</span>
+                        </div>
+                        <span className="mono" style={{ fontSize: 12, color: 'var(--text-3)' }}>
+                          {lb.fullDomain}
+                        </span>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Isolated Reply Composer */}
+              <AiReplyInput
+                inputLocked={inputLocked}
+                placeholder={placeholder}
+                contextTokens={run.contextTokens ?? 0}
+                tokenBudget={run.tokenBudget ?? 4000}
+                isCompacting={Boolean(run.isCompacting)}
+                onSend={handleSendReply}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }
 
@@ -1159,7 +1327,7 @@ function ContextRing({
   const safeBudget = budget > 0 ? budget : 4000;
   const ratio = Math.min(1, Math.max(0, tokens / safeBudget));
   const pct = Math.round(ratio * 100);
-  const size = 34;
+  const size = 36;
   const stroke = 3;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -1177,8 +1345,10 @@ function ContextRing({
     : `${tokens.toLocaleString()} / ${safeBudget.toLocaleString()} tokens (${pct}%) — click to compact chat`;
 
   return (
-    <button
+    <motion.button
       type="button"
+      whileHover={canClick ? { scale: 1.06 } : undefined}
+      whileTap={canClick ? { scale: 0.94 } : undefined}
       onClick={canClick ? onCompact : undefined}
       disabled={!canClick}
       title={label}
@@ -1194,9 +1364,9 @@ function ContextRing({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 5,
+        marginBottom: 4,
         cursor: canClick ? 'pointer' : 'default',
-        opacity: disabled && !isCompacting ? 0.65 : 1,
+        opacity: disabled && !isCompacting ? 0.55 : 1,
       }}
     >
       <svg
@@ -1240,12 +1410,20 @@ function ContextRing({
       >
         {isCompacting ? '…' : `${pct}%`}
       </span>
-    </button>
+    </motion.button>
   );
 }
 
-function AiReplyInput({ inputLocked, placeholder, contextTokens, tokenBudget, isCompacting, onSend }: AiReplyInputProps) {
+const AiReplyInput = memo(function AiReplyInput({
+  inputLocked,
+  placeholder,
+  contextTokens,
+  tokenBudget,
+  isCompacting,
+  onSend,
+}: AiReplyInputProps) {
   const [reply, setReply] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canSend = !inputLocked && reply.trim().length > 0;
 
@@ -1263,98 +1441,292 @@ function AiReplyInput({ inputLocked, placeholder, contextTokens, tokenBudget, is
   };
 
   return (
-    <div style={{
-      borderTop: '1px solid var(--line)',
-      padding: '10px clamp(12px, 3vw, 24px)',
-      display: 'flex', gap: 10, alignItems: 'flex-end',
-      background: 'var(--bg)',
-    }}>
-      <ContextRing
-        tokens={contextTokens}
-        budget={tokenBudget}
-        isCompacting={isCompacting}
-        disabled={inputLocked}
-        onCompact={() => onSend('compact')}
-      />
-      <textarea
-        ref={textareaRef}
-        className="textarea"
-        rows={1}
-        maxLength={MAX_PROMPT_LENGTH}
-        value={reply}
-        disabled={inputLocked}
-        onChange={(e) => setReply(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            submit();
-          }
-        }}
-        placeholder={placeholder}
+    <div
+      style={{
+        borderTop: '1px solid var(--line)',
+        padding: '10px clamp(12px, 3vw, 22px)',
+        background: 'var(--bg)',
+      }}
+    >
+      <div
         style={{
-          flex: 1, minWidth: 0, resize: 'none', minHeight: 44, maxHeight: 120,
-          fontSize: 16, lineHeight: 1.4, padding: '10px 12px',
+          display: 'flex',
+          gap: 8,
+          alignItems: 'flex-end',
+          padding: '6px 8px 6px 10px',
+          borderRadius: 'var(--radius-xl)',
+          background: 'var(--bg-2)',
+          border: `1px solid ${isFocused ? 'var(--accent)' : 'var(--line)'}`,
+          boxShadow: isFocused ? '0 0 0 3px var(--accent-dim)' : 'none',
+          transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
         }}
-      />
-      <button
-        className="btn btn-primary btn-sm"
-        onClick={submit}
-        disabled={!canSend}
-        style={{ height: 44, paddingInline: 14, flexShrink: 0 }}
       >
-        Send
-      </button>
+        <ContextRing
+          tokens={contextTokens}
+          budget={tokenBudget}
+          isCompacting={isCompacting}
+          disabled={inputLocked}
+          onCompact={() => onSend('compact')}
+        />
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          maxLength={MAX_PROMPT_LENGTH}
+          value={reply}
+          disabled={inputLocked}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onChange={(e) => setReply(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          placeholder={placeholder}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            resize: 'none',
+            minHeight: 44,
+            maxHeight: 120,
+            fontSize: 16,
+            lineHeight: 1.4,
+            padding: '10px 6px',
+            background: 'transparent',
+            border: 'none',
+            outline: 'none',
+            color: 'var(--text)',
+          }}
+        />
+        <motion.button
+          type="button"
+          whileHover={canSend ? { scale: 1.03 } : undefined}
+          whileTap={canSend ? { scale: 0.95 } : undefined}
+          className="btn btn-primary btn-sm"
+          onClick={submit}
+          disabled={!canSend}
+          style={{
+            height: 40,
+            marginBottom: 2,
+            paddingInline: 14,
+            flexShrink: 0,
+            borderRadius: 'var(--radius-lg)',
+            opacity: canSend ? 1 : 0.45,
+          }}
+        >
+          <span>Send</span>
+          <Icons.Arrow size={14} />
+        </motion.button>
+      </div>
     </div>
   );
-}
+});
 
-function StepList({ steps }: { steps: AiStep[] }) {
+function StepList({
+  steps,
+  finished,
+  hasFinalMessage,
+}: {
+  steps: AiStep[];
+  finished: boolean;
+  hasFinalMessage: boolean;
+}) {
+  const shouldAutoCollapse = finished && hasFinalMessage;
+  const [expanded, setExpanded] = useState(!shouldAutoCollapse);
+
+  useEffect(() => {
+    setExpanded(!shouldAutoCollapse);
+  }, [shouldAutoCollapse]);
+
   if (steps.length === 0) return null;
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
-      {steps.map((step, index) => {
-        const isOk = step.state === 'ok';
-        const isFailed = step.state === 'failed';
-        const isRunning = step.state === 'running';
+  const okCount = steps.filter((s) => s.state === 'ok').length;
+  const failCount = steps.filter((s) => s.state === 'failed').length;
+  const summaryText = failCount > 0
+    ? `${okCount} completed · ${failCount} failed`
+    : `${steps.length} ${steps.length === 1 ? 'step' : 'steps'} completed`;
 
-        return (
-          <div
-            key={`${step.label}-${index}`}
-            className="animate-fade-in"
-            style={{
-              display: 'flex', alignItems: 'flex-start', gap: 10,
-              padding: '8px 12px', borderRadius: 'var(--radius-md, 8px)',
-              border: `1px solid ${isRunning ? 'var(--accent)' : 'var(--line)'}`,
-              background: isRunning ? 'var(--accent-dim)' : 'var(--bg-2)',
-              transition: 'background 0.2s ease, border-color 0.2s ease',
-            }}
+  return (
+    <div
+      style={{
+        borderRadius: 'var(--radius-lg)',
+        border: '1px solid var(--line)',
+        background: 'var(--bg)',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Interactive Summary Bar */}
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-expanded={expanded}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          padding: '9px 14px',
+          background: expanded ? 'var(--bg-2)' : 'transparent',
+          borderBottom: expanded ? '1px solid var(--line)' : 'none',
+          transition: 'background 0.2s ease',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          {!finished ? (
+            <div
+              style={{
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                border: '2px solid var(--accent)',
+                borderTopColor: 'transparent',
+                flexShrink: 0,
+              }}
+              className="animate-spin"
+            />
+          ) : failCount > 0 ? (
+            <Icons.X size={13} style={{ color: 'var(--red)', flexShrink: 0 }} />
+          ) : (
+            <Icons.Check size={13} style={{ color: 'var(--green)', flexShrink: 0 }} />
+          )}
+          <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-2)' }}>
+            {!finished ? `Executing (${steps.length} ${steps.length === 1 ? 'step' : 'steps'})` : summaryText}
+          </span>
+        </div>
+
+        <motion.span
+          animate={{ rotate: expanded ? 180 : 0 }}
+          transition={{ duration: 0.2 }}
+          style={{ display: 'inline-flex', color: 'var(--text-3)', flexShrink: 0 }}
+        >
+          <Icons.ChevronDown size={15} />
+        </motion.span>
+      </button>
+
+      {/* Collapsible Timeline */}
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="step-timeline"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            style={{ overflow: 'hidden' }}
           >
-            <div style={{ marginTop: 2, flexShrink: 0 }}>
-              {isOk ? (
-                <Icons.Check size={14} style={{ color: 'var(--green)' }} />
-              ) : isFailed ? (
-                <Icons.X size={14} style={{ color: 'var(--red)' }} />
-              ) : (
-                <div style={{
-                  width: 12, height: 12, borderRadius: '50%',
-                  border: '2px solid var(--accent)', borderTopColor: 'transparent',
-                }} className="animate-spin" />
-              )}
+            <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {steps.map((step, index) => {
+                const isOk = step.state === 'ok';
+                const isFailed = step.state === 'failed';
+                const isRunning = step.state === 'running';
+                const isLast = index === steps.length - 1;
+
+                return (
+                  <motion.div
+                    key={`${step.label}-${index}`}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.22, delay: Math.min(index * 0.025, 0.2) }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'stretch',
+                      gap: 10,
+                    }}
+                  >
+                    {/* Timeline Rail & Node */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 16, flexShrink: 0 }}>
+                      <div
+                        style={{
+                          marginTop: 4,
+                          width: 16,
+                          height: 16,
+                          borderRadius: '50%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: isRunning
+                            ? 'var(--accent-dim)'
+                            : isFailed
+                              ? 'rgba(255, 59, 48, 0.12)'
+                              : 'var(--green-dim)',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {isOk ? (
+                          <Icons.Check size={10} style={{ color: 'var(--green)' }} />
+                        ) : isFailed ? (
+                          <Icons.X size={10} style={{ color: 'var(--red)' }} />
+                        ) : (
+                          <div
+                            style={{
+                              width: 9,
+                              height: 9,
+                              borderRadius: '50%',
+                              border: '1.5px solid var(--accent)',
+                              borderTopColor: 'transparent',
+                            }}
+                            className="animate-spin"
+                          />
+                        )}
+                      </div>
+                      {!isLast && (
+                        <div
+                          style={{
+                            width: 1,
+                            flex: 1,
+                            minHeight: 10,
+                            marginTop: 3,
+                            marginBottom: 2,
+                            background: 'var(--line)',
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    {/* Step Content */}
+                    <div
+                      style={{
+                        minWidth: 0,
+                        flex: 1,
+                        paddingBottom: isLast ? 2 : 8,
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        gap: '2px 10px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 12.5,
+                          color: isRunning ? 'var(--text)' : 'var(--text-2)',
+                          fontWeight: isRunning ? 500 : 400,
+                        }}
+                      >
+                        {step.label}
+                      </span>
+                      {step.detail && (
+                        <span
+                          className="mono"
+                          style={{
+                            fontSize: 11,
+                            color: isFailed ? 'var(--red)' : 'var(--text-3)',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {step.detail}
+                        </span>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 13, color: 'var(--text)', fontWeight: isRunning ? 500 : 400 }}>
-                {step.label}
-              </div>
-              {step.detail && (
-                <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2, wordBreak: 'break-word' }}>
-                  {step.detail}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
