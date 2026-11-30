@@ -3,6 +3,10 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 
 const clients = new Map<string, { clientName: string; redirectUris: string[]; createdAt: number }>();
 
+export function getRegisteredClient(clientId: string) {
+  return clients.get(clientId) ?? null;
+}
+
 setInterval(() => {
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
   for (const [id, c] of clients) {
