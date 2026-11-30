@@ -346,6 +346,7 @@ export interface PaymentHistory {
   amount: number;
   currency: string;
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'EXPIRED';
+  plan?: string | null;
   paymentMethod?: string | null;
   expiresAt: string;
   createdAt: string;

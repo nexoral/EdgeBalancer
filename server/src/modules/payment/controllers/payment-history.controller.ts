@@ -26,7 +26,7 @@ export const listPayments: AppHandler = async (req, res) => {
   const payments = await PaymentHistory.find(query)
     .sort({ createdAt: -1, _id: -1 })
     .limit(limit + 1)
-    .select('orderId amount currency status paymentMethod expiresAt createdAt');
+    .select('orderId amount currency status plan paymentMethod expiresAt createdAt');
 
   const hasMore = payments.length > limit;
   const items = payments.slice(0, limit).map((p) => ({
@@ -34,6 +34,7 @@ export const listPayments: AppHandler = async (req, res) => {
     amount: p.amount,
     currency: p.currency,
     status: p.status,
+    plan: p.plan || null,
     paymentMethod: p.paymentMethod || null,
     expiresAt: p.expiresAt,
     createdAt: p.createdAt,

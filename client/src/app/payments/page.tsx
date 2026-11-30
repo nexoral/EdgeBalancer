@@ -137,11 +137,10 @@ export default function PaymentsPage() {
   const expiryFormatted = user.planExpiresAt ? formatShortDate(user.planExpiresAt) : null;
   const successPayments = payments.filter((p) => p.status === 'SUCCESS');
   const totalSpent = successPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-  const failedCount = payments.filter((p) => p.status === 'FAILED' || p.status === 'EXPIRED').length;
+  const failedCount = payments.filter((p) => p.status === 'FAILED').length;
 
   const filteredPayments = payments.filter((p) => {
     if (statusFilter === 'ALL') return true;
-    if (statusFilter === 'FAILED') return p.status === 'FAILED' || p.status === 'EXPIRED';
     return p.status === statusFilter;
   });
 
@@ -242,7 +241,9 @@ export default function PaymentsPage() {
                     {payments[0] ? `₹${Number(payments[0].amount).toLocaleString('en-IN')} · ${STATUS_META[payments[0].status].label}` : 'No transactions'}
                   </div>
                   <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 5 }}>
-                    {payments[0] ? formatShortDate(payments[0].createdAt) : 'No completed or failed orders'}
+                    {payments[0]
+                      ? `${payments[0].plan ? `${formatPlanName(payments[0].plan)} · ` : ''}${formatShortDate(payments[0].createdAt)}`
+                      : 'No completed or failed orders'}
                   </div>
                 </div>
               </motion.div>
@@ -254,7 +255,7 @@ export default function PaymentsPage() {
                     {([
                       { id: 'ALL', label: `All (${payments.length})` },
                       { id: 'SUCCESS', label: `Success (${successPayments.length})` },
-                      { id: 'FAILED', label: `Failed / Expired (${failedCount})` },
+                      { id: 'FAILED', label: `Failed (${failedCount})` },
                     ] as const).map((tab) => {
                       const active = statusFilter === tab.id;
                       return (
@@ -387,6 +388,22 @@ export default function PaymentsPage() {
                             <span className="mono" style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>
                               ₹{Number(p.amount).toLocaleString('en-IN')}
                             </span>
+                            {p.plan && (
+                              <span
+                                className="mono"
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 600,
+                                  padding: '2px 8px',
+                                  borderRadius: 999,
+                                  background: 'var(--accent-dim)',
+                                  color: 'var(--accent)',
+                                  border: '1px solid rgba(0, 113, 227, 0.25)',
+                                }}
+                              >
+                                {formatPlanName(p.plan)}
+                              </span>
+                            )}
                           </div>
                           <span className="mono" style={{ color: 'var(--text-3)', fontSize: 11, whiteSpace: 'nowrap', flexShrink: 0 }}>
                             {formatDateTime(p.createdAt)}
