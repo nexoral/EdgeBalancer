@@ -130,6 +130,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
         ...state,
         phase: 'done',
         progress: 100,
+        isChangingModel: false,
         outcome: event.payload.outcome,
         message: event.payload.message,
         loadBalancers: event.payload.loadBalancers ?? [],
@@ -139,6 +140,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
       return {
         ...state,
         phase: 'done',
+        isChangingModel: false,
         outcome: 'failure',
         message: event.payload.message,
         steps: closeLastStep(state.steps, false, event.payload.message),
