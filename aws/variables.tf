@@ -78,6 +78,12 @@ variable "gemini_api_key" {
   default     = ""
 }
 
+variable "nvidia_api_key" {
+  type        = string
+  description = "NVIDIA NIM API key"
+  default     = ""
+}
+
 variable "openrouter_api_key" {
   type        = string
   description = "OpenRouter API key"

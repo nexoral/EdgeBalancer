@@ -426,9 +426,64 @@ export function AiPromptCard({ value, onChange, onSubmit, disabled, isPro }: AiP
                 }} className={disabled ? 'animate-pulse' : ''} />
                 <span style={{ fontWeight: 600, letterSpacing: '0.04em' }}>EDGE Ai</span>
               </div>
-              <span style={{ fontSize: 11, color: 'var(--text-3)' }} className="hide-sm">
-                Natural Language Studio
-              </span>
+              <div
+                className="hide-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                aria-label="Powered by OpenRouter, Gemini, NVIDIA, Groq"
+              >
+                {/* OpenRouter */}
+                <span title="OpenRouter" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="#6466F1" fillOpacity="0.14" />
+                    <path d="M5 12h6l4-5h4M11 12l4 5h4" stroke="#6466F1" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="5" cy="12" r="1.6" fill="#6466F1" />
+                    <circle cx="19" cy="7" r="1.6" fill="#8B5CF6" />
+                    <circle cx="19" cy="17" r="1.6" fill="#6466F1" />
+                  </svg>
+                </span>
+                {/* Gemini */}
+                <span title="Google Gemini" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="gemini-sparkle" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#4285F4" />
+                        <stop offset="50%" stopColor="#9B72CB" />
+                        <stop offset="100%" stopColor="#D96570" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M12 2C12 7.52 16.48 12 22 12C16.48 12 12 16.48 12 22C12 16.48 7.52 12 2 12C7.52 12 12 7.52 12 2Z"
+                      fill="url(#gemini-sparkle)"
+                    />
+                  </svg>
+                </span>
+                {/* NVIDIA */}
+                <span title="NVIDIA NIM" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="#76B900" fillOpacity="0.16" />
+                    <path
+                      d="M4.5 12.2C6.8 8.3 10.7 6.8 14.5 7.4C17.4 7.9 19.6 9.8 20 12.2C18.6 15.6 15.2 17.4 11.7 16.9C8.9 16.5 7 14.7 6.8 12.3C7.9 10.6 9.8 9.7 11.9 9.9C13.7 10.1 15 11.2 15.3 12.6C14.4 13.9 12.8 14.5 11.3 14.1C10.2 13.8 9.5 13 9.4 12.1"
+                      stroke="#76B900"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                {/* Groq */}
+                <span title="Groq" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect width="24" height="24" rx="6" fill="#F55036" fillOpacity="0.15" />
+                    <path
+                      d="M16.5 9.2A5.5 5.5 0 1 0 17.5 12.5H12.5"
+                      stroke="#F55036"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

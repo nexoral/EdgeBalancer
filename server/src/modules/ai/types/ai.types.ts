@@ -1,4 +1,4 @@
-export type ModelProvider = 'openrouter' | 'gemini' | 'groq';
+export type ModelProvider = 'openrouter' | 'gemini' | 'nvidia' | 'groq';
 
 export interface ModelDescriptor {
   provider: ModelProvider;

@@ -14,6 +14,15 @@ export const GEMINI_MODELS = [
   { model: 'gemini-3.5-flash-lite', rps: 0.25 }, // 15 req/min (500 RPD, 250k TPM)
 ];
 
+export const NVIDIA_MODELS = [
+  { model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', rps: 0.65 }, // ~533ms latency (40 RPM account-level)
+  { model: 'nvidia/nemotron-3.5-bolt-e4b', rps: 0.65 }, // ~558ms latency (40 RPM account-level)
+  { model: 'nvidia/nemotron-3.5-lightning-30b-a3b', rps: 0.65 }, // ~571ms latency (40 RPM account-level)
+  { model: 'minimaxai/minimax-m3.1-flash', rps: 0.65 }, // ~826ms latency (40 RPM account-level)
+  { model: 'stepfun-ai/step-5-preview', rps: 0.65 }, // ~1175ms latency (40 RPM account-level)
+  { model: 'nvidia/nemotron-3-ultra-550b-a55b', rps: 0.65 }, // ~1351ms latency (40 RPM account-level)
+];
+
 export const GROQ_MODELS = [
   { model: 'qwen/qwen3.8-27b', rps: 0.50 }, // 613ms latency (30 req/min, 1K RPD, 8k TPM, 131k context)
   { model: 'openai/gpt-oss-20b', rps: 0.50 }, // 906ms latency (30 req/min, 1K RPD, 8k TPM, 840 t/s, 131k context)
@@ -23,5 +32,6 @@ export const GROQ_MODELS = [
 export const MODEL_LADDER: ModelDescriptor[] = [
   ...FREE_MODELS.map((model) => ({ provider: 'openrouter' as const, model })),
   ...GEMINI_MODELS.map(({ model, rps }) => ({ provider: 'gemini' as const, model, rps })),
+  ...NVIDIA_MODELS.map(({ model, rps }) => ({ provider: 'nvidia' as const, model, rps })),
   ...GROQ_MODELS.map(({ model, rps }) => ({ provider: 'groq' as const, model, rps })),
 ];

@@ -5,12 +5,14 @@ import type { ModelDescriptor, ModelProvider } from '../types/ai.types';
 const OPENAI_BASE_URLS: Record<ModelProvider, string> = {
   openrouter: 'https://openrouter.ai/api/v1',
   gemini: 'https://generativelanguage.googleapis.com/v1beta/openai',
+  nvidia: 'https://integrate.api.nvidia.com/v1',
   groq: 'https://api.groq.com/openai/v1',
 };
 
 export function getApiKey(provider: ModelProvider): string | undefined {
   if (provider === 'openrouter') return process.env.OPENROUTER_API_KEY;
   if (provider === 'gemini') return process.env.GEMINI_API_KEY;
+  if (provider === 'nvidia') return process.env.NVIDIA_API_KEY;
   if (provider === 'groq') return process.env.GROQ_API_KEY;
   return undefined;
 }
@@ -19,6 +21,7 @@ export function hasAnyProviderConfigured(): boolean {
   return Boolean(
     process.env.OPENROUTER_API_KEY ||
     process.env.GEMINI_API_KEY ||
+    process.env.NVIDIA_API_KEY ||
     process.env.GROQ_API_KEY,
   );
 }
