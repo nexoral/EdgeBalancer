@@ -4,7 +4,7 @@ import type { McpUserContext } from '../types';
 import { getCloudflareCredentials } from '../../services/credentialsService';
 import { CloudflareClient } from '../../services/cloudflareClient';
 import { toHostname, assertHostnameAvailable } from '../../modules/loadbalancer/services/hostname.service';
-import { initKnowledgeBase, collections } from '../../config/knowledge';
+import { searchKnowledgeBase } from '../../config/knowledge';
 
 const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] });
 
@@ -83,25 +83,8 @@ export function registerCloudflareTools(server: McpServer, user: McpUserContext)
     async ({ query, limit = 5 }) => {
       const q = query.trim();
       if (!q) return text({ error: 'A search query is required.' });
-      await initKnowledgeBase();
-      const pattern = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const matches: Array<{ title: string; description: string }> = [];
-
-      for (const col of Object.values(collections)) {
-        if (!col || matches.length >= limit) break;
-        const res: any = await col
-          .query({ $or: [{ title: { $regex: pattern, $options: 'i' } }, { description: { $regex: pattern, $options: 'i' } }] })
-          .Limit(limit - matches.length)
-          .exec();
-        for (const doc of res?.data?.documents || []) {
-          if (!matches.some((m) => m.title === doc.title)) {
-            matches.push({ title: doc.title, description: doc.description });
-          }
-          if (matches.length >= limit) break;
-        }
-      }
-
-      return text({ results: matches });
+      const results = await searchKnowledgeBase(q, { limit });
+      return text({ results });
     },
   );
 }
