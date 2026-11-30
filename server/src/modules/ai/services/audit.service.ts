@@ -57,7 +57,7 @@ export async function recordAiRun(record: AuditRecord): Promise<void> {
           },
           $inc: { durationMs: record.durationMs },
         },
-        { new: true },
+        { returnDocument: 'after' },
       );
       // Stale echo (doc deleted mid-conversation): fall through and log this turn standalone.
       if (updated) return;

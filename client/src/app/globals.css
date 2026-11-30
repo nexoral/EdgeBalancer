@@ -453,6 +453,9 @@ details[open] > summary svg { transform: rotate(180deg); }
   .hide-sm { display: none !important; }
   .show-sm { display: flex !important; }
 }
+@media (max-width: 1100px) {
+  .builder-grid { grid-template-columns: 1fr !important; }
+}
 
 @media (max-width: 640px) {
   .gap-2 { gap: 4px !important; }
