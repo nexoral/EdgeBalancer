@@ -1,29 +1,40 @@
 # EdgeBalancer
-> Control plane for deploying Cloudflare Worker load balancers and API gateways without writing Worker code. Bring your Cloudflare account, pick origins and strategy, we deploy the Worker.
+> Control plane for deploying Cloudflare Worker load balancers and API gateways without writing Worker code. Bring your Cloudflare account, pick origins and strategy, we deploy the Worker directly to your account.
 
 ## When to use EdgeBalancer
-Use EdgeBalancer when you need to deploy or manage Cloudflare Worker-based load balancers or API gateways without writing Worker code yourself. The platform supports 7 load balancing strategies (round-robin, weighted round-robin, IP hash, sticky sessions, weighted sticky sessions, failover, geographic steering) and 9 API gateway features (JWT validation, header transforms, response caching, canary splitting, IP allow/deny, mock routes, rate limiting, path routing, CORS). If you have a Cloudflare account and need traffic routing across multiple origins, EdgeBalancer handles the Worker generation, deployment, versioning, and rollback — you configure via a visual dashboard or the AI agent. Pricing starts at free (5 load balancers, all strategies included).
+Use EdgeBalancer when you need to deploy or manage Cloudflare Worker-based load balancers or API gateways without writing Worker code yourself. Supports 7 load balancing strategies (round-robin, weighted-round-robin, ip-hash, cookie-sticky, weighted-cookie-sticky, failover, geo-steering), full API gateway policies (path routing, JWT HS256/384/512, RBAC, CORS, header transforms/injection, edge micro-caching, canary, traffic shadowing, BFF fan-out, IP CIDR rules, mock routes, schema & body shaping, rate limiting, WebSockets/gRPC, custom 502/503 fallbacks), and health checks. Pricing: Free (₹0, 5 balancers), Student (₹49/mo, 10 balancers), Pro (₹299/mo, unlimited + Edge Ai).
 
 ## When NOT to use EdgeBalancer
-Do not use EdgeBalancer if you need DNS-based load balancing (use Cloudflare Load Balancing directly), if you don't have a Cloudflare account, or if you need to manage non-Cloudflare infrastructure. EdgeBalancer is a control plane — it never proxies your traffic. If you need direct Cloudflare API access for non-Worker resources, use the Cloudflare dashboard.
+Do not use EdgeBalancer if you need DNS-based load balancing (use Cloudflare Load Balancing directly), if you don't have a Cloudflare account, or if you need to manage non-Cloudflare infrastructure. EdgeBalancer never proxies your production traffic.
 
-## How EdgeBalancer works for agents
-EdgeBalancer is an API-first platform. The AI agent at https://edge.nexoral.in accepts natural language instructions and executes them as API calls. You can create, update, delete, pause, and resume load balancers and gateways via the AI agent. All operations are real — the AI agent calls the same API endpoints as the dashboard. The AI agent requires a signed-in session (JWT cookie) and a connected Cloudflare account. Destructive actions require in-conversation confirmation. Rate limit: 30 AI runs per 15 minutes per user.
+## MCP Server (Recommended for AI Coding Agents)
+- Endpoint: `https://apiedge.nexoral.in/mcp` (Streamable HTTP)
+- Auth: OAuth 2.0 + PKCE with Dynamic Client Registration (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/mcp/auth/register`, `/mcp/auth/authorize`, `/mcp/auth/token`)
+- Scopes: `mcp:read` (14 read-only tools) and `mcp:write` (11 mutating tools)
+- Supported Clients: Claude Code (`claude mcp add edgebalancer --transport http https://apiedge.nexoral.in/mcp`), Codex (`codex mcp add edgebalancer --url https://apiedge.nexoral.in/mcp`), Kiro CLI (`kiro-cli mcp add --name edgebalancer --url https://apiedge.nexoral.in/mcp`), Cursor, OpenCode, Antigravity (AGY), Cline
+- Knowledge Base: Call `search_knowledge_base` for any EdgeBalancer architecture, strategy, plan quota, MCP setup, or error-code documentation.
+- Required MCP Workflow Pattern:
+  1. Never claim a resource exists or not without calling `list_load_balancers` / `list_gateways` first.
+  2. Never invent required fields (`name` 3-50 lowercase `[a-z0-9-]`, `domain` via `list_zones`, `origin`/`upstream` `http(s)://`, `strategy`). Run `validate_hostname` before create if unsure.
+  3. Always ask explicit user confirmation before `update_*`, `delete_*`, `pause_*`, `resume_*`, or `restart_origin_health`.
+  4. On `409 Conflict` (name/hostname taken), stop and report — never auto-rename or append suffixes.
+  5. For `update_*`, fetch the existing resource with `get_*` / `list_*` first and pass the full merged config (`id`, `domain`, `zoneId`, `origins`/`strategy` or `upstreams`).
+
+## In-App Edge Ai & REST API
+- `POST https://apiedge.nexoral.in/api/ai/generate` (SSE stream, Pro plan, 30 req / 15 min) — 30 tools, 4-provider model ladder (OpenRouter -> Gemini -> NVIDIA NIM -> Groq), Redis locks + rollback, read-only RCA on failure.
+- Auth: Firebase OAuth (Google + GitHub) -> httpOnly `SameSite=Strict` 24h JWT cookie (+ TOTP / WebAuthn Passkey 2FA when enabled).
 
 ## Developer resources
-- [Developer Portal](https://edge.nexoral.in/developers): Quickstart, authentication, API reference, rate limits
-- [API Specification](https://edge.nexoral.in/openapi.json): OpenAPI 3.1 — 57 operations, 10 schemas, rate limit headers documented
-- [Sitemap](https://edge.nexoral.in/sitemap.xml): All 58 indexable URLs
+- [Developer Portal](https://edge.nexoral.in/developers): Quickstart, REST API reference, MCP setup (7 clients, 25 tools), rate limits
+- [API Specification](https://edge.nexoral.in/openapi.json): OpenAPI 3.1 JSON spec
+- [Full Agent Guide](https://edge.nexoral.in/llms-full.txt): Complete MCP tool reference, operational rules, and REST endpoints
+- [Sitemap](https://edge.nexoral.in/sitemap.xml): Indexable URLs
 
-## Primary
-- [Home](https://edge.nexoral.in/): Outcome-first landing with live stats x10
-- [Features](https://edge.nexoral.in/features): 7 LB strategies + 9 gateway features
-- [Pricing](https://edge.nexoral.in/pricing): Free / Student Rs49 / Pro Rs299 -- one-time, no auto-renew
-- [Stats](https://edge.nexoral.in/stats): Public metrics scaled x10
-- [Blog](https://edge.nexoral.in/blog): Guides for Workers, strategies, gateway JWT/caching
-- [Docs](https://edge.nexoral.in/strategies): Strategy deep dives
-- [Refund](https://edge.nexoral.in/refund): Monthly 3-day, Annual 7-day refund if no Worker deployed
-- [Security](https://edge.nexoral.in/security): AES-256-GCM, httpOnly JWT, no traffic proxy
-
-## How it works
-Internet -> Cloudflare (330+ PoPs) -> Worker (your account) -> Origins. Control plane never touches data.
+## Primary Pages
+- [Home](https://edge.nexoral.in/): Control plane overview, live public stats, AWS ALB vs EdgeBalancer cost comparison, DPDP Act 2023 badge
+- [Features](https://edge.nexoral.in/features): 7 LB strategies + API Gateway policies + Edge Ai & MCP
+- [Strategies](https://edge.nexoral.in/strategies): Deep dive into all 7 routing strategies
+- [Pricing](https://edge.nexoral.in/pricing): Free ₹0 / Student ₹49 / Pro ₹299 (monthly & annual)
+- [Stats](https://edge.nexoral.in/stats): Live public platform counts (`GET /api/stats/public`)
+- [Security](https://edge.nexoral.in/security): AES-256-GCM, httpOnly JWT, 90s TOTP lock, WebAuthn, Redis locks, zero traffic proxy
+- [Privacy](https://edge.nexoral.in/privacy): DPDP Act 2023 & GDPR policy
