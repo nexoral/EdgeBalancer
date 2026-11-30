@@ -448,8 +448,10 @@ details[open] > summary svg { transform: rotate(180deg); }
   nav { padding: 12px 20px !important; }
   footer { padding: 16px 24px !important; }
 }
+.show-sm { display: none !important; }
 @media (max-width: 640px) {
   .hide-sm { display: none !important; }
+  .show-sm { display: flex !important; }
 }
 
 @media (max-width: 640px) {

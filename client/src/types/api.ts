@@ -270,6 +270,7 @@ export type AiEvent =
   | { name: 'tool_result'; payload: { name: string; ok: boolean; summary: string } }
   | { name: 'compaction_start'; payload: { tokensBefore: number } }
   | { name: 'compaction_result'; payload: { ok: boolean; tokensBefore: number; tokensAfter: number; tokensSaved: number } }
+  | { name: 'context_usage'; payload: { tokens: number; tokenBudget: number } }
   | { name: 'done'; payload: { outcome: AiOutcome; message: string; loadBalancers: LoadBalancer[] } }
   | { name: 'error'; payload: { message: string } };
 
