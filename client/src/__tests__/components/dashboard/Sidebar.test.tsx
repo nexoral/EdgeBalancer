@@ -74,4 +74,26 @@ describe('Sidebar', () => {
     // Mobile drawer still renders text labels (1 instance instead of 2)
     expect(screen.getAllByText('Traffic Balancers')).toHaveLength(1);
   });
+
+  it('displays plan name, expiry date, and 2FA method in sidebar status card', () => {
+    render(
+      <Sidebar
+        current="balancers"
+        {...baseProps}
+        plan="pro-annual"
+        isPro={true}
+        planExpiresAt="2027-11-19T10:08:47.000Z"
+        totpCount={1}
+        passkeyCount={2}
+      />,
+    );
+    expect(screen.getAllByText('Pro Annual').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Exp /).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('TOTP + Passkey').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('displays 2FA Off when no 2FA devices are enrolled', () => {
+    render(<Sidebar current="balancers" {...baseProps} totpCount={0} passkeyCount={0} />);
+    expect(screen.getAllByText('Off').length).toBeGreaterThanOrEqual(1);
+  });
 });

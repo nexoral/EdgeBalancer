@@ -2,10 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { useOptionalAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/shared/Logo';
 import { Icons } from '@/components/shared/Icons';
 
 const SIDEBAR_COLLAPSED_KEY = 'eb_sidebar_collapsed';
+
+function formatPlanName(plan?: string, isPro?: boolean): string {
+  if (plan === 'pro-annual') return 'Pro Annual';
+  if (plan === 'pro' || isPro) return 'Pro';
+  if (plan === 'student-annual') return 'Student Annual';
+  if (plan === 'student') return 'Student';
+  if (plan === 'trial') return 'Trial';
+  return 'Free';
+}
 
 interface SidebarProps {
   current: string;
@@ -18,6 +28,8 @@ interface SidebarProps {
   isPro?: boolean;
   plan?: string;
   planExpiresAt?: string | null;
+  totpCount?: number;
+  passkeyCount?: number;
 }
 
 export const Sidebar = ({
@@ -27,7 +39,13 @@ export const Sidebar = ({
   hasCloudflareCredentials,
   cloudflareOAuthConnected,
   isReady,
+  isPro,
+  plan,
+  planExpiresAt,
+  totpCount,
+  passkeyCount,
 }: SidebarProps) => {
+  const auth = useOptionalAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -71,7 +89,31 @@ export const Sidebar = ({
   const cfConnected = !!hasCloudflareCredentials;
   const authMethod = cloudflareOAuthConnected ? 'OAuth' : 'API Token';
   const statusText = isReady ? 'Ready' : 'Not Ready';
-  const cfTitle = `${cfConnected ? 'Cloudflare Connected' : 'Cloudflare Not Connected'} · ${authMethod} · ${statusText}`;
+
+  const resolvedPlan = plan ?? auth?.user?.plan;
+  const resolvedIsPro = isPro ?? auth?.user?.isPro;
+  const resolvedExpiry = planExpiresAt ?? auth?.user?.planExpiresAt ?? null;
+  const planLabel = formatPlanName(resolvedPlan, resolvedIsPro);
+  const expiryLabel = resolvedExpiry
+    ? new Date(resolvedExpiry).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
+
+  const resolvedTotp = totpCount ?? auth?.user?.totpDevices?.length ?? 0;
+  const resolvedPasskey = passkeyCount ?? auth?.user?.passkeys?.length ?? 0;
+  const twoFaEnabled = resolvedTotp > 0 || resolvedPasskey > 0;
+  const twoFaMethodLabel = resolvedTotp > 0 && resolvedPasskey > 0
+    ? 'TOTP + Passkey'
+    : resolvedTotp > 0
+      ? 'TOTP'
+      : resolvedPasskey > 0
+        ? 'Passkey'
+        : 'Off';
+
+  const cfTitle = [
+    `${cfConnected ? 'Cloudflare Connected' : 'Cloudflare Not Connected'} (${authMethod}, ${statusText})`,
+    `Plan: ${planLabel}${expiryLabel ? ` · Exp ${expiryLabel}` : ''}`,
+    `2FA: ${twoFaEnabled ? twoFaMethodLabel : 'Off'}`,
+  ].join(' | ');
 
   const renderNavButton = (
     it: { id: string; icon: string; label: string },
@@ -311,6 +353,50 @@ export const Sidebar = ({
               >
                 {statusText}
               </span>
+            </div>
+
+            {/* Plan & Expiry + 2FA Status */}
+            <div
+              style={{
+                paddingTop: 8,
+                borderTop: '1px solid var(--line)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 5,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-2)', fontWeight: 500 }}>
+                  <Icons.Crown size={11} style={{ color: resolvedIsPro ? 'var(--accent)' : 'var(--text-3)' }} />
+                  <span>{planLabel}</span>
+                </span>
+                {expiryLabel && (
+                  <span className="mono" style={{ fontSize: 10, color: 'var(--text-3)' }}>
+                    Exp {expiryLabel}
+                  </span>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-2)', fontWeight: 500 }}>
+                  <Icons.Shield size={11} style={{ color: twoFaEnabled ? 'var(--green)' : 'var(--orange)' }} />
+                  <span>2FA</span>
+                </span>
+                <span
+                  className="mono"
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 600,
+                    padding: '1px 6px',
+                    borderRadius: 999,
+                    background: twoFaEnabled ? 'var(--green-dim)' : 'rgba(255, 149, 0, 0.12)',
+                    color: twoFaEnabled ? 'var(--green)' : 'var(--orange)',
+                    border: `1px solid ${twoFaEnabled ? 'rgba(52, 199, 89, 0.28)' : 'rgba(255, 149, 0, 0.28)'}`,
+                  }}
+                >
+                  {twoFaEnabled ? twoFaMethodLabel : 'Off'}
+                </span>
+              </div>
             </div>
           </motion.button>
         )}
