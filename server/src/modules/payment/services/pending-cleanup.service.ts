@@ -3,8 +3,8 @@ import { PaymentHistory } from '../../../models/PaymentHistory';
 import { redisConnectionForBullMQ } from '../../../utils/redisClient';
 
 const QUEUE_NAME = 'payment-cleanup';
-const EVERY_24H = 24 * 60 * 60 * 1000;
-const PENDING_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const EVERY_1H = 60 * 60 * 1000;
+export const PENDING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 let queue: Queue | null = null;
 let worker: Worker | null = null;
@@ -26,7 +26,7 @@ export async function startPendingPaymentCleanup(): Promise<void> {
         createdAt: { $lt: cutoff },
       });
       if (result.deletedCount > 0) {
-        console.log(`🧹 Deleted ${result.deletedCount} stale PENDING payment(s) older than 30 days`);
+        console.log(`🧹 Deleted ${result.deletedCount} stale PENDING payment(s) older than 7 days`);
       }
     },
     { connection }
@@ -38,7 +38,7 @@ export async function startPendingPaymentCleanup(): Promise<void> {
 
   await queue.upsertJobScheduler(
     'daily-pending-cleanup',
-    { every: EVERY_24H },
+    { every: EVERY_1H },
     { name: 'daily-pending-cleanup' }
   );
 }

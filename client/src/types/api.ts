@@ -350,6 +350,7 @@ export interface PaymentHistory {
   plan?: string | null;
   paymentMethod?: string | null;
   expiresAt: string;
+  cleanupAt?: string | null;
   createdAt: string;
 }
 

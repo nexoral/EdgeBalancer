@@ -465,9 +465,11 @@ export default function PaymentsPage() {
                             </div>
                           </div>
                           <div>
-                            <div className="kicker" style={{ fontSize: 9.5, color: 'var(--text-3)' }}>Order Expiry</div>
-                            <div className="mono" style={{ fontSize: 11.5, marginTop: 3, fontWeight: 500, color: 'var(--text-2)' }}>
-                              {formatShortDate(p.expiresAt)}
+                            <div className="kicker" style={{ fontSize: 9.5, color: p.status === 'PENDING' && p.cleanupAt ? 'var(--orange)' : 'var(--text-3)' }}>
+                              {p.status === 'PENDING' && p.cleanupAt ? 'Auto-removes' : 'Order Expiry'}
+                            </div>
+                            <div className="mono" style={{ fontSize: 11.5, marginTop: 3, fontWeight: 500, color: p.status === 'PENDING' && p.cleanupAt ? 'var(--orange)' : 'var(--text-2)' }}>
+                              {p.status === 'PENDING' && p.cleanupAt ? formatDateTime(p.cleanupAt) : formatShortDate(p.expiresAt)}
                             </div>
                           </div>
                         </div>

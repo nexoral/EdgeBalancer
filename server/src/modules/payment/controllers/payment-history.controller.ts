@@ -1,4 +1,5 @@
 import { PaymentHistory } from '../../../models/PaymentHistory';
+import { PENDING_TTL_MS } from '../services/pending-cleanup.service';
 import type { AppHandler } from '../../../types/http';
 
 const MAX_LIMIT = 50;
@@ -37,6 +38,7 @@ export const listPayments: AppHandler = async (req, res) => {
     plan: p.plan || null,
     paymentMethod: p.paymentMethod || null,
     expiresAt: p.expiresAt,
+    cleanupAt: p.status === 'PENDING' ? new Date(p.createdAt.getTime() + PENDING_TTL_MS).toISOString() : null,
     createdAt: p.createdAt,
   }));
 
