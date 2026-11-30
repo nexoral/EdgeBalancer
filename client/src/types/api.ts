@@ -10,6 +10,7 @@ export interface User {
   id: string;
   name: string;
   email?: string | null;
+  phoneNumber?: string | null;
   username: string;
   hasCloudflareCredentials: boolean;
   cloudflareOAuthConnected?: boolean;

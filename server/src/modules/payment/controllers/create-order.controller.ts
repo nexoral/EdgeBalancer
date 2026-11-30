@@ -2,7 +2,7 @@ import { PaymentHistory } from '../../../models/PaymentHistory';
 import { User } from '../../../models/User';
 import { PLANS, type PlanType } from '../../../config/plans';
 import { createOrder } from '../services/cashfree.service';
-import { activatePlan, getUserPlan } from '../services/subscription.service';
+import { activatePlan, getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
 import type { AppHandler } from '../../../types/http';
 import { resolvePlan } from '../../../config/plans';
 
@@ -92,14 +92,10 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
     return;
   }
 
+  const phone = await resolveAndSaveUserPhone(userId, req.body?.phone, res);
+
   let order;
   try {
-    const rawPhone = (req.body?.phone as string)?.trim();
-    if (rawPhone && !/^[6-9]\d{9}$/.test(rawPhone) && !/^\+\d{10,15}$/.test(rawPhone)) {
-      res.status(400);
-      throw new Error('Invalid phone: 10-digit IN or E.164 required');
-    }
-    const phone = rawPhone || '0000000000';
     // The note shown on the gateway checkout carries the real plan and duration.
     const planLabel = config.name;
     const orderNote = `EdgeBalancer ${planLabel} - ${durationDays} days pass`;

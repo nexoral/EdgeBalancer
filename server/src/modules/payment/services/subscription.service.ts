@@ -87,3 +87,42 @@ export const requireSubscribed: AppHandler = async (req, res, next) => {
 
   next();
 };
+
+/**
+ * Validates, deduplicates across accounts, and persists `phoneNumber` on the User document.
+ * When `rawInput` is omitted, falls back to the user's saved `phoneNumber` (or `'0000000000'`).
+ */
+export async function resolveAndSaveUserPhone(
+  userId: string,
+  rawInput: unknown,
+  res: { status: (code: number) => unknown },
+): Promise<string> {
+  const rawPhone = typeof rawInput === 'string' ? rawInput.trim() : '';
+  if (!rawPhone) {
+    const existing = await User.findById(userId).select('phoneNumber').lean();
+    return existing?.phoneNumber || '0000000000';
+  }
+
+  if (!/^[6-9]\d{9}$/.test(rawPhone) && !/^\+\d{10,15}$/.test(rawPhone)) {
+    res.status(400);
+    throw new Error('Invalid phone: 10-digit IN or E.164 required');
+  }
+
+  const inUseByOther = await User.exists({ phoneNumber: rawPhone, _id: { $ne: userId } });
+  if (inUseByOther) {
+    res.status(409);
+    throw new Error('This phone number is already used by another account.');
+  }
+
+  try {
+    await User.updateOne({ _id: userId }, { $set: { phoneNumber: rawPhone } });
+  } catch (err: any) {
+    if (err?.code === 11000) {
+      res.status(409);
+      throw new Error('This phone number is already used by another account.');
+    }
+    throw err;
+  }
+
+  return rawPhone;
+}

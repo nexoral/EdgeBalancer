@@ -25,6 +25,7 @@ export type SecondFactorMethod = 'totp' | 'passkey';
 export interface IUser extends Document {
   name: string;
   email?: string | null;
+  phoneNumber?: string | null;
   username: string;
   firebaseUid?: string | null;
   // Manual credentials (legacy, still supported)
@@ -103,6 +104,13 @@ const UserSchema = new Schema<IUser>(
       trim: true,
       sparse: true,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],
+      default: null,
+    },
+    phoneNumber: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
       default: null,
     },
     username: {

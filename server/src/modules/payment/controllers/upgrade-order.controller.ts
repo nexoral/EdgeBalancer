@@ -2,7 +2,7 @@ import { PaymentHistory } from '../../../models/PaymentHistory';
 import { User } from '../../../models/User';
 import { PLANS, type PlanType, resolvePlan } from '../../../config/plans';
 import { createOrder } from '../services/cashfree.service';
-import { getUserPlan } from '../services/subscription.service';
+import { getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
 import type { AppHandler } from '../../../types/http';
 
 const VALID_TO_PLANS: PlanType[] = ['student', 'pro', 'student-annual', 'pro-annual'];
@@ -78,15 +78,11 @@ export const createUpgradeOrder: AppHandler = async (req, res) => {
     return;
   }
 
+  const phone = await resolveAndSaveUserPhone(userId, req.body?.phone, res);
+
   // Trial is free but still forfeited — full tenure of new plan from now
   let order;
   try {
-    const rawPhone = (req.body?.phone as string)?.trim();
-    if (rawPhone && !/^[6-9]\d{9}$/.test(rawPhone) && !/^\+\d{10,15}$/.test(rawPhone)) {
-      res.status(400);
-      throw new Error('Invalid phone: 10-digit IN or E.164 required');
-    }
-    const phone = rawPhone || '0000000000';
     const orderNote = `EdgeBalancer Upgrade ${fromConfig.label} → ${toLabel} — ${durationDays} days`;
     order = await createOrder(userId, req.user?.email, phone, payable, orderNote);
   } catch (err: any) {

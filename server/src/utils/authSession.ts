@@ -42,6 +42,7 @@ export const toUserPayload = (user: IUser) => {
     id: user._id,
     name: user.name,
     email: user.email,
+    phoneNumber: user.phoneNumber ?? null,
     username: user.username,
     hasCloudflareCredentials: !!(user.cloudflareAccountId && (user.cloudflareApiToken || user.cloudflareOAuthConnected)),
     cloudflareOAuthConnected: !!user.cloudflareOAuthConnected,
