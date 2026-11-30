@@ -63,7 +63,7 @@ export default function DevelopersPage() {
 
             <div>
               <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>MCP Server</h2>
-              <p>Model Context Protocol server — connect AI coding assistants directly to your EdgeBalancer account. One endpoint, 15 tools, OAuth 2.0 authentication.</p>
+              <p>Model Context Protocol server — connect AI coding assistants directly to your EdgeBalancer account. One endpoint, 25 tools, OAuth 2.0 authentication.</p>
 
               <div style={{ padding: '12px 16px', background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 8, marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
