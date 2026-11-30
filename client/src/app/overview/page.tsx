@@ -8,13 +8,15 @@ import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { AiPromptCard, AiAgentModal, applyAiEvent, initialAiRunState, type AiRunState } from '@/components/dashboard/AiAgentModal';
 import { streamAiGeneration } from '@/lib/aiStream';
-import type { ConversationTurn, LoadBalancer, Gateway } from '@/types/api';
+import type { AiRunListItem, ConversationTurn, Gateway, LoadBalancer, Session } from '@/types/api';
 
 export default function OverviewPage() {
   const router = useRouter();
   const { user, loading: authLoading, logout } = useAuth();
   const [loadBalancers, setLoadBalancers] = useState<LoadBalancer[]>([]);
   const [gateways, setGateways] = useState<Gateway[]>([]);
+  const [recentSessions, setRecentSessions] = useState<Session[]>([]);
+  const [recentRuns, setRecentRuns] = useState<AiRunListItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   // AI Agent state — the conversation chain lives here and is replayed on every call
@@ -40,15 +42,23 @@ export default function OverviewPage() {
   // Counts only — the fleet stats above the prompt card.
   const fetchLoadBalancers = useCallback(async () => {
     try {
-      const [lbRes, gwRes] = await Promise.all([
+      const [lbRes, gwRes, sessRes, runsRes] = await Promise.all([
         api.getLoadBalancers({}),
         api.getGateways().catch(() => ({ success: false } as any)),
+        api.getSessions({ limit: 4 }).catch(() => ({ success: false } as any)),
+        api.getAiRuns({ limit: 4 }).catch(() => ({ success: false } as any)),
       ]);
       if (lbRes.success && lbRes.data?.loadBalancers) {
         setLoadBalancers(lbRes.data.loadBalancers);
       }
       if (gwRes.success && gwRes.data?.gateways) {
         setGateways(gwRes.data.gateways);
+      }
+      if (sessRes.success && sessRes.data?.sessions) {
+        setRecentSessions(sessRes.data.sessions);
+      }
+      if (runsRes.success && runsRes.data?.runs) {
+        setRecentRuns(runsRes.data.runs);
       }
     } catch {
       // silent — a failed count must not break the page
@@ -187,6 +197,72 @@ export default function OverviewPage() {
             }
           />
           <div style={{ padding: 'clamp(16px, 3.5vw, 32px)', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 3vw, 28px)' }}>
+            {/* Control Plane Status Strip */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+              gap: 10,
+            }}>
+              <div
+                onClick={() => router.push('/pro')}
+                className="feature-card feature-card-lift"
+                style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>ACTIVE PLAN</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', textTransform: 'capitalize' }}>
+                    {user?.plan ? user.plan.replace('-', ' ') : 'free'}
+                  </div>
+                </div>
+                <span className="mono" style={{ fontSize: 10.5, color: user?.isPro ? 'var(--green)' : 'var(--accent)', flexShrink: 0 }}>
+                  {user?.planExpiresAt ? `until ${new Date(user.planExpiresAt).toLocaleDateString()}` : 'Upgrade →'}
+                </span>
+              </div>
+
+              <div
+                onClick={() => router.push('/settings')}
+                className="feature-card feature-card-lift"
+                style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>CLOUDFLARE</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--green)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
+                    {user?.cloudflareOAuthConnected ? 'OAuth Connected' : 'API Token'}
+                  </div>
+                </div>
+                <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-3)', flexShrink: 0 }}>Ready</span>
+              </div>
+
+              <div
+                onClick={() => router.push('/settings')}
+                className="feature-card feature-card-lift"
+                style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>SECURITY</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: (user?.totpEnabled || (user?.passkeys?.length ?? 0) > 0) ? 'var(--text)' : 'var(--orange)' }}>
+                    {(user?.totpEnabled || (user?.passkeys?.length ?? 0) > 0) ? '2FA Protected' : '2FA Disabled'}
+                  </div>
+                </div>
+                <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-3)', flexShrink: 0 }}>
+                  {(user?.totpEnabled || (user?.passkeys?.length ?? 0) > 0) ? 'Active' : 'Setup →'}
+                </span>
+              </div>
+
+              <div
+                onClick={() => router.push('/mcp')}
+                className="feature-card feature-card-lift"
+                style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>MCP SERVER</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>15 Tools Ready</div>
+                </div>
+                <span className="mono" style={{ fontSize: 10.5, color: 'var(--accent)', flexShrink: 0 }}>Connect →</span>
+              </div>
+            </div>
+
             {/* AI Agent Studio Card */}
             <AiPromptCard
               value={aiPrompt}
@@ -377,6 +453,171 @@ export default function OverviewPage() {
               </div>
             </div>
 
+            {/* Live Fleet & Recent Activity */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+              gap: 'clamp(12px, 2vw, 16px)',
+            }}>
+              {/* Active Edge Fleet */}
+              <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 20px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span className="kicker" style={{ fontSize: 10.5 }}>ACTIVE EDGE FLEET</span>
+                  <button className="btn btn-ghost btn-sm" onClick={() => router.push('/loadbalancers')} style={{ fontSize: 11, padding: '2px 8px' }}>
+                    Manage →
+                  </button>
+                </div>
+
+                {loadBalancers.length === 0 && gateways.length === 0 ? (
+                  <div style={{
+                    padding: '18px 14px', borderRadius: 'var(--radius)',
+                    border: '1px dashed var(--line-2)', background: 'var(--bg-2)',
+                    display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start',
+                  }}>
+                    <div style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 500 }}>No active Workers deployed yet</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-3)' }}>
+                      Deploy your first load balancer or API gateway using the studio above or the quick launchpad below.
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button className="btn btn-dark btn-sm" onClick={() => router.push('/loadbalancers/create')}>+ New Balancer</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => router.push('/gateways/create')}>+ New Gateway</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {loadBalancers.slice(0, 4).map((lb) => (
+                      <div
+                        key={lb.id}
+                        onClick={() => router.push(`/loadbalancers/${lb.id}/edit`)}
+                        style={{
+                          padding: '9px 11px', borderRadius: 'var(--radius)',
+                          border: '1px solid var(--line)', background: 'var(--bg-2)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: lb.status === 'active' ? 'var(--green)' : 'var(--orange)', flexShrink: 0 }} />
+                            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lb.name}</span>
+                          </div>
+                          <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {lb.fullDomain}
+                          </div>
+                        </div>
+                        <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-2)', flexShrink: 0 }}>{lb.strategy}</span>
+                      </div>
+                    ))}
+                    {gateways.slice(0, 3).map((gw) => (
+                      <div
+                        key={gw.id}
+                        onClick={() => router.push(`/gateways/${gw.id}/edit`)}
+                        style={{
+                          padding: '9px 11px', borderRadius: 'var(--radius)',
+                          border: '1px solid var(--line)', background: 'var(--bg-2)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: gw.status === 'active' ? 'var(--green)' : 'var(--orange)', flexShrink: 0 }} />
+                            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{gw.name}</span>
+                          </div>
+                          <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {gw.fullDomain}
+                          </div>
+                        </div>
+                        <span className="mono" style={{ fontSize: 10.5, color: 'var(--accent)', flexShrink: 0 }}>
+                          {gw.upstreams?.length ?? 0} upstream(s)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Recent Activity: Agent Traces & Deployments */}
+              <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 20px)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span className="kicker" style={{ fontSize: 10.5 }}>RECENT ACTIVITY</span>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button className="btn btn-ghost btn-sm" onClick={() => router.push('/ai-runs')} style={{ fontSize: 11, padding: '2px 8px' }}>
+                      Traces →
+                    </button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => router.push('/sessions')} style={{ fontSize: 11, padding: '2px 8px' }}>
+                      Deploys →
+                    </button>
+                  </div>
+                </div>
+
+                {recentRuns.length === 0 && recentSessions.length === 0 ? (
+                  <div style={{
+                    padding: '18px 14px', borderRadius: 'var(--radius)',
+                    border: '1px dashed var(--line-2)', background: 'var(--bg-2)',
+                    fontSize: 12.5, color: 'var(--text-3)',
+                  }}>
+                    No recent AI runs or deployment snapshots yet.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {recentRuns.slice(0, 3).map((r) => (
+                      <div
+                        key={r._id}
+                        onClick={() => router.push('/ai-runs')}
+                        style={{
+                          padding: '9px 11px', borderRadius: 'var(--radius)',
+                          border: '1px solid var(--line)', background: 'var(--bg-2)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 12.5, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {r.prompt}
+                          </div>
+                          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-3)' }}>
+                            Agent · {(r.durationMs / 1000).toFixed(1)}s
+                          </div>
+                        </div>
+                        <span className="mono" style={{
+                          fontSize: 10, fontWeight: 600, padding: '2px 6px', borderRadius: 4, flexShrink: 0,
+                          color: r.outcome === 'success' ? 'var(--green)' : 'var(--red)',
+                          background: r.outcome === 'success' ? 'rgba(52, 199, 89, 0.12)' : 'rgba(255, 59, 48, 0.12)',
+                        }}>
+                          {r.outcome}
+                        </span>
+                      </div>
+                    ))}
+                    {recentSessions.slice(0, 3).map((s) => (
+                      <div
+                        key={s._id}
+                        onClick={() => router.push('/sessions')}
+                        style={{
+                          padding: '9px 11px', borderRadius: 'var(--radius)',
+                          border: '1px solid var(--line)', background: 'var(--bg-2)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 12.5, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {s.loadBalancerName} · {s.strategy}
+                          </div>
+                          <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-3)' }}>
+                            {s.actionType} · {new Date(s.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+                        <span className="mono" style={{
+                          fontSize: 10, padding: '2px 6px', borderRadius: 4, flexShrink: 0,
+                          color: s.isActive ? 'var(--green)' : 'var(--text-3)',
+                          background: s.isActive ? 'rgba(52, 199, 89, 0.12)' : 'var(--bg-3)',
+                        }}>
+                          {s.isActive ? 'active' : 'archived'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* Architecture Launchpad */}
             <div>
               <div style={{
@@ -476,7 +717,44 @@ export default function OverviewPage() {
                   </div>
                 </div>
 
-                {/* Launchpad 3: AI Copilot Runs */}
+                {/* Launchpad 3: MCP Access */}
+                <div
+                  className="feature-card feature-card-lift animate-slide-up"
+                  style={{
+                    padding: 'clamp(18px, 2.5vw, 22px)',
+                    display: 'flex', flexDirection: 'column', gap: 12,
+                    justifyContent: 'space-between',
+                    animationDelay: '0.12s',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div style={{
+                        width: 32, height: 32, borderRadius: 8,
+                        background: 'var(--accent-dim)', color: 'var(--accent)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <Icons.Link size={16} />
+                      </div>
+                      <h4 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>MCP Access</h4>
+                    </div>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--text-3)', lineHeight: 1.55 }}>
+                      Connect Claude Code, Codex, OpenCode, Antigravity, Cline, Kiro CLI, or Cursor to your account over Streamable HTTP with OAuth 2.0.
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => router.push('/mcp')}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                    >
+                      <Icons.Link size={13} />
+                      <span>Configure Clients →</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Launchpad 4: AI Copilot Runs */}
                 <div
                   className="feature-card feature-card-lift animate-slide-up"
                   style={{
