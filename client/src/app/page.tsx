@@ -89,9 +89,19 @@ export default function LandingPage() {
         {/* Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] items-center gap-12 sm:gap-16 w-full px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20 lg:py-24">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)] mb-6 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)]" />
-              <span>330+ Cloudflare Edge PoPs · Zero Traffic Proxying</span>
+            <div className="flex flex-wrap items-center gap-2.5 mb-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)] shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)]" />
+                <span>330+ Cloudflare Edge PoPs · Zero Traffic Proxying</span>
+              </div>
+              <a
+                href="/privacy"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/10 text-xs font-mono text-[var(--green)] hover:bg-[var(--green)]/15 transition-colors shadow-2xs"
+                title="DPDP Act 2023 Compliant — View Privacy Policy"
+              >
+                <Icons.Shield size={12} />
+                <span>DPDP Act 2023 Compliant</span>
+              </a>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-bold tracking-tight text-[var(--text)] leading-[1.04]">
