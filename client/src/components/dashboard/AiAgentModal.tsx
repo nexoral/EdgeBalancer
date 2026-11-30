@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Icons } from '@/components/shared/Icons';
+import { LogoMark } from '@/components/shared/Logo';
 import { FormattedMessage } from '@/components/shared/FormattedMessage';
 import type { AiEvent, AiOutcome, AiStep, ConversationTurn, LoadBalancer } from '@/types/api';
 import Link from 'next/link';
@@ -966,7 +967,7 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                       boxShadow: 'var(--shadow-sm)',
                     }}
                   >
-                    <Icons.Zap size={16} style={{ color: 'var(--accent)' }} />
+                    <LogoMark size={19} />
                   </motion.div>
 
                   <div style={{ minWidth: 0, flex: 1 }}>
