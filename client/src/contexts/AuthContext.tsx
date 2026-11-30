@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const result = await withPopupTimeout(signInWithPopup(auth, provider));
       const idToken = await result.user.getIdToken();
 
-      const response = await api.googleAuth({ idToken });
+      const response = await api.googleAuth({ idToken, dpdpConsentVersion: '2026-12' });
 
       // With 2FA on, the identity provider only earns a challenge — the session comes from a second factor.
       if (response.data?.twoFactorRequired) {

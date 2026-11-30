@@ -229,6 +229,7 @@ export default function ProPage() {
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('student');
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly');
   const [phone, setPhone] = useState('');
+  const [phoneConsent, setPhoneConsent] = useState(false);
   const [remainingTime, setRemainingTime] = useState<string>('');
 
   useEffect(() => {
@@ -268,6 +269,7 @@ export default function ProPage() {
       handleConfirmBuy(plan, savedPhone);
       return;
     }
+    setPhoneConsent(false);
     setShowModal(true);
   };
 
@@ -278,6 +280,11 @@ export default function ProPage() {
     if (plan !== 'trial') {
       if (!effectivePhone || effectivePhone.length < 10) {
         setError('Please enter a valid phone number');
+        setShowModal(true);
+        return;
+      }
+      if (!user?.phoneNumber?.trim() && !phoneConsent) {
+        setError('Please confirm consent to use your phone number for Cashfree billing');
         setShowModal(true);
         return;
       }
@@ -1142,6 +1149,18 @@ export default function ProPage() {
               maxLength={15}
             />
           </div>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: 'var(--text-2)', lineHeight: 1.5, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={phoneConsent}
+              onChange={e => setPhoneConsent(e.target.checked)}
+              style={{ marginTop: 3, accentColor: 'var(--accent)', cursor: 'pointer' }}
+            />
+            <span>
+              I consent to EdgeBalancer saving my phone number solely for Cashfree INR checkout and payment receipts per the{' '}
+              <a href="/privacy" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>Privacy Policy</a>.
+            </span>
+          </label>
           {error && (
             <div style={{ fontSize: 13, color: 'var(--red)' }}>{error}</div>
           )}

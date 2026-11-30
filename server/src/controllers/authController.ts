@@ -60,6 +60,9 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
     }
 
     const { idToken } = req.body;
+    const rawConsentVersion = typeof req.body?.dpdpConsentVersion === 'string'
+      ? req.body.dpdpConsentVersion.trim().slice(0, 32)
+      : '';
 
     if (!idToken) {
       res.status(400);
@@ -93,6 +96,7 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
           email: claimedEmail,
           username,
           firebaseUid: uid,
+          ...(rawConsentVersion ? { dpdpConsentAt: new Date(), dpdpConsentVersion: rawConsentVersion } : {}),
         });
       } catch (error: any) {
         if (error?.code === 11000 && claimedEmail) {
@@ -103,9 +107,20 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
         }
       }
     } else {
+      let changed = false;
       // Sync firebaseUid if not already set (e.g., if user registered with email previously)
       if (!user.firebaseUid) {
         user.firebaseUid = uid;
+        changed = true;
+      }
+
+      if (rawConsentVersion && (!user.dpdpConsentAt || user.dpdpConsentVersion !== rawConsentVersion)) {
+        user.dpdpConsentAt = new Date();
+        user.dpdpConsentVersion = rawConsentVersion;
+        changed = true;
+      }
+
+      if (changed) {
         await user.save();
       }
 

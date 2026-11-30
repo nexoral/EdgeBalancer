@@ -37,6 +37,7 @@ export function GoogleAuthPanel() {
   const [methods, setMethods] = useState<SecondFactorMethod[]>([]);
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -218,11 +219,26 @@ export function GoogleAuthPanel() {
 
       {isFirebaseConfigured() ? (
         <div className="space-y-3">
+          <label className="flex items-start gap-2.5 p-3 rounded-xl border border-[var(--line)] bg-[var(--bg-2)]/50 text-xs text-[var(--text-2)] leading-relaxed cursor-pointer">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="mt-0.5 accent-[var(--accent)] shrink-0 cursor-pointer"
+              aria-label="Accept DPDP Privacy Policy and Terms"
+            />
+            <span>
+              I consent to EdgeBalancer processing my name, email, and Cloudflare credentials as described in the{' '}
+              <a href="/privacy" className="text-[var(--accent)] hover:underline">Privacy Policy</a> and{' '}
+              <a href="/terms" className="text-[var(--accent)] hover:underline">Terms</a> (DPDP Act 2023).
+            </span>
+          </label>
+
           <button
             type="button"
-            className="btn btn-ghost btn-lg w-full justify-center gap-3 shadow-xs"
+            className="btn btn-ghost btn-lg w-full justify-center gap-3 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleGoogle}
-            disabled={busy !== null}
+            disabled={busy !== null || !consentAccepted}
           >
             <GoogleG />
             <span>{busy === 'google' ? copy.busy : copy.cta}</span>
@@ -232,9 +248,9 @@ export function GoogleAuthPanel() {
 
           <button
             type="button"
-            className="btn btn-ghost btn-lg w-full justify-center gap-3 shadow-xs"
+            className="btn btn-ghost btn-lg w-full justify-center gap-3 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleGitHub}
-            disabled={busy !== null}
+            disabled={busy !== null || !consentAccepted}
           >
             <GithubMark />
             <span>{busy === 'github' ? copy.busyGithub : copy.ctaGithub}</span>

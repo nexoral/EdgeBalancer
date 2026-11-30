@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
-import { blogPosts, getBlogPost, getAllBlogSlugs } from '@/lib/blogData';
+import { CTAButton } from '@/components/landing/CTAButton';
+import { getBlogPost, getAllBlogSlugs } from '@/lib/blogData';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
@@ -65,67 +67,63 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   };
 
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <Nav />
 
-      <main style={{ position: 'relative', zIndex: 5 }}>
-        <article style={{ maxWidth: 800, margin: '0 auto', padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)' }}>
-          {/* Breadcrumb */}
-          <nav style={{ marginBottom: 32, fontSize: 13, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>
-            <a href="/" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Home</a>
-            <span style={{ margin: '0 8px' }}>/</span>
-            <a href="/blog" style={{ color: 'var(--text-3)', textDecoration: 'none' }}>Blog</a>
-            <span style={{ margin: '0 8px' }}>/</span>
-            <span style={{ color: 'var(--text-2)' }}>{post.title}</span>
+      <main className="w-full">
+        <article className="max-w-3xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
+          <nav className="mb-8 font-mono text-xs text-[var(--text-3)] flex flex-wrap items-center gap-2">
+            <Link href="/" className="hover:text-[var(--text)]">Home</Link>
+            <span>/</span>
+            <Link href="/blog" className="hover:text-[var(--text)]">Blog</Link>
+            <span>/</span>
+            <span className="text-[var(--text-2)] truncate">{post.title}</span>
           </nav>
 
-          {/* Meta */}
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
-            <span style={{
-              padding: '4px 12px', borderRadius: 999,
-              background: 'var(--bg-2)', border: '1px solid var(--line)',
-              fontSize: 12, fontFamily: 'var(--mono)', color: 'var(--accent)',
-            }}>{post.category}</span>
-            <span style={{ fontSize: 13, color: 'var(--text-3)' }}>{new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-            <span style={{ fontSize: 13, color: 'var(--text-3)' }}>·</span>
-            <span style={{ fontSize: 13, color: 'var(--text-3)' }}>{post.readTime} read</span>
+          <div className="flex flex-wrap items-center gap-3 mb-5">
+            <span className="px-3 py-1 rounded-full bg-[var(--bg-2)] border border-[var(--line)] font-mono text-xs text-[var(--accent)]">
+              {post.category}
+            </span>
+            <span className="font-mono text-xs text-[var(--text-3)]">
+              {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+            </span>
+            <span className="text-xs text-[var(--text-3)]">·</span>
+            <span className="font-mono text-xs text-[var(--text-3)]">{post.readTime} read</span>
           </div>
 
-          {/* Title */}
-          <h1 style={{ fontSize: 'clamp(28px, 4vw, 42px)', margin: 0, letterSpacing: '-0.03em', fontWeight: 600, lineHeight: 1.1, marginBottom: 24 }}>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] mb-5">
             {post.title}
           </h1>
-          <p style={{ fontSize: 'clamp(16px, 2vw, 18px)', color: 'var(--text-2)', lineHeight: 1.6, marginBottom: 40 }}>
+          <p className="text-base sm:text-lg text-[var(--text-2)] leading-relaxed mb-10">
             {post.description}
           </p>
 
-          {/* Content */}
           <div
-            className="blog-content"
-            style={{
-              fontSize: 'clamp(15px, 2vw, 16px)',
-              lineHeight: 1.8,
-              color: 'var(--text-2)',
-            }}
+            className="blog-content text-[15px] sm:text-base leading-[1.8] text-[var(--text-2)]"
             dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }}
           />
 
-          {/* Tags */}
-          <div style={{ marginTop: 48, paddingTop: 24, borderTop: '1px solid var(--line)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="mt-12 pt-6 border-t border-[var(--line)] flex flex-wrap gap-2">
             {post.tags.map((tag) => (
-              <span key={tag} style={{ padding: '4px 12px', borderRadius: 999, background: 'var(--bg-2)', border: '1px solid var(--line)', fontSize: 12, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>#{tag}</span>
+              <span
+                key={tag}
+                className="px-3 py-1 rounded-full bg-[var(--bg-2)] border border-[var(--line)] font-mono text-xs text-[var(--text-3)]"
+              >
+                #{tag}
+              </span>
             ))}
           </div>
 
-          {/* CTA */}
-          <div className="feature-card" style={{ marginTop: 48, padding: 'clamp(24px, 3vw, 32px)', textAlign: 'center' }}>
-            <h3 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', margin: 0, fontWeight: 600 }}>Ready to try it?</h3>
-            <p style={{ fontSize: 'clamp(14px, 1.8vw, 15px)', color: 'var(--text-2)', marginTop: 8, marginBottom: 20 }}>
-              Deploy your first load balancer in 90 seconds. Free under 100k requests/day.
+          <div className="feature-card mt-12 p-7 sm:p-8 text-center">
+            <h3 className="text-xl sm:text-2xl font-bold mb-2">Ready to deploy at the edge?</h3>
+            <p className="text-sm text-[var(--text-2)] mb-6">
+              Deploy up to 5 Cloudflare Worker load balancers on the Free plan — no credit card required.
             </p>
-            <a href="/login" className="btn btn-primary">Start free →</a>
+            <div className="flex justify-center">
+              <CTAButton />
+            </div>
           </div>
         </article>
       </main>
@@ -133,15 +131,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <Footer />
 
       <style>{`
-        .blog-content h2 { font-size: clamp(22px, 3vw, 26px); font-weight: 600; margin-top: clamp(32px, 4vw, 48px); margin-bottom: 16px; letter-spacing: -0.02em; color: var(--text); }
-        .blog-content h3 { font-size: clamp(18px, 2.5vw, 20px); font-weight: 600; margin-top: clamp(24px, 3vw, 32px); margin-bottom: 12px; color: var(--text); }
-        .blog-content p { margin-bottom: 16px; }
-        .blog-content ul, .blog-content ol { margin-bottom: 16px; padding-left: 24px; }
-        .blog-content li { margin-bottom: 8px; }
+        .blog-content h2 { font-size: clamp(22px, 3vw, 26px); font-weight: 700; margin-top: 2.25rem; margin-bottom: 0.9rem; letter-spacing: -0.02em; color: var(--text); }
+        .blog-content h3 { font-size: clamp(18px, 2.5vw, 20px); font-weight: 600; margin-top: 1.75rem; margin-bottom: 0.7rem; color: var(--text); }
+        .blog-content p { margin-bottom: 1rem; }
+        .blog-content ul, .blog-content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+        .blog-content li { margin-bottom: 0.5rem; }
         .blog-content code { font-family: var(--mono); font-size: 0.9em; background: var(--bg-2); padding: 2px 6px; border-radius: 4px; color: var(--accent); }
-        .blog-content pre { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; overflow-x: auto; margin-bottom: 16px; }
+        .blog-content pre { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; overflow-x: auto; margin-bottom: 1rem; }
         .blog-content pre code { background: none; padding: 0; color: var(--text-2); }
-        .blog-content table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px; }
+        .blog-content table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 14px; }
         .blog-content th, .blog-content td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; }
         .blog-content th { background: var(--bg-2); font-weight: 600; color: var(--text); }
         .blog-content a { color: var(--accent); text-decoration: underline; }
@@ -151,7 +149,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   );
 }
 
-/** Minimal markdown → HTML renderer (covers the subset we use). */
+/** Minimal markdown -> HTML renderer. */
 function renderMarkdown(md: string): string {
   return md
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')

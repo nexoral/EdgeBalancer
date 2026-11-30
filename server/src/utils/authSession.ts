@@ -63,6 +63,8 @@ export const toUserPayload = (user: IUser) => {
     isPro,
     isSubscribed,
     hasEverSubscribed: !!user.hasEverSubscribed,
+    dpdpConsentAt: user.dpdpConsentAt ? user.dpdpConsentAt.toISOString() : null,
+    dpdpConsentVersion: user.dpdpConsentVersion ?? null,
   };
 };
 

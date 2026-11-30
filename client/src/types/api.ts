@@ -25,6 +25,8 @@ export interface User {
   isPro?: boolean;
   isSubscribed?: boolean;
   hasEverSubscribed?: boolean;
+  dpdpConsentAt?: string | null;
+  dpdpConsentVersion?: string | null;
 }
 
 export type SecondFactorMethod = 'totp' | 'passkey';

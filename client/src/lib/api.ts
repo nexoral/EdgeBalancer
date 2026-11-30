@@ -35,7 +35,7 @@ class ApiClient {
 
   
   // Auth endpoints
-  async googleAuth(data: { idToken: string }): Promise<ApiResponse> {
+  async googleAuth(data: { idToken: string; dpdpConsentVersion?: string }): Promise<ApiResponse> {
     const response = await this.client.post('/auth/google', data);
     return response.data;
   }
