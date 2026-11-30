@@ -111,7 +111,7 @@ describe('AiRunsPage — runs list', () => {
     await waitFor(() => expect(screen.getByText('AI Runs')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByText('Success')).toBeInTheDocument());
 
-    expect(screen.queryByText('qwen/qwen3.8-27b')).not.toBeInTheDocument();
+    expect(screen.getByText('qwen3.8-27b')).toBeInTheDocument();
     expect(screen.queryByText('2 tools')).not.toBeInTheDocument();
     expect(screen.getByText('5.0s')).toBeInTheDocument();
   });

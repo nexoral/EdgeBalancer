@@ -260,22 +260,25 @@ export default function ProPage() {
 
   const handleBuyClick = (plan: PlanType) => {
     setError('');
-    setPhone('');
     setSelectedPlan(plan);
-    // Free trial: skip phone modal, activate directly
-    if (plan === 'trial') {
-      handleConfirmBuy('trial');
+    const savedPhone = user?.phoneNumber?.trim() || '';
+    setPhone(savedPhone);
+    // Free trial or user already has a saved phone number: skip phone modal
+    if (plan === 'trial' || savedPhone) {
+      handleConfirmBuy(plan, savedPhone);
       return;
     }
     setShowModal(true);
   };
 
-  const handleConfirmBuy = async (planOverride?: PlanType) => {
+  const handleConfirmBuy = async (planOverride?: PlanType, phoneOverride?: string) => {
     const plan = planOverride || selectedPlan;
+    const effectivePhone = (phoneOverride ?? phone).trim();
     const isUpgrade = (typeof window !== 'undefined' && (window as any).__upgradeMode) === true;
     if (plan !== 'trial') {
-      if (!phone.trim() || phone.trim().length < 10) {
+      if (!effectivePhone || effectivePhone.length < 10) {
         setError('Please enter a valid phone number');
+        setShowModal(true);
         return;
       }
     }
@@ -285,8 +288,8 @@ export default function ProPage() {
     const clearUpgradeFlag = () => { if (typeof window !== 'undefined') (window as any).__upgradeMode = false; };
     try {
       const res = isUpgrade
-        ? await api.createUpgradeOrder(plan, phone.trim() || '0000000000')
-        : await api.createOrder(plan, phone.trim() || '0000000000');
+        ? await api.createUpgradeOrder(plan, effectivePhone || '0000000000')
+        : await api.createOrder(plan, effectivePhone || '0000000000');
 
       // Free trial: no Cashfree checkout needed
       if (res.data?.trialActivated) {
@@ -301,6 +304,11 @@ export default function ProPage() {
         setError(res.message || 'Failed to create order');
         setLoading(false);
         return;
+      }
+
+      // Persist saved phoneNumber into AuthContext immediately so the modal won't pop up again
+      if (effectivePhone && !user?.phoneNumber) {
+        void refreshUser();
       }
 
       const orderId: string = res.data.orderId;
@@ -357,6 +365,9 @@ export default function ProPage() {
         setError(`${baseMsg} (Expires at ${localTime})`);
       } else {
         setError(baseMsg);
+        if (baseMsg.toLowerCase().includes('phone')) {
+          setShowModal(true);
+        }
       }
     } finally {
       setLoading(false);

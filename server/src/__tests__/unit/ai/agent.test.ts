@@ -227,13 +227,14 @@ describe('runAgent failure handling', () => {
     expect(boundNames[1]).toEqual(['find_tools', 'create_load_balancer']);
   });
 
-  it('lets RCA research a conflict, with only the web tools bound', async () => {
+  it('lets RCA research a conflict, with only the research and knowledge base tools bound', async () => {
     const conflicting = jest.fn(async () => {
       throw Object.assign(new Error('A Worker with this name already exists.'), { statusCode: 409 });
     });
     const searching = jest.fn(async () => JSON.stringify({ ok: true, data: { results: [{ title: 'CF docs' }] } }));
     mockedBuildTools.mockReturnValue([
       fakeTool('create_load_balancer', conflicting),
+      fakeTool('search_knowledge_base', jest.fn()),
       fakeTool('web_search', searching),
       fakeTool('fetch_url', jest.fn()),
     ]);
@@ -252,7 +253,7 @@ describe('runAgent failure handling', () => {
 
     // The create tool must not be reachable once RCA starts — it could only be used to retry.
     const rcaBound = mockedInvoke.mock.calls[1][0].tools.map((t: any) => t.name);
-    expect(rcaBound.sort()).toEqual(['fetch_url', 'web_search']);
+    expect(rcaBound.sort()).toEqual(['fetch_url', 'search_knowledge_base', 'web_search']);
   });
 
   it('gives RCA its own budget when the main loop runs out', async () => {

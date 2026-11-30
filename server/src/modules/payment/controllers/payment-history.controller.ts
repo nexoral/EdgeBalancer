@@ -14,7 +14,7 @@ export const listPayments: AppHandler = async (req, res) => {
   const { cursor, limit: rawLimit } = req.query as { cursor?: string; limit?: string };
   const limit = Math.min(Math.max(Number(rawLimit) || 20, 1), MAX_LIMIT);
 
-  const query: Record<string, any> = { userId, status: { $ne: 'PENDING' } };
+  const query: Record<string, any> = { userId };
   if (cursor) {
     const [createdAt, id] = cursor.split('_');
     query.$or = [
@@ -26,7 +26,7 @@ export const listPayments: AppHandler = async (req, res) => {
   const payments = await PaymentHistory.find(query)
     .sort({ createdAt: -1, _id: -1 })
     .limit(limit + 1)
-    .select('orderId amount currency status paymentMethod expiresAt createdAt');
+    .select('orderId amount currency status plan paymentMethod expiresAt createdAt');
 
   const hasMore = payments.length > limit;
   const items = payments.slice(0, limit).map((p) => ({
@@ -34,6 +34,7 @@ export const listPayments: AppHandler = async (req, res) => {
     amount: p.amount,
     currency: p.currency,
     status: p.status,
+    plan: p.plan || null,
     paymentMethod: p.paymentMethod || null,
     expiresAt: p.expiresAt,
     createdAt: p.createdAt,

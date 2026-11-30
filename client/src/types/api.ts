@@ -10,6 +10,7 @@ export interface User {
   id: string;
   name: string;
   email?: string | null;
+  phoneNumber?: string | null;
   username: string;
   hasCloudflareCredentials: boolean;
   cloudflareOAuthConnected?: boolean;
@@ -259,6 +260,9 @@ export type AiOutcome = 'success' | 'failure';
 export interface ConversationTurn {
   role: 'user' | 'assistant';
   content: string;
+  /** UI-only execution steps & resources from this turn (stripped before sending to server). */
+  steps?: AiStep[];
+  loadBalancers?: LoadBalancer[];
 }
 
 export type AiEvent =
@@ -343,6 +347,7 @@ export interface PaymentHistory {
   amount: number;
   currency: string;
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'EXPIRED';
+  plan?: string | null;
   paymentMethod?: string | null;
   expiresAt: string;
   createdAt: string;

@@ -197,3 +197,76 @@ describe('Payment Success - Links paymentId to User', () => {
     expect(freshUser?.paymentId?.toString()).toBe(payment._id.toString());
   });
 });
+
+describe('Payment Phone Number Persistence & Uniqueness', () => {
+  it('saves phoneNumber on User and returns it in /api/auth/me', async () => {
+    (cashfreeService.createOrder as jest.Mock).mockResolvedValue({
+      orderId: 'order_phone_1',
+      cfOrderId: 'cf_1',
+      paymentSessionId: 'sess_1',
+    });
+
+    const { user, cookie } = await createTestUser({ email: 'phone1@example.com' });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/payments',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ planType: 'pro', phone: '9876543210' }),
+    });
+
+    expect(res.statusCode).toBe(200);
+    const { User } = await import('../../models/User');
+    const fresh = await User.findById(user._id);
+    expect(fresh?.phoneNumber).toBe('9876543210');
+
+    const meRes = await app.inject({ method: 'GET', url: '/api/auth/me', headers: cookie });
+    expect(meRes.json().data.user.phoneNumber).toBe('9876543210');
+  });
+
+  it('rejects with 409 when phoneNumber is already used by another user', async () => {
+    const { user: other } = await createTestUser({ email: 'phoneowner@example.com', firebaseUid: 'fb-phone-owner' });
+    const { User } = await import('../../models/User');
+    await User.updateOne({ _id: other._id }, { $set: { phoneNumber: '9876500001' } });
+
+    const { cookie } = await createTestUser({ email: 'phone2@example.com', firebaseUid: 'fb-phone-other' });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/payments',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ planType: 'pro', phone: '9876500001' }),
+    });
+
+    expect(res.statusCode).toBe(409);
+    expect(res.json().message).toMatch(/already used/i);
+    expect(cashfreeService.createOrder).not.toHaveBeenCalled();
+  });
+
+  it('uses saved phoneNumber when phone is omitted on subsequent order', async () => {
+    (cashfreeService.createOrder as jest.Mock).mockResolvedValue({
+      orderId: 'order_phone_2',
+      cfOrderId: 'cf_2',
+      paymentSessionId: 'sess_2',
+    });
+
+    const { user, cookie } = await createTestUser({ email: 'phone3@example.com' });
+    const { User } = await import('../../models/User');
+    await User.updateOne({ _id: user._id }, { $set: { phoneNumber: '9876500002' } });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/payments',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ planType: 'pro' }),
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(cashfreeService.createOrder).toHaveBeenCalledWith(
+      user._id.toString(),
+      'phone3@example.com',
+      '9876500002',
+      expect.any(Number),
+      expect.any(String),
+    );
+  });
+});

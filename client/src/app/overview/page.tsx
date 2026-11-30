@@ -79,7 +79,8 @@ export default function OverviewPage() {
   const streamAiTurn = useCallback(async (prompt: string, history: ConversationTurn[]) => {
     const controller = new AbortController();
     aiAbortRef.current = controller;
-    setAiRun(initialAiRunState);
+    let turnState = initialAiRunState;
+    setAiRun(turnState);
 
     try {
       await streamAiGeneration(prompt, {
@@ -90,10 +91,21 @@ export default function OverviewPage() {
           if (event.name === 'run_start' && !aiConversationRef.current) {
             aiConversationRef.current = event.payload.runId;
           }
-          setAiRun((current) => applyAiEvent(current ?? initialAiRunState, event));
+          turnState = applyAiEvent(turnState, event);
+          setAiRun(turnState);
           if (event.name === 'done' || event.name === 'error') {
             const message = event.payload.message;
-            if (message) setAiMessages((prev) => [...prev, { role: 'assistant', content: message }]);
+            if (message) {
+              setAiMessages((prev) => [
+                ...prev,
+                {
+                  role: 'assistant',
+                  content: message,
+                  steps: turnState.steps,
+                  loadBalancers: turnState.loadBalancers,
+                },
+              ]);
+            }
           }
         },
       });

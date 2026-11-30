@@ -128,7 +128,7 @@ const toText = (html: string): string =>
 const ok = (data: unknown) => JSON.stringify({ ok: true, data });
 const fail = (message: string) => JSON.stringify({ ok: false, error: message });
 
-export const RESEARCH_TOOL_NAMES = ['web_search', 'fetch_url'] as const;
+export const RESEARCH_TOOL_NAMES = ['web_search', 'fetch_url','search_knowledge_base'] as const;
 
 // When these may be used is a rule in SYSTEM_PROMPT — the model decides that. What they may reach
 // is enforced here, where no prompt can talk past it.

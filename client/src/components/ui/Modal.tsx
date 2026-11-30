@@ -51,7 +51,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 bg-black/40 backdrop-blur-xl"
+          className="fixed inset-0 bg-black/45 backdrop-blur-md will-change-[opacity]"
           onClick={onClose}
         />
 
@@ -68,7 +68,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
             damping: 28,
             stiffness: 350,
           }}
-          className={`relative w-full ${sizeMap[size]} rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated,var(--bg-1))] text-[var(--text)] shadow-[0_20px_60px_rgba(0,0,0,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] backdrop-blur-2xl overflow-hidden`}
+          className={`relative w-full ${sizeMap[size]} rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated,var(--bg-1))] text-[var(--text)] shadow-[0_20px_60px_rgba(0,0,0,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] overflow-hidden`}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-5">

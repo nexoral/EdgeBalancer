@@ -168,13 +168,13 @@ export const listAiRuns = async (req: Request, res: Response, next: NextFunction
     const runs = await AiRun.find(query)
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit + 1)
-      .select('runId prompt outcome durationMs toolCalls.name createdAt')
+      .select('runId prompt outcome durationMs finalModel toolCalls.name createdAt')
       .lean();
 
     const hasMore = runs.length > limit;
     const rawItems = hasMore ? runs.slice(0, limit) : runs;
     const items = rawItems.map((r: any) => {
-      const { finalModel, modelsUsed, ...rest } = r;
+      const { modelsUsed, ...rest } = r;
       return rest;
     });
     const nextCursor = hasMore ? items[items.length - 1]._id.toString() : null;

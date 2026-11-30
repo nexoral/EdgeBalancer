@@ -2,7 +2,8 @@ import { PaymentHistory } from '../../../models/PaymentHistory';
 import { User } from '../../../models/User';
 import { PLANS, type PlanType } from '../../../config/plans';
 import { createOrder } from '../services/cashfree.service';
-import { activatePlan, getUserPlan } from '../services/subscription.service';
+import { activatePlan, getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
+import { PENDING_TTL_MS, schedulePendingOrderCleanup } from '../services/pending-cleanup.service';
 import type { AppHandler } from '../../../types/http';
 import { resolvePlan } from '../../../config/plans';
 
@@ -46,14 +47,13 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
   const durationDays = config.durationDays;
   const amount = config.price;
 
-  const PENDING_WINDOW_MS = 15 * 60 * 1000;
   const recentPending = await PaymentHistory.findOne({
     userId,
     status: 'PENDING',
-    createdAt: { $gte: new Date(Date.now() - PENDING_WINDOW_MS) },
+    createdAt: { $gte: new Date(Date.now() - PENDING_TTL_MS) },
   }).lean();
   if (recentPending) {
-    const expiresAt = new Date(recentPending.createdAt.getTime() + PENDING_WINDOW_MS).toISOString();
+    const expiresAt = new Date(recentPending.createdAt.getTime() + PENDING_TTL_MS).toISOString();
     res.status(409).json({
       success: false,
       message: 'A pending order already exists. Please complete or wait for it to expire.',
@@ -92,14 +92,10 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
     return;
   }
 
+  const phone = await resolveAndSaveUserPhone(userId, req.body?.phone, res);
+
   let order;
   try {
-    const rawPhone = (req.body?.phone as string)?.trim();
-    if (rawPhone && !/^[6-9]\d{9}$/.test(rawPhone) && !/^\+\d{10,15}$/.test(rawPhone)) {
-      res.status(400);
-      throw new Error('Invalid phone: 10-digit IN or E.164 required');
-    }
-    const phone = rawPhone || '0000000000';
     // The note shown on the gateway checkout carries the real plan and duration.
     const planLabel = config.name;
     const orderNote = `EdgeBalancer ${planLabel} - ${durationDays} days pass`;
@@ -121,6 +117,10 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
     status: 'PENDING',
     plan,
     expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
+  });
+
+  void schedulePendingOrderCleanup(order.orderId).catch((err) => {
+    console.error('Failed to schedule pending order cleanup:', err?.message || err);
   });
 
   res.json({
