@@ -3,8 +3,8 @@ import { PaymentHistory } from '../../../models/PaymentHistory';
 import { redisConnectionForBullMQ } from '../../../utils/redisClient';
 
 const QUEUE_NAME = 'payment-cleanup';
-const EVERY_1H = 60 * 60 * 1000;
-export const PENDING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const EVERY_30M = 30 * 60 * 1000;
+export const PENDING_TTL_MS = 15 * 60 * 1000;
 
 let queue: Queue | null = null;
 let worker: Worker | null = null;
@@ -19,14 +19,25 @@ export async function startPendingPaymentCleanup(): Promise<void> {
 
   worker = new Worker(
     QUEUE_NAME,
-    async () => {
+    async (job) => {
+      if (job.name === 'delete-pending-order' && job.data?.orderId) {
+        const res = await PaymentHistory.deleteOne({
+          orderId: job.data.orderId,
+          status: 'PENDING',
+        });
+        if (res.deletedCount > 0) {
+          console.log(`🧹 Deleted expired PENDING payment: ${job.data.orderId}`);
+        }
+        return;
+      }
+
       const cutoff = new Date(Date.now() - PENDING_TTL_MS);
       const result = await PaymentHistory.deleteMany({
         status: 'PENDING',
         createdAt: { $lt: cutoff },
       });
       if (result.deletedCount > 0) {
-        console.log(`🧹 Deleted ${result.deletedCount} stale PENDING payment(s) older than 7 days`);
+        console.log(`🧹 Deleted ${result.deletedCount} stale PENDING payment(s) older than 15 minutes`);
       }
     },
     { connection }
@@ -38,8 +49,18 @@ export async function startPendingPaymentCleanup(): Promise<void> {
 
   await queue.upsertJobScheduler(
     'daily-pending-cleanup',
-    { every: EVERY_1H },
+    { every: EVERY_30M },
     { name: 'daily-pending-cleanup' }
+  );
+}
+
+/** Schedules a one-shot BullMQ delayed job to delete an unpaid PENDING order after `delayMs`. */
+export async function schedulePendingOrderCleanup(orderId: string, delayMs = PENDING_TTL_MS): Promise<void> {
+  if (!queue) return;
+  await queue.add(
+    'delete-pending-order',
+    { orderId },
+    { delay: delayMs, jobId: `pending-cleanup-${orderId}` }
   );
 }
 

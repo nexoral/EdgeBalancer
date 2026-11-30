@@ -3,6 +3,7 @@ import { User } from '../../../models/User';
 import { PLANS, type PlanType, resolvePlan } from '../../../config/plans';
 import { createOrder } from '../services/cashfree.service';
 import { getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
+import { PENDING_TTL_MS, schedulePendingOrderCleanup } from '../services/pending-cleanup.service';
 import type { AppHandler } from '../../../types/http';
 
 const VALID_TO_PLANS: PlanType[] = ['student', 'pro', 'student-annual', 'pro-annual'];
@@ -62,14 +63,13 @@ export const createUpgradeOrder: AppHandler = async (req, res) => {
     throw new Error('Invalid upgrade amount');
   }
 
-  const PENDING_WINDOW_MS = 15 * 60 * 1000;
   const recentPending = await PaymentHistory.findOne({
     userId,
     status: 'PENDING',
-    createdAt: { $gte: new Date(Date.now() - PENDING_WINDOW_MS) },
+    createdAt: { $gte: new Date(Date.now() - PENDING_TTL_MS) },
   }).lean();
   if (recentPending) {
-    const expiresAt = new Date(recentPending.createdAt.getTime() + PENDING_WINDOW_MS).toISOString();
+    const expiresAt = new Date(recentPending.createdAt.getTime() + PENDING_TTL_MS).toISOString();
     res.status(409).json({
       success: false,
       message: 'A pending order already exists. Please complete or wait for it to expire.',
@@ -103,6 +103,10 @@ export const createUpgradeOrder: AppHandler = async (req, res) => {
     status: 'PENDING',
     plan: to,
     expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
+  });
+
+  void schedulePendingOrderCleanup(order.orderId).catch((err) => {
+    console.error('Failed to schedule pending upgrade order cleanup:', err?.message || err);
   });
 
   res.json({
