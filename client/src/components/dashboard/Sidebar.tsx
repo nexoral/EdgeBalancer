@@ -41,6 +41,7 @@ export const Sidebar = ({
   ];
 
   const bottom = [
+    { id: 'mcp', icon: 'Link', label: 'MCP Access' },
     { id: 'payments', icon: 'CreditCard', label: 'Billing' },
     { id: 'settings', icon: 'Settings', label: 'Settings' },
   ];

@@ -1,0 +1,348 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
+import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Icons } from '@/components/shared/Icons';
+
+const MCP_ENDPOINT = 'https://apiedge.nexoral.in/mcp';
+
+interface McpClientConfig {
+  id: string;
+  name: string;
+  target: string;
+  format: string;
+  snippet: string;
+}
+
+const MCP_CLIENTS: McpClientConfig[] = [
+  {
+    id: 'claude-code',
+    name: 'Claude Code',
+    target: 'CLI',
+    format: 'Shell',
+    snippet: `claude mcp add edgebalancer --transport http ${MCP_ENDPOINT}`,
+  },
+  {
+    id: 'codex',
+    name: 'Codex',
+    target: 'CLI or ~/.codex/config.toml',
+    format: 'Shell / TOML',
+    snippet: `codex mcp add edgebalancer --url ${MCP_ENDPOINT}\ncodex mcp login edgebalancer\n\n# Or in ~/.codex/config.toml:\n[mcp_servers.edgebalancer]\nurl = "${MCP_ENDPOINT}"\ntransport = "http"`,
+  },
+  {
+    id: 'opencode',
+    name: 'OpenCode',
+    target: 'opencode.json',
+    format: 'JSON',
+    snippet: JSON.stringify(
+      { mcp: { edgebalancer: { type: 'http', url: MCP_ENDPOINT } } },
+      null,
+      2,
+    ),
+  },
+  {
+    id: 'agy',
+    name: 'Antigravity (AGY)',
+    target: '~/.gemini/antigravity/mcp_config.json',
+    format: 'JSON',
+    snippet: JSON.stringify(
+      { mcpServers: { edgebalancer: { serverUrl: MCP_ENDPOINT } } },
+      null,
+      2,
+    ),
+  },
+  {
+    id: 'cline',
+    name: 'Cline',
+    target: 'cline_mcp_settings.json',
+    format: 'JSON',
+    snippet: JSON.stringify(
+      { mcpServers: { edgebalancer: { type: 'streamableHttp', url: MCP_ENDPOINT } } },
+      null,
+      2,
+    ),
+  },
+  {
+    id: 'kiro-cli',
+    name: 'Kiro CLI',
+    target: 'CLI or ~/.kiro/settings/mcp.json',
+    format: 'Shell / JSON',
+    snippet: `kiro-cli mcp add edgebalancer --url ${MCP_ENDPOINT}\n\n# Or in ~/.kiro/settings/mcp.json:\n${JSON.stringify(
+      { mcpServers: { edgebalancer: { url: MCP_ENDPOINT } } },
+      null,
+      2,
+    )}`,
+  },
+  {
+    id: 'cursor',
+    name: 'Cursor',
+    target: '.cursor/mcp.json',
+    format: 'JSON',
+    snippet: JSON.stringify(
+      { mcpServers: { edgebalancer: { url: MCP_ENDPOINT } } },
+      null,
+      2,
+    ),
+  },
+];
+
+const FEATURE_ACCESS = [
+  {
+    feature: 'Traffic Balancers',
+    access: 'Read, create, update, pause, resume, delete',
+    tools: [
+      'list_load_balancers',
+      'get_load_balancer',
+      'create_load_balancer',
+      'update_load_balancer',
+      'delete_load_balancer',
+      'pause_load_balancer',
+      'resume_load_balancer',
+    ],
+  },
+  {
+    feature: 'Edge Gateways',
+    access: 'Read, create, update, pause, resume, delete',
+    tools: [
+      'list_gateways',
+      'get_gateway',
+      'create_gateway',
+      'update_gateway',
+      'delete_gateway',
+      'pause_gateway',
+      'resume_gateway',
+    ],
+  },
+  {
+    feature: 'Cloudflare Zones',
+    access: 'Read connected domains & zones',
+    tools: ['list_zones'],
+  },
+];
+
+export default function McpSettingsPage() {
+  const router = useRouter();
+  const { user, loading: authLoading, logout } = useAuth();
+  const [selectedClient, setSelectedClient] = useState<string>('claude-code');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, authLoading, router]);
+
+  const handleNav = (id: string) => {
+    if (id === 'overview') router.push('/overview');
+    else if (id === 'balancers') router.push('/loadbalancers');
+    else if (id === 'gateways') router.push('/gateways');
+    else if (id === 'sessions') router.push('/sessions');
+    else if (id === 'ai-runs') router.push('/ai-runs');
+    else if (id === 'pro') router.push('/pro');
+    else if (id === 'payments') router.push('/payments');
+    else if (id === 'settings') router.push('/settings');
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/login');
+  };
+
+  const copyText = async (id: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      // Clipboard may be blocked in non-HTTPS contexts.
+    }
+  };
+
+  if (authLoading || !user) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
+        <div style={{
+          width: 40, height: 40,
+          border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
+          borderRadius: '50%', animation: 'spin 0.9s linear infinite',
+        }} />
+      </div>
+    );
+  }
+
+  const activeClient = MCP_CLIENTS.find((c) => c.id === selectedClient) ?? MCP_CLIENTS[0];
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'column' }}>
+      <div className="app-shell">
+        <Sidebar
+          current="mcp"
+          onNav={handleNav}
+          onLogout={handleLogout}
+          userEmail={user.email}
+          hasCloudflareCredentials={user.hasCloudflareCredentials}
+          cloudflareOAuthConnected={user.cloudflareOAuthConnected}
+          isReady={!!user.hasCloudflareCredentials}
+          isPro={user.isPro}
+          plan={user.plan}
+          planExpiresAt={user.planExpiresAt}
+        />
+
+        <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <Topbar
+            crumbs={['Control Plane', 'MCP Access']}
+            title="MCP Access"
+            subtitle="Connect AI coding assistants to your EdgeBalancer account via Streamable HTTP & OAuth 2.0"
+          />
+
+          <div style={{
+            padding: 'clamp(16px, 3.5vw, 32px)',
+            overflowY: 'auto',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'clamp(18px, 3vw, 24px)',
+          }}>
+            {/* Endpoint Card */}
+            <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 22px)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>STREAMABLE HTTP ENDPOINT</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--green)' }} />
+                    <code className="mono" style={{ fontSize: 13.5, color: 'var(--text)' }}>{MCP_ENDPOINT}</code>
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}>
+                    Uses OAuth 2.0 auto-discovery (`mcp:read`, `mcp:write`) — your client will prompt you to sign in on first connect.
+                  </div>
+                </div>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => copyText('endpoint', MCP_ENDPOINT)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  {copiedId === 'endpoint' ? <Icons.Check size={13} style={{ color: 'var(--green)' }} /> : <Icons.Copy size={13} />}
+                  <span>{copiedId === 'endpoint' ? 'Copied' : 'Copy URL'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Client Setup */}
+            <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 22px)' }}>
+              <div className="kicker" style={{ fontSize: 10, marginBottom: 10 }}>CLIENT CONFIGURATION</div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+                {MCP_CLIENTS.map((client) => {
+                  const active = client.id === activeClient.id;
+                  return (
+                    <button
+                      key={client.id}
+                      onClick={() => setSelectedClient(client.id)}
+                      className="btn btn-sm"
+                      style={{
+                        background: active ? 'var(--accent)' : 'var(--bg-2)',
+                        color: active ? '#fff' : 'var(--text-2)',
+                        border: `1px solid ${active ? 'var(--accent)' : 'var(--line)'}`,
+                      }}
+                    >
+                      {client.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={{
+                borderRadius: 'var(--radius)',
+                border: '1px solid var(--line)',
+                background: 'var(--bg-2)',
+                overflow: 'hidden',
+              }}>
+                <div style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  padding: '8px 12px', borderBottom: '1px solid var(--line)',
+                  gap: 8,
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-2)' }}>
+                      {activeClient.format}
+                    </span>
+                    <span className="mono" style={{ fontSize: 11, color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {activeClient.target}
+                    </span>
+                  </div>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => copyText(activeClient.id, activeClient.snippet)}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px' }}
+                  >
+                    {copiedId === activeClient.id ? <Icons.Check size={12} style={{ color: 'var(--green)' }} /> : <Icons.Copy size={12} />}
+                    <span>{copiedId === activeClient.id ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+                <pre className="mono" style={{
+                  margin: 0,
+                  padding: '12px 14px',
+                  fontSize: 12.5,
+                  lineHeight: 1.55,
+                  color: 'var(--text)',
+                  overflowX: 'auto',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                }}>
+                  {activeClient.snippet}
+                </pre>
+              </div>
+            </div>
+
+            {/* Accessible Features & Tool Names */}
+            <div className="feature-card" style={{ padding: 'clamp(16px, 2.5vw, 22px)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 8, flexWrap: 'wrap' }}>
+                <div className="kicker" style={{ fontSize: 10 }}>ACCESSIBLE FEATURES & TOOLS (15)</div>
+                <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Scoped to your authenticated account</span>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {FEATURE_ACCESS.map((group) => (
+                  <div
+                    key={group.feature}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: 'var(--radius)',
+                      border: '1px solid var(--line)',
+                      background: 'var(--bg-2)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+                      <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}>{group.feature}</span>
+                      <span style={{ fontSize: 11.5, color: 'var(--text-3)' }}>{group.access}</span>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {group.tools.map((tool) => (
+                        <code
+                          key={tool}
+                          className="mono"
+                          style={{
+                            fontSize: 11.5,
+                            padding: '3px 8px',
+                            borderRadius: 6,
+                            background: 'var(--bg)',
+                            border: '1px solid var(--line)',
+                            color: 'var(--text-2)',
+                          }}
+                        >
+                          {tool}
+                        </code>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -353,6 +353,7 @@ export default function AiRunsPage() {
     else if (id === 'sessions') router.push('/sessions');
     else if (id === 'pro') router.push('/pro');
     else if (id === 'payments') router.push('/payments');
+    else if (id === 'mcp') router.push('/mcp');
   };
 
   const handleLogout = async () => {

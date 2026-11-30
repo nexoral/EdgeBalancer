@@ -135,6 +135,7 @@ export default function OverviewPage() {
     else if (id === 'ai-runs') router.push('/ai-runs');
     else if (id === 'pro') router.push('/pro');
     else if (id === 'payments') router.push('/payments');
+    else if (id === 'mcp') router.push('/mcp');
     else if (id === 'settings') router.push('/settings');
   };
 
