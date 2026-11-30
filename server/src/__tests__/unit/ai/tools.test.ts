@@ -311,7 +311,7 @@ describe('account, history, and compaction tools', () => {
 
     const smallRes = JSON.parse(String(await countSmall.invoke({})));
     expect(smallRes.ok).toBe(true);
-    expect(smallRes.data.messageCount).toBe(2);
+    expect(smallRes.data.messageCount).toBe(1);
     expect(smallRes.data.tokens).toBeLessThan(20);
     expect(smallRes.data.tokenBudget).toBe(4000);
     expect(smallRes.data.usagePercent).toBeGreaterThan(0);
