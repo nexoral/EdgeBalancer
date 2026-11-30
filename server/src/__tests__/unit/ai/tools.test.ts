@@ -63,7 +63,7 @@ jest.mock('../../../modules/healthcheck/services/queue.service', () => ({
   enqueueImmediateHealthCheck: jest.fn(async () => undefined),
 }));
 
-import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { AIMessage, HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
 import { buildTools } from '../../../modules/ai/services/tools.service';
 import { createLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/create.orchestrator';
 import { updateLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/update.orchestrator';
@@ -296,7 +296,12 @@ describe('account, history, and compaction tools', () => {
   });
 
   it('count_tokens returns token count, budget percentage, and compaction suitability', async () => {
-    const smallMessages = [new SystemMessage('s'.repeat(4000)), new HumanMessage('hi')];
+    const smallMessages = [
+      new SystemMessage('s'.repeat(4000)),
+      new HumanMessage('hi'),
+      new AIMessage({ content: '', tool_calls: [{ id: 'c1', name: 'find_tools', args: {} }] }),
+      new ToolMessage({ content: 'tool result payload', tool_call_id: 'c1' }),
+    ];
     const countSmall = buildTools({
       runId: 'run-1',
       userId: AUTHENTICATED_USER,
@@ -312,7 +317,8 @@ describe('account, history, and compaction tools', () => {
     const smallRes = JSON.parse(String(await countSmall.invoke({})));
     expect(smallRes.ok).toBe(true);
     expect(smallRes.data.messageCount).toBe(1);
-    expect(smallRes.data.tokens).toBeLessThan(20);
+    expect(smallRes.data.tokens).toBeGreaterThan(10);
+    expect(smallRes.data.tokens).toBeLessThan(100);
     expect(smallRes.data.tokenBudget).toBe(4000);
     expect(smallRes.data.usagePercent).toBeGreaterThan(0);
     expect(smallRes.data.remainingTokens).toBe(4000 - smallRes.data.tokens);
