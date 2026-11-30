@@ -4,6 +4,7 @@ import { PaymentHistory } from '../../models/PaymentHistory';
 import type { JwtPayload } from '../../utils/jwt';
 
 const secret = () => process.env.JWT_SECRET!;
+let seq = 0;
 
 export function makeTestJwt(payload: JwtPayload): string {
   return jwt.sign(payload, secret(), { expiresIn: '1h' });
@@ -20,8 +21,9 @@ export async function createTestUser(overrides: {
   plan?: 'free' | 'trial' | 'student' | 'pro' | 'student-annual' | 'pro-annual';
   planExpiresAt?: Date | null;
 } = {}) {
+  const id = `${Date.now()}_${++seq}`;
   const name = overrides.name ?? 'Test User';
-  const rawEmail = overrides.email ?? `testuser${Date.now()}@example.com`;
+  const rawEmail = overrides.email ?? `testuser${id}@example.com`;
   const planExpiresAt = overrides.plan === 'free'
     ? null
     : overrides.planExpiresAt ?? (overrides.plan ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) : undefined);
@@ -43,7 +45,7 @@ export async function createTestUser(overrides: {
   const user = await User.create({
     name,
     email: rawEmail.toLowerCase(),
-    username: `u${Date.now()}${Math.floor(Math.random() * 9999)}`,
+    username: `u${id}`,
     ...(overrides.firebaseUid ? { firebaseUid: overrides.firebaseUid } : {}),
     ...(paymentId ? { paymentId, hasEverSubscribed: true } : {}),
   });
