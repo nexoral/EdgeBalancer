@@ -1029,7 +1029,6 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                             gap: 4,
                             flexShrink: 1,
                             minWidth: 0,
-                            maxWidth: 190,
                             transition: 'all 0.25s ease',
                           }}
                         >

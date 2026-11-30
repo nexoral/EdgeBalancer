@@ -43,6 +43,12 @@ function outcomeLabel(outcome: AiOutcome): string {
   return String(outcome);
 }
 
+function formatModelName(model?: string | null): string {
+  if (!model) return '';
+  const clean = model.includes('/') ? model.split('/')[1] : model;
+  return clean.replace(/:free$/, '');
+}
+
 // ─── Detail Modal ──────────────────────────────────────────────────
 
 const runDetailCache = new Map<string, Promise<AiRunDetail> | AiRunDetail>();
@@ -205,6 +211,8 @@ function AiRunCard({ run, onClick }: { run: AiRunListItem; onClick: () => void }
     year: 'numeric',
   });
 
+  const formattedModel = formatModelName(run.finalModel);
+
   return (
     <button
       onClick={onClick}
@@ -219,17 +227,44 @@ function AiRunCard({ run, onClick }: { run: AiRunListItem; onClick: () => void }
       onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.background = 'var(--bg-2)'; }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--line)'; e.currentTarget.style.background = 'var(--bg-1)'; }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
-        <span style={{
-          fontSize: 11, padding: '2px 8px', borderRadius: 4,
-          background: `${outcomeColor(run.outcome)}15`, color: outcomeColor(run.outcome),
-          fontWeight: 600, fontFamily: 'var(--mono)',
-        }}>
-          {outcomeLabel(run.outcome)}
-        </span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px 8px', width: '100%', minWidth: 0 }}>
+          <span style={{
+            fontSize: 11, padding: '2px 8px', borderRadius: 4,
+            background: `${outcomeColor(run.outcome)}15`, color: outcomeColor(run.outcome),
+            fontWeight: 600, fontFamily: 'var(--mono)', flexShrink: 0,
+          }}>
+            {outcomeLabel(run.outcome)}
+          </span>
+          {formattedModel && (
+            <span
+              title={run.finalModel ?? ''}
+              className="mono"
+              style={{
+                fontSize: 10,
+                fontWeight: 500,
+                letterSpacing: '0.01em',
+                padding: '2px 7px',
+                borderRadius: 999,
+                background: 'var(--bg-2)',
+                color: 'var(--text-2)',
+                border: '1px solid var(--line)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                maxWidth: '100%',
+              }}
+            >
+              <Icons.Zap size={10} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <span style={{ wordBreak: 'break-word' }}>
+                {formattedModel}
+              </span>
+            </span>
+          )}
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--mono)', whiteSpace: 'nowrap' }}>
           {dateFormatted} · {relativeTime(run.createdAt)}
-        </span>
+        </div>
       </div>
 
       <div style={{
