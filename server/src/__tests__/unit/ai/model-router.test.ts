@@ -269,4 +269,19 @@ describe('rps pacing', () => {
     expect(mockedConsume).toHaveBeenCalledWith('paid-best', 0.5);
     expect(mockedConsume).toHaveBeenCalledWith('paid-small', 5);
   });
+
+  it('sanitizes raw provider details when all models fail', async () => {
+    mockedConsume.mockResolvedValue(true);
+    mockedCreate.mockImplementation(() =>
+      throws(
+        rateLimited(
+          '429 Rate limit reached in organization org_12345. Upgrade at https://console.groq.com/settings/billing Troubleshooting URL: https://docs.langchain.com/oss/javascript/langchain/errors/MODEL_RATE_LIMIT/',
+        ),
+      ),
+    );
+
+    await expect(run()).rejects.toThrow(
+      'All AI models are unavailable right now due to rate limits. Please try again in a moment.',
+    );
+  });
 });
