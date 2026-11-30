@@ -1,4 +1,4 @@
-export type ModelProvider = 'mistral' | 'openrouter' | 'groq';
+export type ModelProvider = 'openrouter' | 'groq';
 
 export interface ModelDescriptor {
   provider: ModelProvider;

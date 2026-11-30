@@ -3,13 +3,11 @@ import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import type { ModelDescriptor, ModelProvider } from '../types/ai.types';
 
 const OPENAI_BASE_URLS: Record<ModelProvider, string> = {
-  mistral: 'https://api.mistral.ai/v1',
   openrouter: 'https://openrouter.ai/api/v1',
   groq: 'https://api.groq.com/openai/v1',
 };
 
 export function getApiKey(provider: ModelProvider): string | undefined {
-  if (provider === 'mistral') return process.env.MISTRAL_API_KEY;
   if (provider === 'openrouter') return process.env.OPENROUTER_API_KEY;
   if (provider === 'groq') return process.env.GROQ_API_KEY;
   return undefined;
@@ -18,7 +16,6 @@ export function getApiKey(provider: ModelProvider): string | undefined {
 export function hasAnyProviderConfigured(): boolean {
   return Boolean(
     process.env.OPENROUTER_API_KEY ||
-    process.env.MISTRAL_API_KEY ||
     process.env.GROQ_API_KEY,
   );
 }

@@ -2,8 +2,8 @@ jest.mock('../../../modules/ai/config/models', () => ({
   MODEL_LADDER: [
     { provider: 'openrouter', model: 'free-a' },
     { provider: 'openrouter', model: 'free-b' },
-    { provider: 'mistral', model: 'paid-best', rps: 0.5 },
-    { provider: 'mistral', model: 'paid-small', rps: 5 },
+    { provider: 'groq', model: 'paid-best', rps: 0.5 },
+    { provider: 'groq', model: 'paid-small', rps: 5 },
   ],
 }));
 
@@ -194,7 +194,7 @@ describe('quota handling', () => {
       .mockImplementationOnce(() => throws(rateLimited('Rate limit exceeded, please slow down')))
       .mockImplementation(answers);
 
-    // Not free-b: the whole provider is skipped, so the run drops straight to Mistral.
+    // Not free-b: the whole provider is skipped, so the run drops straight to Groq.
     expect((await run()).model).toBe('paid-best');
     expect(markProviderExhausted).toHaveBeenCalledWith('openrouter');
   });
@@ -220,7 +220,7 @@ describe('quota handling', () => {
     expect(markModelExhausted).not.toHaveBeenCalled();
   });
 
-  it('stands a single Mistral model down on its own 429', async () => {
+  it('stands a single Groq model down on its own 429', async () => {
     mockedProviderExhausted.mockImplementation(async (p: string) => p === 'openrouter');
     mockedCreate
       .mockImplementationOnce(() => throws(rateLimited('Requests rate limit exceeded')))

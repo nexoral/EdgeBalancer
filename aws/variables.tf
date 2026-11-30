@@ -66,9 +66,9 @@ variable "firebase_private_key" {
   default     = ""
 }
 
-variable "mistral_api_key" {
+variable "groq_api_key" {
   type        = string
-  description = "Mistral AI API key"
+  description = "Groq API key"
   default     = ""
 }
 

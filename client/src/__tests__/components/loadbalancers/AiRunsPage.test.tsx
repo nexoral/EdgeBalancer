@@ -97,7 +97,7 @@ describe('AiRunsPage — runs list', () => {
           prompt: 'create a load balancer for example.com',
           outcome: 'success',
           durationMs: 5000,
-          finalModel: 'mistral-small',
+          finalModel: 'qwen/qwen3.8-27b',
           toolCalls: [{ name: 'create_load_balancer' }, { name: 'list_zones' }],
           createdAt: new Date().toISOString(),
         }],
@@ -111,7 +111,7 @@ describe('AiRunsPage — runs list', () => {
     await waitFor(() => expect(screen.getByText('AI Runs')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByText('Success')).toBeInTheDocument());
 
-    expect(screen.queryByText('mistral-small')).not.toBeInTheDocument();
+    expect(screen.queryByText('qwen/qwen3.8-27b')).not.toBeInTheDocument();
     expect(screen.queryByText('2 tools')).not.toBeInTheDocument();
     expect(screen.getByText('5.0s')).toBeInTheDocument();
   });
@@ -144,7 +144,7 @@ describe('AiRunsPage — runs list', () => {
           prompt: 'write me a poem',
           outcome: 'refused' as any,
           durationMs: 3000,
-          finalModel: 'mistral-small',
+          finalModel: 'qwen/qwen3.8-27b',
           toolCalls: [],
           createdAt: new Date().toISOString(),
         }],
@@ -168,7 +168,7 @@ describe('AiRunsPage — runs list', () => {
           prompt: 'test prompt',
           outcome: 'success',
           durationMs: 3000,
-          finalModel: 'mistral-small',
+          finalModel: 'qwen/qwen3.8-27b',
           toolCalls: [{ name: 'list_zones' }],
           createdAt: new Date().toISOString(),
         }],
@@ -190,8 +190,8 @@ describe('AiRunsPage — runs list', () => {
             { role: 'assistant', content: 'Agent reply' },
           ],
           finalMessage: 'Done.',
-          modelsUsed: [{ provider: 'mistral', model: 'mistral-small', ok: true, error: null }],
-          finalModel: 'mistral-small',
+          modelsUsed: [{ provider: 'groq', model: 'qwen/qwen3.8-27b', ok: true, error: null }],
+          finalModel: 'qwen/qwen3.8-27b',
           toolCalls: [{
             name: 'list_zones',
             args: { names: ['list_zones'] },
@@ -230,7 +230,7 @@ describe('AiRunsPage — runs list', () => {
           prompt: 'free prompt',
           outcome: 'success',
           durationMs: 1000,
-          finalModel: 'mistral-small',
+          finalModel: 'qwen/qwen3.8-27b',
           toolCalls: [],
           createdAt: new Date().toISOString(),
         }],

@@ -7,7 +7,7 @@ import { getRedisClient } from '../../../utils/redisClient';
  * capacity, the router simply moves to the next one — the ladder already exists, so falling
  * through is both faster for the user and cheaper than sleeping on a held connection.
  *
- * Sub-1 rates (mistral-large is 0.07/s, one call per ~14s) become "one request per N seconds"
+ * Sub-1 rates (e.g. 0.50/s = one call per 2s) become "one request per N seconds"
  * instead of "N requests per second".
  */
 export function windowFor(rps: number): { seconds: number; max: number } {

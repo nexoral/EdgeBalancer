@@ -1,7 +1,7 @@
 /**
  * Field formats are in tool JSON schemas — the model must load them via find_tools before calling.
  * This prompt is the operating manual: role, scope, order, and guardrails.
- * Optimized for weaker ladder models (Mistral small, Nemotron free, GLM): short sentences, numbered steps, explicit MUST/NEVER.
+ * Optimized for smaller/faster ladder models (Groq, Nemotron free, GLM): short sentences, numbered steps, explicit MUST/NEVER.
  */
 export const SYSTEM_PROMPT = `<role>
 You are Edge Ai. You manage the signed-in user's Cloudflare Workers — load balancers and API gateways — ONLY through tools. You are not a chat assistant.

@@ -343,7 +343,7 @@ jobs:
   #             --from-literal=FIREBASE_PROJECT_ID="${{ secrets.FIREBASE_PROJECT_ID }}" \
   #             --from-literal=FIREBASE_CLIENT_EMAIL="${{ secrets.FIREBASE_CLIENT_EMAIL }}" \
   #             --from-literal=FIREBASE_PRIVATE_KEY="$FIREBASE_KEY" \
-  #             --from-literal=MISTRAL_API_KEY="${{ secrets.MISTRAL_API_KEY }}" \
+  #             --from-literal=GROQ_API_KEY="${{ secrets.GROQ_API_KEY }}" \
   #             --from-literal=OPENROUTER_API_KEY="${{ secrets.OPENROUTER_API_KEY }}" \
   #             --from-literal=CLOUDFLARE_OAUTH_CLIENT_ID="${{ secrets.CLOUDFLARE_OAUTH_CLIENT_ID }}" \
   #             --from-literal=CLOUDFLARE_OAUTH_CLIENT_SECRET="${{ secrets.CLOUDFLARE_OAUTH_CLIENT_SECRET }}" \
@@ -418,7 +418,7 @@ jobs:
 #       TF_VAR_firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
 #       TF_VAR_firebase_client_email: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
 #       TF_VAR_firebase_private_key: ${{ secrets.FIREBASE_PRIVATE_KEY }}
-#       TF_VAR_mistral_api_key: ${{ secrets.MISTRAL_API_KEY }}
+#       TF_VAR_groq_api_key: ${{ secrets.GROQ_API_KEY }}
 #       TF_VAR_openrouter_api_key: ${{ secrets.OPENROUTER_API_KEY }}
 #       TF_VAR_cloudflare_oauth_client_id: ${{ secrets.CLOUDFLARE_OAUTH_CLIENT_ID }}
 #       TF_VAR_cloudflare_oauth_client_secret: ${{ secrets.CLOUDFLARE_OAUTH_CLIENT_SECRET }}
