@@ -182,7 +182,7 @@ describe('compactHistory', () => {
 
   it('reuses the run\'s router state instead of rediscovering dead models', async () => {
     const shared = state();
-    shared.skippedModels.add('mistral-large-2512');
+    shared.skippedModels.add('qwen/qwen3.8-27b');
 
     await compactHistory(buildHistory(8), log, shared);
 

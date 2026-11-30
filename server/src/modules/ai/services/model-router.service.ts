@@ -52,8 +52,8 @@ const messageOf = (error: any): string =>
     .filter(Boolean)
     .join(' ');
 
-// Mistral's per-second cap clears almost immediately while its per-minute token budget takes up
-// to a minute, so its own header beats any fixed guess. Only used for Mistral.
+// Upstream per-minute token/request caps clear shortly after the Retry-After window, so the
+// provider's own header beats any fixed guess.
 const retryAfterSeconds = (error: any): number | undefined => {
   const headers = error?.headers ?? error?.response?.headers;
   if (!headers) return undefined;
@@ -72,7 +72,7 @@ const isTierRestricted = (error: any): boolean => {
       ? error.headers.get('x-ratelimit-limit-req-minute')
       : (error?.headers?.['x-ratelimit-limit-req-minute'] ?? error?.response?.headers?.['x-ratelimit-limit-req-minute']);
 
-  // Mistral & OpenRouter: Model disabled, unsupported tier, or decommissioned (404/403/0 RPM)
+  // Model disabled, unsupported tier, or decommissioned (404/403/0 RPM)
   if (status === 404 && /model|not found|no such model|unknown model/i.test(msg)) return true;
   if (status === 403 && /tier_not_allowed|subscription tier|not available|no endpoints/i.test(msg)) return true;
   if (status === 429 && String(limitReq).trim() === '0') return true;
@@ -99,7 +99,6 @@ function classify(error: any, provider: ModelProvider): Disposition {
 
   // OpenRouter free tier is account-wide, so any 429 stands the whole provider down for a day.
   // Groq separates daily quota exhaustion (RPD/TPD -> 24h provider stand-down) from rolling minute bursts (RPM/TPM -> 90s model cooldown).
-  // Mistral publishes per-model limits, so its 429 cools that model for 90s.
   if (statusOf(error) === 429) {
     if (provider === 'openrouter') return 'provider-exhausted';
     if (provider === 'groq') {

@@ -24,7 +24,7 @@ describe('windowFor', () => {
   });
 
   it('turns a sub-1 rate into one request per N seconds', () => {
-    // mistral-large is 0.07/s — roughly one call every 15 seconds, not zero calls per second.
+    // 0.07/s — roughly one call every 15 seconds, not zero calls per second.
     expect(windowFor(0.07)).toEqual({ seconds: 15, max: 1 });
     expect(windowFor(0.5)).toEqual({ seconds: 2, max: 1 });
   });

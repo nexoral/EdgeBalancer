@@ -279,7 +279,7 @@ Rate Limit & Quota Check (3 runs / 15 min; Redis sliding window)
         │
         ▼
 Select Model via Model Ladder
-(OpenRouter Free Large MoE ──failover──► Mistral Metered)
+(OpenRouter Free Large MoE ──failover──► Groq)
         │
         ▼
 Load Conversation History (Redis `conversation:{userId}:{convId}` or Mongo `AiRun`)

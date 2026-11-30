@@ -5,10 +5,8 @@ import type { ModelProvider } from '../types/ai.types';
 // for every user of this deployment until the reset.
 export const PROVIDER_COOLDOWN_SECONDS = 24 * 60 * 60;
 
-// Mistral enforces two limits per model: requests-per-second, which clears within a second, and
-// tokens-per-minute, which clears within the minute. `tryConsume` already paces us against the
-// former, so a 429 that still gets through is most likely the token budget — hence ~a minute
-// and a half. A Retry-After on the response always wins over this default.
+// Per-model rate limits (e.g. Groq RPM/TPM bursts) clear within ~a minute, so a 429 cools that
+// model for 90s by default. A Retry-After header on the response always wins over this default.
 export const MODEL_COOLDOWN_SECONDS = 90;
 
 export function modelCooldownFor(_provider: ModelProvider): number {

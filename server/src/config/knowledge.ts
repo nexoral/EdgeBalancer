@@ -231,7 +231,7 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
       },
       {
         title: '[PLAN:QUOTA_AI] AI Generation Rate Limits (3-runs-per-15m, ai-cooldowns, fair-use)',
-        description: 'To ensure reliable service and prevent upstream model budget exhaustion, the AI Agent has a fair-use limit of 3 generation runs per 15-minute rolling window per user. The system uses a fast multi-model ladder (free high-quality OpenRouter models first, falling back to metered Mistral models) with automatic Redis rate-limit cooldowns.',
+        description: 'To ensure reliable service and prevent upstream model budget exhaustion, the AI Agent has a fair-use limit of 3 generation runs per 15-minute rolling window per user. The system uses a fast multi-model ladder (free high-quality OpenRouter models first, falling back to Groq models) with automatic Redis rate-limit cooldowns.',
       },
       {
         title: '[PLAN:QUOTA_HEALTH] Health Check Probe Frequency Limits (probe-intervals, timeout-caps, active-monitors)',
