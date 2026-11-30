@@ -49,6 +49,7 @@ export interface AiRunState {
   activeModel: string | null;
   modelNote: string | null;
   isChangingModel?: boolean;
+  isCompacting?: boolean;
   outcome: AiOutcome | null;
   message: string;
   loadBalancers: LoadBalancer[];
@@ -66,6 +67,7 @@ export const initialAiRunState: AiRunState = {
   activeModel: null,
   modelNote: null,
   isChangingModel: false,
+  isCompacting: false,
   outcome: null,
   message: '',
   loadBalancers: [],
@@ -92,6 +94,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'tool_start':
       return {
         ...state,
+        isCompacting: event.payload.name === 'compact_chat' ? true : state.isCompacting,
         statusMessage: labelFor(event.payload.name),
         steps: [...state.steps, { label: labelFor(event.payload.name), state: 'running' }],
       };
@@ -102,6 +105,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'compaction_start':
       return {
         ...state,
+        isCompacting: true,
         statusMessage: 'Tidying up the chat so my brain does not explode',
         steps: [
           ...state.steps,
@@ -118,6 +122,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'compaction_result':
       return {
         ...state,
+        isCompacting: false,
         tokensSaved: (state.tokensSaved ?? 0) + (event.payload.tokensSaved ?? 0),
         contextTokens: event.payload.ok ? event.payload.tokensAfter : state.contextTokens,
         statusMessage: event.payload.ok ? 'Chat is clean and light again' : state.statusMessage,
@@ -143,6 +148,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
         phase: 'done',
         progress: 100,
         isChangingModel: false,
+        isCompacting: false,
         outcome: event.payload.outcome,
         message: event.payload.message,
         loadBalancers: event.payload.loadBalancers ?? [],
@@ -153,6 +159,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
         ...state,
         phase: 'done',
         isChangingModel: false,
+        isCompacting: false,
         outcome: 'failure',
         message: event.payload.message,
         steps: closeLastStep(state.steps, false, event.payload.message),
@@ -1119,6 +1126,7 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
           placeholder={placeholder}
           contextTokens={run.contextTokens ?? 0}
           tokenBudget={run.tokenBudget ?? 4000}
+          isCompacting={Boolean(run.isCompacting)}
           onSend={handleSendReply}
         />
       </div>
@@ -1131,10 +1139,23 @@ interface AiReplyInputProps {
   placeholder: string;
   contextTokens: number;
   tokenBudget: number;
+  isCompacting: boolean;
   onSend: (text: string) => void;
 }
 
-function ContextRing({ tokens, budget }: { tokens: number; budget: number }) {
+function ContextRing({
+  tokens,
+  budget,
+  isCompacting,
+  disabled,
+  onCompact,
+}: {
+  tokens: number;
+  budget: number;
+  isCompacting: boolean;
+  disabled: boolean;
+  onCompact: () => void;
+}) {
   const safeBudget = budget > 0 ? budget : 4000;
   const ratio = Math.min(1, Math.max(0, tokens / safeBudget));
   const pct = Math.round(ratio * 100);
@@ -1142,26 +1163,49 @@ function ContextRing({ tokens, budget }: { tokens: number; budget: number }) {
   const stroke = 3;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - ratio);
-  const color = ratio >= 0.85 ? 'var(--red)' : ratio >= 0.6 ? 'var(--orange)' : 'var(--accent)';
-  const label = `${tokens.toLocaleString()} / ${safeBudget.toLocaleString()} tokens (${pct}%) — auto-compacts at 100%`;
+  const offset = isCompacting ? circumference * 0.65 : circumference * (1 - ratio);
+  const color = isCompacting
+    ? 'var(--accent)'
+    : ratio >= 0.85
+      ? 'var(--red)'
+      : ratio >= 0.6
+        ? 'var(--orange)'
+        : 'var(--accent)';
+  const canClick = !disabled && !isCompacting && tokens > 0;
+  const label = isCompacting
+    ? 'Compacting chat history…'
+    : `${tokens.toLocaleString()} / ${safeBudget.toLocaleString()} tokens (${pct}%) — click to compact chat`;
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={canClick ? onCompact : undefined}
+      disabled={!canClick}
       title={label}
       aria-label={label}
       style={{
         position: 'relative',
         width: size,
         height: size,
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
         flexShrink: 0,
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 5,
+        cursor: canClick ? 'pointer' : 'default',
+        opacity: disabled && !isCompacting ? 0.65 : 1,
       }}
     >
-      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        className={isCompacting ? 'animate-spin' : undefined}
+        style={{ transform: isCompacting ? undefined : 'rotate(-90deg)' }}
+        aria-hidden="true"
+      >
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -1194,13 +1238,13 @@ function ContextRing({ tokens, budget }: { tokens: number; budget: number }) {
           letterSpacing: '-0.04em',
         }}
       >
-        {pct}%
+        {isCompacting ? '…' : `${pct}%`}
       </span>
-    </div>
+    </button>
   );
 }
 
-function AiReplyInput({ inputLocked, placeholder, contextTokens, tokenBudget, onSend }: AiReplyInputProps) {
+function AiReplyInput({ inputLocked, placeholder, contextTokens, tokenBudget, isCompacting, onSend }: AiReplyInputProps) {
   const [reply, setReply] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canSend = !inputLocked && reply.trim().length > 0;
@@ -1225,7 +1269,13 @@ function AiReplyInput({ inputLocked, placeholder, contextTokens, tokenBudget, on
       display: 'flex', gap: 10, alignItems: 'flex-end',
       background: 'var(--bg)',
     }}>
-      <ContextRing tokens={contextTokens} budget={tokenBudget} />
+      <ContextRing
+        tokens={contextTokens}
+        budget={tokenBudget}
+        isCompacting={isCompacting}
+        disabled={inputLocked}
+        onCompact={() => onSend('compact')}
+      />
       <textarea
         ref={textareaRef}
         className="textarea"
