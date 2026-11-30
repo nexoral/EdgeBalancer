@@ -4,6 +4,7 @@ jest.mock('../../../modules/ai/config/models', () => ({
     { provider: 'openrouter', model: 'free-b' },
     { provider: 'groq', model: 'paid-best', rps: 0.5 },
     { provider: 'groq', model: 'paid-small', rps: 5 },
+    { provider: 'gemini', model: 'gemini-fast', rps: 0.25 },
   ],
 }));
 
@@ -230,6 +231,24 @@ describe('quota handling', () => {
     expect(markModelExhausted).toHaveBeenCalledWith('paid-best', undefined, 90);
   });
 
+  it('stands Gemini down for 24h on daily 429 and 90s on minute 429', async () => {
+    mockedProviderExhausted.mockImplementation(async (p: string) => p === 'openrouter' || p === 'groq');
+    mockedCreate.mockImplementation(() => throws(rateLimited('Quota exceeded for requests per day (RPD)')));
+
+    await expect(run()).rejects.toThrow('All AI models are unavailable right now due to rate limits.');
+    expect(markProviderExhausted).toHaveBeenCalledWith('gemini');
+
+    jest.clearAllMocks();
+    mockedGetApiKey.mockReturnValue('test-key');
+    mockedProviderExhausted.mockImplementation(async (p: string) => p === 'openrouter' || p === 'groq');
+    mockedModelExhausted.mockResolvedValue(false);
+    mockedConsume.mockResolvedValue(true);
+    mockedCreate.mockImplementation(() => throws(rateLimited('Resource exhausted: RPM limit reached')));
+
+    await expect(run()).rejects.toThrow('All AI models are unavailable right now due to rate limits.');
+    expect(markModelExhausted).toHaveBeenCalledWith('gemini-fast', undefined, 90);
+  });
+
   it('skips every model of a provider already in cooldown', async () => {
     mockedProviderExhausted.mockImplementation(async (p: string) => p === 'openrouter');
     mockedCreate.mockImplementation(answers);
@@ -268,5 +287,20 @@ describe('rps pacing', () => {
     await expect(run()).rejects.toThrow('All AI models are unavailable');
     expect(mockedConsume).toHaveBeenCalledWith('paid-best', 0.5);
     expect(mockedConsume).toHaveBeenCalledWith('paid-small', 5);
+  });
+
+  it('sanitizes raw provider details when all models fail', async () => {
+    mockedConsume.mockResolvedValue(true);
+    mockedCreate.mockImplementation(() =>
+      throws(
+        rateLimited(
+          '429 Rate limit reached in organization org_12345. Upgrade at https://console.groq.com/settings/billing Troubleshooting URL: https://docs.langchain.com/oss/javascript/langchain/errors/MODEL_RATE_LIMIT/',
+        ),
+      ),
+    );
+
+    await expect(run()).rejects.toThrow(
+      'All AI models are unavailable right now due to rate limits. Please try again in a moment.',
+    );
   });
 });

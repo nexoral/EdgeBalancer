@@ -98,10 +98,10 @@ function classify(error: any, provider: ModelProvider): Disposition {
   if (isAuthFailure(error)) return 'provider-dead';
 
   // OpenRouter free tier is account-wide, so any 429 stands the whole provider down for a day.
-  // Groq separates daily quota exhaustion (RPD/TPD -> 24h provider stand-down) from rolling minute bursts (RPM/TPM -> 90s model cooldown).
+  // Groq & Gemini separate daily quota exhaustion (RPD/TPD -> 24h provider stand-down) from rolling minute bursts (RPM/TPM -> 90s model cooldown).
   if (statusOf(error) === 429) {
     if (provider === 'openrouter') return 'provider-exhausted';
-    if (provider === 'groq') {
+    if (provider === 'groq' || provider === 'gemini') {
       const msg = messageOf(error).toLowerCase();
       if (/per day|\brpd\b|\btpd\b|daily/i.test(msg)) {
         return 'provider-exhausted';
@@ -198,9 +198,19 @@ export async function invokeWithFallback(params: {
     }
   }
 
-  throw new Error(
-    `All AI models are unavailable${lastError ? `: ${lastError.message}` : ''}`,
-  );
+  throw new Error(friendlyUnavailableMessage(lastError));
+}
+
+function friendlyUnavailableMessage(error: unknown): string {
+  const status = statusOf(error);
+  const msg = messageOf(error);
+  if (status === 429 || /rate limit|too many requests|quota/i.test(msg)) {
+    return 'All AI models are unavailable right now due to rate limits. Please try again in a moment.';
+  }
+  if (status === 401 || status === 402 || status === 403 || /unauthorized|subscription|billing|api key/i.test(msg)) {
+    return 'All AI models are unavailable due to a provider configuration issue.';
+  }
+  return 'All AI models are unavailable. Please try again shortly.';
 }
 
 async function invokeOne(
