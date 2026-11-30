@@ -2,8 +2,8 @@ jest.mock('../../../modules/ai/config/models', () => ({
   MODEL_LADDER: [
     { provider: 'openrouter', model: 'free-a' },
     { provider: 'openrouter', model: 'free-b' },
-    { provider: 'mistral', model: 'paid-best', rps: 0.5 },
-    { provider: 'mistral', model: 'paid-small', rps: 5 },
+    { provider: 'groq', model: 'paid-best', rps: 0.5 },
+    { provider: 'groq', model: 'paid-small', rps: 5 },
   ],
 }));
 

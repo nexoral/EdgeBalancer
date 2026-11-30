@@ -41,7 +41,7 @@ describe('quota cooldowns', () => {
   it('does not stand down the other provider', async () => {
     await markProviderExhausted('openrouter');
 
-    expect(await isProviderExhausted('mistral')).toBe(false);
+    expect(await isProviderExhausted('groq')).toBe(false);
   });
 
   it('holds a single model down only briefly', async () => {
@@ -82,12 +82,12 @@ describe('quota cooldowns', () => {
 
     expect(await isProviderExhausted('openrouter')).toBe(false);
     expect(await isModelExhausted('anything')).toBe(false);
-    await expect(markProviderExhausted('mistral')).resolves.toBeUndefined();
+    await expect(markProviderExhausted('groq')).resolves.toBeUndefined();
   });
 });
 
 describe('modelCooldownFor', () => {
-  it('keeps Mistral on the short default — its limits clear within the minute', () => {
-    expect(modelCooldownFor('mistral')).toBe(MODEL_COOLDOWN_SECONDS);
+  it('keeps Groq on the short default — its limits clear within the minute', () => {
+    expect(modelCooldownFor('groq')).toBe(MODEL_COOLDOWN_SECONDS);
   });
 });

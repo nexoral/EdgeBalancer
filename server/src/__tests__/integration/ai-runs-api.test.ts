@@ -146,8 +146,8 @@ describe('GET /api/ai/runs', () => {
       userId: user._id,
       runId: 'run-with-args',
       prompt: 'create a loadbalancer',
-      modelsUsed: [{ provider: 'mistral', model: 'mistral-small', ok: true, error: null }],
-      finalModel: 'mistral-small',
+      modelsUsed: [{ provider: 'groq', model: 'qwen/qwen3.8-27b', ok: true, error: null }],
+      finalModel: 'qwen/qwen3.8-27b',
       toolCalls: [{
         name: 'list_zones',
         args: { names: ['list_zones'] },
