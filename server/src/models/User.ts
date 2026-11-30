@@ -111,7 +111,6 @@ const UserSchema = new Schema<IUser>(
       unique: true,
       sparse: true,
       trim: true,
-      default: null,
     },
     username: {
       type: String,

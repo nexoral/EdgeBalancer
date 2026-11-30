@@ -225,11 +225,11 @@ describe('Payment Phone Number Persistence & Uniqueness', () => {
   });
 
   it('rejects with 409 when phoneNumber is already used by another user', async () => {
-    const { user: other } = await createTestUser({ email: 'phoneowner@example.com' });
+    const { user: other } = await createTestUser({ email: 'phoneowner@example.com', firebaseUid: 'fb-phone-owner' });
     const { User } = await import('../../models/User');
     await User.updateOne({ _id: other._id }, { $set: { phoneNumber: '9876500001' } });
 
-    const { cookie } = await createTestUser({ email: 'phone2@example.com' });
+    const { cookie } = await createTestUser({ email: 'phone2@example.com', firebaseUid: 'fb-phone-other' });
     const res = await app.inject({
       method: 'POST',
       url: '/api/payments',

@@ -64,7 +64,7 @@ export default function PaymentsPage() {
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'SUCCESS' | 'FAILED'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED'>('ALL');
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -137,6 +137,7 @@ export default function PaymentsPage() {
   const expiryFormatted = user.planExpiresAt ? formatShortDate(user.planExpiresAt) : null;
   const successPayments = payments.filter((p) => p.status === 'SUCCESS');
   const totalSpent = successPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const pendingCount = payments.filter((p) => p.status === 'PENDING').length;
   const failedCount = payments.filter((p) => p.status === 'FAILED').length;
 
   const filteredPayments = payments.filter((p) => {
@@ -255,6 +256,7 @@ export default function PaymentsPage() {
                     {([
                       { id: 'ALL', label: `All (${payments.length})` },
                       { id: 'SUCCESS', label: `Success (${successPayments.length})` },
+                      { id: 'PENDING', label: `Pending (${pendingCount})` },
                       { id: 'FAILED', label: `Failed (${failedCount})` },
                     ] as const).map((tab) => {
                       const active = statusFilter === tab.id;
