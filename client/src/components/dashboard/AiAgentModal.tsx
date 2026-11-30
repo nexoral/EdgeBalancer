@@ -866,14 +866,6 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
           background: 'var(--bg)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-            <div style={{
-              width: 34, height: 34, borderRadius: 'var(--radius-md, 8px)',
-              background: 'var(--accent-dim)', border: '1px solid var(--accent)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              flexShrink: 0,
-            }}>
-              <Icons.Zap size={16} style={{ color: 'var(--accent)' }} />
-            </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'nowrap', minWidth: 0 }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', flexShrink: 0 }}>
@@ -917,19 +909,6 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       <CasinoRollText text={modelDisplayText} />
                     </span>
-                  </span>
-                )}
-
-                {/* Tokens Saved Badge */}
-                {typeof run.tokensSaved === 'number' && run.tokensSaved > 0 && (
-                  <span className="mono animate-fade-in" style={{
-                    fontSize: 10, padding: '2px 6px', borderRadius: 'var(--radius-sm, 4px)',
-                    background: 'rgba(52, 199, 89, 0.12)', color: 'var(--green)',
-                    border: '1px solid rgba(52, 199, 89, 0.25)',
-                    display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0,
-                  }}>
-                    <Icons.Zap size={10} />
-                    {run.tokensSaved.toLocaleString()} tokens saved
                   </span>
                 )}
               </div>
