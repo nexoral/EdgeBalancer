@@ -34,7 +34,7 @@ export default function CancellationPage() {
       <Nav />
 
       <main className="max-w-4xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
-        <div className="kicker mb-3">// legal</div>
+        <div className="text-xs font-mono uppercase tracking-widest text-[var(--text-3)] mb-2">Billing Policy</div>
         <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Cancellation Policy</h1>
         <p className="mt-3 font-mono text-xs text-[var(--text-3)]">Last updated: December 2026</p>
 

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Icons } from '@/components/shared/Icons';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
@@ -120,14 +121,13 @@ export default function FAQPage() {
 
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// frequently asked</div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Questions &amp; Answers<span className="text-[var(--accent)]">.</span>
+            Questions &amp; Answers
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
             Everything about EdgeBalancer, Cloudflare Workers, security, billing, and MCP. Need help?{' '}
             <a href="mailto:connect@ankan.in" className="text-[var(--accent)] hover:underline">Email connect@ankan.in</a> or{' '}
-            <a href="/contact" className="text-[var(--accent)] hover:underline">visit Contact</a>.
+            <Link href="/contact" className="text-[var(--accent)] hover:underline">visit Contact</Link>.
           </p>
         </section>
 

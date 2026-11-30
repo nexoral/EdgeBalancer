@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import { CTAButton } from '@/components/landing/CTAButton';
@@ -82,9 +83,11 @@ export default function FeaturesPage() {
       <main className="w-full">
         {/* Header */}
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// features</div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-2)] font-mono text-[11px] text-[var(--text-2)] mb-5">
+            <span>Load Balancers · Gateways · Edge Ai · MCP</span>
+          </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Everything at the edge<span className="text-[var(--accent)]">.</span>
+            Everything at the edge
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
             Load balancers and API gateways deployed directly as Cloudflare Workers inside your own account.
@@ -92,8 +95,8 @@ export default function FeaturesPage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <CTAButton />
-            <a href="/strategies" className="btn btn-ghost btn-sm">Compare 7 strategies →</a>
-            <a href="/pricing" className="btn btn-ghost btn-sm">View plan limits →</a>
+            <Link href="/strategies" className="btn btn-ghost btn-sm">Compare 7 strategies →</Link>
+            <Link href="/pricing" className="btn btn-ghost btn-sm">View plan limits →</Link>
           </div>
         </section>
 
@@ -160,7 +163,7 @@ export default function FeaturesPage() {
                 Streams live SSE steps across a 4-provider failover ladder (OpenRouter → Gemini → NVIDIA NIM → Groq),
                 tracks the 4,000-token compaction budget, and switches to read-only Root Cause Analysis if any tool fails.
               </p>
-              <a href="/ai-runs" className="text-xs font-mono text-[var(--accent)] hover:underline">View AI Runs trace format →</a>
+              <Link href="/ai-runs" className="text-xs font-mono text-[var(--accent)] hover:underline">View AI Runs trace format →</Link>
             </div>
 
             <div className="feature-card p-8">
@@ -174,7 +177,7 @@ export default function FeaturesPage() {
                 with Dynamic Client Registration and <code className="font-mono text-xs">mcp:read</code> / <code className="font-mono text-xs">mcp:write</code> scopes.
                 Every mutating call uses the same Redis create locks, automatic rollback, and Session snapshots as the dashboard.
               </p>
-              <a href="/developers#mcp" className="text-xs font-mono text-[var(--accent)] hover:underline">Read MCP setup docs →</a>
+              <Link href="/developers#mcp" className="text-xs font-mono text-[var(--accent)] hover:underline">Read MCP setup docs →</Link>
             </div>
           </div>
         </section>

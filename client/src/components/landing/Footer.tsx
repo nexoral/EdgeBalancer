@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -41,33 +42,33 @@ export function Footer() {
         <div>
           <div className="font-mono text-xs font-semibold text-[var(--text)] uppercase tracking-wider mb-3">Product</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
-            <a href="/features" className="hover:text-[var(--text)] transition-colors">Features</a>
-            <a href="/strategies" className="hover:text-[var(--text)] transition-colors">Strategies</a>
-            <a href="/pricing" className="hover:text-[var(--text)] transition-colors">Pricing</a>
-            <a href="/stats" className="hover:text-[var(--text)] transition-colors">Stats</a>
+            <Link href="/features" className="hover:text-[var(--text)] transition-colors">Features</Link>
+            <Link href="/strategies" className="hover:text-[var(--text)] transition-colors">Strategies</Link>
+            <Link href="/pricing" className="hover:text-[var(--text)] transition-colors">Pricing</Link>
+            <Link href="/stats" className="hover:text-[var(--text)] transition-colors">Stats</Link>
           </div>
         </div>
 
         <div>
           <div className="font-mono text-xs font-semibold text-[var(--text)] uppercase tracking-wider mb-3">Resources</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
-            <a href="/blog" className="hover:text-[var(--text)] transition-colors">Blog</a>
-            <a href="/testimonials" className="hover:text-[var(--text)] transition-colors">Testimonials</a>
-            <a href="/faq" className="hover:text-[var(--text)] transition-colors">FAQ</a>
-            <a href="/about" className="hover:text-[var(--text)] transition-colors">About</a>
-            <a href="/developers" className="hover:text-[var(--text)] transition-colors">Developers</a>
-            <a href="/security" className="hover:text-[var(--text)] transition-colors">Security</a>
-            <a href="/contact" className="hover:text-[var(--text)] transition-colors">Contact</a>
+            <Link href="/blog" className="hover:text-[var(--text)] transition-colors">Blog</Link>
+            <Link href="/testimonials" className="hover:text-[var(--text)] transition-colors">Testimonials</Link>
+            <Link href="/faq" className="hover:text-[var(--text)] transition-colors">FAQ</Link>
+            <Link href="/about" className="hover:text-[var(--text)] transition-colors">About</Link>
+            <Link href="/developers" className="hover:text-[var(--text)] transition-colors">Developers</Link>
+            <Link href="/security" className="hover:text-[var(--text)] transition-colors">Security</Link>
+            <Link href="/contact" className="hover:text-[var(--text)] transition-colors">Contact</Link>
           </div>
         </div>
 
         <div>
           <div className="font-mono text-xs font-semibold text-[var(--text)] uppercase tracking-wider mb-3">Legal</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
-            <a href="/terms" className="hover:text-[var(--text)] transition-colors">Terms</a>
-            <a href="/privacy" className="hover:text-[var(--text)] transition-colors">Privacy</a>
-            <a href="/refund" className="hover:text-[var(--text)] transition-colors">Refund</a>
-            <a href="/cancellation" className="hover:text-[var(--text)] transition-colors">Cancellation</a>
+            <Link href="/terms" className="hover:text-[var(--text)] transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-[var(--text)] transition-colors">Privacy</Link>
+            <Link href="/refund" className="hover:text-[var(--text)] transition-colors">Refund</Link>
+            <Link href="/cancellation" className="hover:text-[var(--text)] transition-colors">Cancellation</Link>
           </div>
         </div>
       </div>

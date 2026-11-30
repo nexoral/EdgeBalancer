@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import { Icons } from '@/components/shared/Icons';
@@ -17,9 +18,8 @@ export default function ContactPage() {
 
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// contact</div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Get in touch<span className="text-[var(--accent)]">.</span>
+            Get in touch
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
             Questions about Cloudflare Worker deployment, Cashfree billing, or MCP setup? Reach out directly — we typically reply within 24 hours.
@@ -70,10 +70,10 @@ export default function ContactPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <a href="/privacy" className="btn btn-ghost btn-sm">Privacy</a>
-              <a href="/terms" className="btn btn-ghost btn-sm">Terms</a>
-              <a href="/refund" className="btn btn-ghost btn-sm">Refund</a>
-              <a href="/cancellation" className="btn btn-ghost btn-sm">Cancellation</a>
+              <Link href="/privacy" className="btn btn-ghost btn-sm">Privacy</Link>
+              <Link href="/terms" className="btn btn-ghost btn-sm">Terms</Link>
+              <Link href="/refund" className="btn btn-ghost btn-sm">Refund</Link>
+              <Link href="/cancellation" className="btn btn-ghost btn-sm">Cancellation</Link>
             </div>
           </div>
         </section>

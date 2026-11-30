@@ -24,7 +24,7 @@ export default function StatsPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            EdgeBalancer at a glance<span className="text-[var(--accent)]">.</span>
+            EdgeBalancer at a glance
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
             Real aggregate counts fetched directly from our production MongoDB control plane — users, deployed load balancers,

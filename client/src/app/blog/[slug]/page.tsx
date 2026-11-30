@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import { CTAButton } from '@/components/landing/CTAButton';
@@ -74,9 +75,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <main className="w-full">
         <article className="max-w-3xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
           <nav className="mb-8 font-mono text-xs text-[var(--text-3)] flex flex-wrap items-center gap-2">
-            <a href="/" className="hover:text-[var(--text)]">Home</a>
+            <Link href="/" className="hover:text-[var(--text)]">Home</Link>
             <span>/</span>
-            <a href="/blog" className="hover:text-[var(--text)]">Blog</a>
+            <Link href="/blog" className="hover:text-[var(--text)]">Blog</Link>
             <span>/</span>
             <span className="text-[var(--text-2)] truncate">{post.title}</span>
           </nav>

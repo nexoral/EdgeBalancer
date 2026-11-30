@@ -128,9 +128,11 @@ export default function StrategiesPage() {
       <main className="w-full">
         {/* Header */}
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// routing strategies</div>
+          <div className="text-xs font-mono uppercase tracking-widest text-[var(--accent)] font-semibold mb-3">
+            Routing Algorithms
+          </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Seven ways to route traffic<span className="text-[var(--accent)]">.</span>
+            Seven ways to route traffic
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
             Every strategy runs inside a Cloudflare Worker on your account across 330+ PoPs. Switch strategies anytime with zero-downtime Worker Versions.

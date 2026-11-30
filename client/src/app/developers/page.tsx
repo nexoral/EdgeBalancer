@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
+import { CopyButton } from '@/components/shared/CopyButton';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -127,12 +129,14 @@ export default function DevelopersPage() {
       <main className="w-full">
         {/* Header */}
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// developers</div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-2)] font-mono text-[11px] text-[var(--text-2)] mb-5">
+            <span>REST API · SSE · Streamable HTTP MCP</span>
+          </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Developer Portal<span className="text-[var(--accent)]">.</span>
+            Developer Portal
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
-            Every dashboard action maps 1:1 to a Fastify REST endpoint, an Edge AI tool, or an MCP tool.
+            Every dashboard action maps 1:1 to a Fastify REST endpoint, an Edge Ai tool, or an MCP tool.
             Authenticate with Firebase OAuth + httpOnly cookies or OAuth 2.0 + PKCE for MCP clients.
           </p>
 
@@ -149,7 +153,7 @@ export default function DevelopersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="feature-card p-6">
               <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">01 · Base URLs</div>
-              <div className="space-y-2.5 text-sm mt-3">
+              <div className="space-y-3 text-sm mt-3">
                 <div>
                   <div className="text-xs text-[var(--text-3)] font-mono">Control Plane UI</div>
                   <code className="font-mono text-xs text-[var(--text)]">https://edge.nexoral.in</code>
@@ -158,9 +162,12 @@ export default function DevelopersPage() {
                   <div className="text-xs text-[var(--text-3)] font-mono">REST API</div>
                   <code className="font-mono text-xs text-[var(--text)]">https://apiedge.nexoral.in/api</code>
                 </div>
-                <div>
-                  <div className="text-xs text-[var(--text-3)] font-mono">MCP (Streamable HTTP)</div>
-                  <code className="font-mono text-xs text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs text-[var(--text-3)] font-mono">MCP (Streamable HTTP)</div>
+                    <code className="font-mono text-xs text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>
+                  </div>
+                  <CopyButton text="https://apiedge.nexoral.in/mcp" />
                 </div>
               </div>
             </div>
@@ -248,7 +255,12 @@ export default function DevelopersPage() {
             </div>
 
             <div className="feature-card p-5 overflow-x-auto">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)] mb-3">Example Request</div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)]">Example Request</span>
+                <CopyButton
+                  text={`curl -N -X POST https://apiedge.nexoral.in/api/ai/generate \\\n  -H "Content-Type: application/json" \\\n  -b "token=YOUR_JWT_COOKIE" \\\n  -d '{"prompt": "Create a round-robin load balancer for api.example.com with https://a.example.com and https://b.example.com"}'`}
+                />
+              </div>
               <pre className="font-mono text-xs text-[var(--text-2)] leading-relaxed whitespace-pre">{`curl -N -X POST https://apiedge.nexoral.in/api/ai/generate \\
   -H "Content-Type: application/json" \\
   -b "token=YOUR_JWT_COOKIE" \\
@@ -329,8 +341,11 @@ export default function DevelopersPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {MCP_CLIENTS.map((client) => (
               <div key={client.name} className="feature-card p-4">
-                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-3)] mb-2">
-                  {client.name}
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-3)]">
+                    {client.name}
+                  </span>
+                  <CopyButton text={client.code} />
                 </div>
                 <pre className="font-mono text-xs text-[var(--accent)] whitespace-pre-wrap break-all leading-relaxed">
                   {client.code}

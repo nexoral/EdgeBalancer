@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import { CTAButton } from '@/components/landing/CTAButton';
@@ -17,9 +18,8 @@ export default function TestimonialsPage() {
 
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// testimonials</div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            No fabricated quotes<span className="text-[var(--accent)]">.</span>
+            No fabricated quotes
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
             EdgeBalancer is an independent engineering project. Rather than inventing fake logos or quotes, we only publish real user feedback.
@@ -43,9 +43,9 @@ export default function TestimonialsPage() {
               <a href="mailto:connect@ankan.in?subject=EdgeBalancer%20Feedback" className="btn btn-ghost btn-sm">
                 Share feedback →
               </a>
-              <a href="/stats" className="btn btn-ghost btn-sm">
+              <Link href="/stats" className="btn btn-ghost btn-sm">
                 View live platform stats
-              </a>
+              </Link>
             </div>
           </div>
         </section>

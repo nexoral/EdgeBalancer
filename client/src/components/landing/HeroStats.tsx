@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 interface PublicStats {
   users: number;
@@ -48,7 +49,7 @@ export function HeroStats() {
           <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{v}</span> {l}
         </div>
       ))}
-      <a href="/stats" style={{ fontSize: 11, color: 'var(--accent)', textDecoration: 'none' }}>View stats →</a>
+      <Link href="/stats" style={{ fontSize: 11, color: 'var(--accent)', textDecoration: 'none' }}>View stats →</Link>
     </div>
   );
 }

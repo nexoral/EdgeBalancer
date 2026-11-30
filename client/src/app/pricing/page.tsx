@@ -55,9 +55,11 @@ export default function PricingPage() {
 
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// pricing</div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-2)] font-mono text-[11px] text-[var(--text-2)] mb-5">
+            <span>One-time INR billing via Cashfree · Zero auto-renewal</span>
+          </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Simple pricing. No auto-renewal<span className="text-[var(--accent)]">.</span>
+            Simple pricing. No surprises.
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
             Start free with up to 5 load balancers. Upgrade with one-time INR payments via Cashfree whenever you need higher quotas,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import { blogPosts, BLOG_CATEGORIES } from '@/lib/blogData';
@@ -44,9 +45,8 @@ export default function BlogPage() {
       <main className="w-full">
         {/* Header */}
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// blog</div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Guides &amp; tutorials<span className="text-[var(--accent)]">.</span>
+            Guides &amp; Tutorials
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
             Deep dives on Cloudflare Workers load balancing, API gateway policies, failover architectures, and edge cost optimization.
@@ -92,7 +92,7 @@ export default function BlogPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visible.map((post) => (
-              <a
+              <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
                 className="feature-card feature-card-lift p-6 flex flex-col justify-between group"
@@ -124,7 +124,7 @@ export default function BlogPage() {
                   </div>
                   <span className="text-xs font-mono font-semibold text-[var(--accent)] shrink-0">Read →</span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
 

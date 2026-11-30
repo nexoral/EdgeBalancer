@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Icons } from '@/components/shared/Icons';
 import { WebSiteSchema, SoftwareApplicationSchema, FAQPageSchema, OrganizationSchema } from '@/components/shared/JsonLd';
 import { Nav } from '@/components/landing/Nav';
@@ -94,14 +95,14 @@ export default function LandingPage() {
                 <span className="w-2 h-2 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)]" />
                 <span>330+ Cloudflare Edge PoPs · Zero Traffic Proxying</span>
               </div>
-              <a
+              <Link
                 href="/privacy"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/10 text-xs font-mono text-[var(--green)] hover:bg-[var(--green)]/15 transition-colors shadow-2xs"
                 title="DPDP Act 2023 Compliant — View Privacy Policy"
               >
                 <Icons.Shield size={12} />
                 <span>DPDP Act 2023 Compliant</span>
-              </a>
+              </Link>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-bold tracking-tight text-[var(--text)] leading-[1.04]">
@@ -118,14 +119,14 @@ export default function LandingPage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <CTAButton />
-              <a href="/developers" className="btn btn-ghost btn-sm">
+              <Link href="/developers" className="btn btn-ghost btn-sm">
                 <Icons.Server size={14} />
                 <span>API &amp; MCP Docs</span>
-              </a>
-              <a href="/stats" className="btn btn-ghost btn-sm">
+              </Link>
+              <Link href="/stats" className="btn btn-ghost btn-sm">
                 <Icons.Activity size={14} />
                 <span>Live Stats</span>
-              </a>
+              </Link>
             </div>
 
             <HeroStats />
@@ -199,8 +200,8 @@ export default function LandingPage() {
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
-              <a href="/features" className="btn btn-ghost btn-sm">All features →</a>
-              <a href="/strategies" className="btn btn-ghost btn-sm">7 strategies →</a>
+              <Link href="/features" className="btn btn-ghost btn-sm">All features →</Link>
+              <Link href="/strategies" className="btn btn-ghost btn-sm">7 strategies →</Link>
             </div>
           </div>
 
@@ -311,9 +312,9 @@ export default function LandingPage() {
                     </span>
                   ))}
                 </div>
-                <a href="/developers#mcp" className="text-xs font-mono text-[var(--accent)] hover:underline shrink-0">
+                <Link href="/developers#mcp" className="text-xs font-mono text-[var(--accent)] hover:underline shrink-0">
                   Setup guide →
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -328,9 +329,9 @@ export default function LandingPage() {
                 Simple. One-time payments.
               </h2>
             </div>
-            <a href="/pricing" className="btn btn-ghost btn-sm self-start md:self-auto">
+            <Link href="/pricing" className="btn btn-ghost btn-sm self-start md:self-auto">
               Compare all plans &amp; annual pricing →
-            </a>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 w-full">
@@ -418,9 +419,9 @@ export default function LandingPage() {
                 Frequently asked questions
               </h2>
             </div>
-            <a href="/faq" className="btn btn-ghost btn-sm self-start md:self-auto">
+            <Link href="/faq" className="btn btn-ghost btn-sm self-start md:self-auto">
               All FAQs →
-            </a>
+            </Link>
           </div>
 
           <div className="space-y-4 w-full">

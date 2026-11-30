@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import { CTAButton } from '@/components/landing/CTAButton';
@@ -17,9 +18,8 @@ export default function AboutPage() {
 
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// about</div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Your edge, your account<span className="text-[var(--accent)]">.</span>
+            Your edge, your account
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
             EdgeBalancer is a control plane that compiles and deploys Cloudflare Worker-based load balancers and API gateways directly into your own Cloudflare account.
@@ -66,7 +66,7 @@ export default function AboutPage() {
             </p>
             <div className="pt-4 flex flex-wrap gap-3">
               <CTAButton />
-              <a href="/developers" className="btn btn-ghost btn-sm">Explore API &amp; MCP →</a>
+              <Link href="/developers" className="btn btn-ghost btn-sm">Explore API &amp; MCP →</Link>
             </div>
           </div>
         </section>

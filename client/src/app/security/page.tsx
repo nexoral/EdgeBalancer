@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
 import type { Metadata } from 'next';
@@ -61,9 +62,8 @@ export default function SecurityPage() {
 
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="kicker mb-3">// security</div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
-            Security Architecture<span className="text-[var(--accent)]">.</span>
+            Security Architecture
           </h1>
           <p className="mt-4 text-xs font-mono text-[var(--text-3)]">Last updated: December 2026</p>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
@@ -102,9 +102,9 @@ export default function SecurityPage() {
                 >
                   Report to connect@ankan.in
                 </a>
-                <a href="/privacy" className="btn btn-ghost btn-sm">
+                <Link href="/privacy" className="btn btn-ghost btn-sm">
                   Privacy Policy →
-                </a>
+                </Link>
               </div>
             </div>
           </div>
