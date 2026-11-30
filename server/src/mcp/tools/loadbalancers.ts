@@ -271,4 +271,19 @@ export function registerLbTools(server: McpServer, user: McpUserContext) {
       return text({ message: `Resumed "${existing.name}" — live traffic restored` });
     },
   );
+
+  server.registerTool(
+    'get_origin_ip',
+    {
+      description: 'Look up the original raw IP URL for an auto-converted DNS origin hostname on a load balancer.',
+      inputSchema: { id: z.string(), hostname: z.string() },
+    },
+    async ({ id, hostname }) => {
+      const lb = await findOwned(user.userId, id);
+      if (!lb) return text({ error: 'Load balancer not found.' });
+      const record = (lb.ipOriginRecords ?? []).find((r) => r.hostname === hostname.trim());
+      if (!record) return text({ error: 'No IP record found for this hostname.' });
+      return text({ hostname: record.hostname, originalUrl: record.originalUrl });
+    },
+  );
 }

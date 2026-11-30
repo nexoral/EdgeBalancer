@@ -183,7 +183,7 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
       },
       {
         title: '[FEAT:MCP_SERVER] Model Context Protocol (MCP) Server & Supported Clients (mcp, claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
-        description: 'EdgeBalancer provides a native Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp (configured in the Control Plane under MCP Access). Supported clients include Claude Code, Codex, OpenCode, Antigravity (AGY), Cline, Kiro CLI, and Cursor. It exposes 15 tools across Traffic Balancers (list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer), Edge Gateways (list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway), and Cloudflare Zones (list_zones).',
+        description: 'EdgeBalancer provides a native Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp (configured in the Control Plane under MCP Access). Supported clients include Claude Code, Codex, OpenCode, Antigravity (AGY), Cline, Kiro CLI, and Cursor. It exposes 25 tools across Traffic Balancers (list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer, get_origin_ip), Edge Gateways (list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway), Diagnostics & Health (get_analytics, get_health_status, restart_origin_health), Account, Sessions & Billing (get_current_plan, list_sessions, get_session_script, list_payments), and Cloudflare Zones, Preflight & Docs (list_zones, validate_hostname, search_knowledge_base).',
       },
       {
         title: '[FEAT:MCP_CLIENTS] Exact MCP Client Setup Commands & Configs (claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
@@ -297,7 +297,7 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
       },
       {
         title: '[PLAN:MATRIX_SUPPORT] MCP & Control Plane Access Matrix (mcp, control-plane, agent-traces, deployments)',
-        description: 'All plans include the Control Plane (/overview), Deployment History (/sessions), and MCP Access (/mcp) with OAuth 2.0 + 15 MCP tools scoped to your plan quotas. Pro and Pro Annual unlock unlimited resources and full Autonomous Edge AI Studio access.',
+        description: 'All plans include the Control Plane (/overview), Deployment History (/sessions), and MCP Access (/mcp) with OAuth 2.0 + 25 MCP tools scoped to your plan quotas. Pro and Pro Annual unlock unlimited resources and full Autonomous Edge AI Studio access.',
       },
     ],
   },

@@ -138,6 +138,7 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
       { name: 'delete_load_balancer', scope: 'write', summary: 'Detach hostname, delete Worker, and archive session.' },
       { name: 'pause_load_balancer', scope: 'write', summary: 'Swap Worker to maintenance/paused mode safely.' },
       { name: 'resume_load_balancer', scope: 'write', summary: 'Restore active routing for a paused load balancer.' },
+      { name: 'get_origin_ip', scope: 'read', summary: 'Look up original raw IP URL for an auto-converted DNS origin.' },
     ],
   },
   {
@@ -154,13 +155,38 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
     ],
   },
   {
-    feature: 'Cloudflare Zones',
-    access: 'Connected DNS zones',
+    feature: 'Diagnostics & Health',
+    access: 'Worker analytics & origin probes',
+    tools: [
+      { name: 'get_analytics', scope: 'read', summary: 'Fetch Worker traffic, request counts, and error metrics (24h/7d).' },
+      { name: 'get_health_status', scope: 'read', summary: 'Inspect live origin health-check status for a load balancer.' },
+      { name: 'restart_origin_health', scope: 'write', summary: 'Re-enable and immediately probe an origin health check.' },
+    ],
+  },
+  {
+    feature: 'Account, Sessions & Billing',
+    access: 'Plans, deployment history & Worker scripts',
+    tools: [
+      { name: 'get_current_plan', scope: 'read', summary: 'Check active subscription plan, expiry date, and quotas.' },
+      { name: 'list_sessions', scope: 'read', summary: 'List immutable deployment snapshots and history.' },
+      { name: 'get_session_script', scope: 'read', summary: 'Retrieve compiled Cloudflare Worker JS for an active session.' },
+      { name: 'list_payments', scope: 'read', summary: 'List payment history records and purchased plans.' },
+    ],
+  },
+  {
+    feature: 'Cloudflare Zones, Preflight & Docs',
+    access: 'Connected DNS zones, hostname checks & KB',
     tools: [
       { name: 'list_zones', scope: 'read', summary: 'List active Cloudflare zones available for deployment.' },
+      { name: 'validate_hostname', scope: 'read', summary: 'Pre-check hostname availability before creating an LB or gateway.' },
+      { name: 'search_knowledge_base', scope: 'read', summary: 'Search EdgeBalancer docs (strategies, quotas, SSL, error codes).' },
     ],
   },
 ];
+
+const TOTAL_TOOLS = FEATURE_ACCESS.reduce((sum, g) => sum + g.tools.length, 0);
+const READ_TOOLS_COUNT = FEATURE_ACCESS.reduce((sum, g) => sum + g.tools.filter((t) => t.scope === 'read').length, 0);
+const WRITE_TOOLS_COUNT = TOTAL_TOOLS - READ_TOOLS_COUNT;
 
 const QUICK_STEPS = [
   {
@@ -178,7 +204,7 @@ const QUICK_STEPS = [
   {
     step: '03',
     title: 'Operate at Edge',
-    detail: 'Run any of the 15 tools with Redis locks, rollback, and session snapshots.',
+    detail: `Run any of the ${TOTAL_TOOLS} tools with Redis locks, rollback, and session snapshots.`,
     Icon: Icons.Zap,
   },
 ];
@@ -335,7 +361,7 @@ export default function McpSettingsPage() {
                     <span className="mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', textTransform: 'capitalize' }}>
                       {planName}
                     </span>
-                    <span style={{ fontSize: 11, color: 'var(--text-3)' }}>15 tools</span>
+                    <span style={{ fontSize: 11, color: 'var(--text-3)' }}>{TOTAL_TOOLS} tools</span>
                   </div>
                 </div>
               </motion.div>
@@ -637,7 +663,7 @@ export default function McpSettingsPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 10, flexWrap: 'wrap' }}>
                   <div>
-                    <div className="kicker" style={{ fontSize: 10 }}>ACCESSIBLE TOOLS (15)</div>
+                    <div className="kicker" style={{ fontSize: 10 }}>ACCESSIBLE TOOLS ({TOTAL_TOOLS})</div>
                     <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
                       Every tool executes under your authenticated account and plan quota
                     </div>
@@ -646,9 +672,9 @@ export default function McpSettingsPage() {
                   {/* Scope Filter */}
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {([
-                      { id: 'all', label: 'All (15)' },
-                      { id: 'read', label: 'mcp:read (5)' },
-                      { id: 'write', label: 'mcp:write (10)' },
+                      { id: 'all', label: `All (${TOTAL_TOOLS})` },
+                      { id: 'read', label: `mcp:read (${READ_TOOLS_COUNT})` },
+                      { id: 'write', label: `mcp:write (${WRITE_TOOLS_COUNT})` },
                     ] as const).map((tab) => {
                       const active = toolFilter === tab.id;
                       return (
@@ -751,10 +777,6 @@ export default function McpSettingsPage() {
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Icons.Shield size={13} style={{ color: 'var(--green)' }} />
                     Per-user OAuth 2.0 isolation
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <Icons.Lock size={13} style={{ color: 'var(--accent)' }} />
-                    Redis create locks & automatic rollback on failure
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Icons.History size={13} style={{ color: 'var(--text-2)' }} />
