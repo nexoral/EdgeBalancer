@@ -779,10 +779,6 @@ export default function McpSettingsPage() {
                     Per-user OAuth 2.0 isolation
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <Icons.Lock size={13} style={{ color: 'var(--accent)' }} />
-                    Redis create locks & automatic rollback on failure
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Icons.History size={13} style={{ color: 'var(--text-2)' }} />
                     Every mutation records an immutable deployment snapshot
                   </span>
