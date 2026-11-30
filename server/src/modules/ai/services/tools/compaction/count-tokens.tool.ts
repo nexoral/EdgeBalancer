@@ -1,4 +1,4 @@
-import { SystemMessage } from '@langchain/core/messages';
+import { AIMessage, BaseMessage, HumanMessage } from '@langchain/core/messages';
 import { tool } from '@langchain/core/tools';
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import { estimateTokens, TOKEN_BUDGET } from '../../compaction.service';
@@ -6,6 +6,10 @@ import { fail, ok } from '../shared';
 import type { ToolContext } from '../types';
 
 const ON_DEMAND_MIN_TOKENS = 800;
+
+const isVisibleMessage = (message: BaseMessage): boolean =>
+  message instanceof HumanMessage ||
+  (message instanceof AIMessage && (message.tool_calls?.length ?? 0) === 0);
 
 export function countTokensTool(ctx: ToolContext): StructuredToolInterface {
   return tool(
@@ -16,7 +20,7 @@ export function countTokensTool(ctx: ToolContext): StructuredToolInterface {
       }
 
       const tokens = estimateTokens(messages);
-      const messageCount = messages.filter((m) => !(m instanceof SystemMessage)).length;
+      const messageCount = messages.filter(isVisibleMessage).length;
       const usagePercent = Math.round((tokens / TOKEN_BUDGET) * 1000) / 10;
       const remainingTokens = Math.max(0, TOKEN_BUDGET - tokens);
       const suitableForCompaction = messageCount > 4 && tokens > ON_DEMAND_MIN_TOKENS;
