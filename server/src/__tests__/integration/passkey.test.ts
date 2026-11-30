@@ -253,6 +253,34 @@ describe('POST /api/auth/2fa/passkey/auth', () => {
     expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(true);
   });
 
+  it('preserves subscribed plan and isPro in the returned user payload', async () => {
+    const { user, cookie } = await createTestUser({ firebaseUid: 'uid-pro-pk', plan: 'pro' });
+    await addPasskey(cookie, 'YubiKey', 'cred-pro-pk');
+
+    decodedGoogleToken.email = user.email!;
+    decodedGoogleToken.uid = 'uid-pro-pk';
+    const login = await app.inject({ method: 'POST', url: '/api/auth/google', payload: { idToken: 'x' } });
+
+    const options = await app.inject({
+      method: 'POST', url: '/api/auth/2fa/passkey/auth/options',
+      headers: { cookie: `eb_2fa=${cookieValue(login, 'eb_2fa')}` },
+    });
+
+    verifyAuthenticationResponse.mockResolvedValueOnce({
+      verified: true, authenticationInfo: { newCounter: 1 },
+    });
+
+    const res = await app.inject({
+      method: 'POST', url: '/api/auth/2fa/passkey/auth/verify',
+      headers: { cookie: `eb_2fa=${cookieValue(options, 'eb_2fa')}` },
+      payload: { response: { id: 'cred-pro-pk' } },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().data.user.plan).toBe('pro');
+    expect(res.json().data.user.isPro).toBe(true);
+  });
+
   it('rejects an assertion the library does not verify', async () => {
     const { challenge } = await startChallenge();
     const options = await app.inject({

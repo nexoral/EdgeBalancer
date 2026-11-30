@@ -1,3 +1,4 @@
+import { SystemMessage } from '@langchain/core/messages';
 import { tool } from '@langchain/core/tools';
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import { estimateTokens, TOKEN_BUDGET } from '../../compaction.service';
@@ -15,7 +16,7 @@ export function countTokensTool(ctx: ToolContext): StructuredToolInterface {
       }
 
       const tokens = estimateTokens(messages);
-      const messageCount = messages.length;
+      const messageCount = messages.filter((m) => !(m instanceof SystemMessage)).length;
       const usagePercent = Math.round((tokens / TOKEN_BUDGET) * 1000) / 10;
       const remainingTokens = Math.max(0, TOKEN_BUDGET - tokens);
       const suitableForCompaction = messageCount > 4 && tokens > ON_DEMAND_MIN_TOKENS;

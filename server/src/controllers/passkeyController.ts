@@ -23,7 +23,7 @@ const loadUser = async (userId: string | undefined, res: Response) => {
     throw new Error('Not authenticated');
   }
 
-  const user = await User.findById(userId);
+  const user = await User.findById(userId).populate('paymentId');
   if (!user) {
     res.status(404);
     throw new Error('User not found');
@@ -55,7 +55,7 @@ const loadStaged = async (
       throw new Error('Invalid stage');
     }
 
-    const user = await User.findById(payload.userId);
+    const user = await User.findById(payload.userId).populate('paymentId');
     if (!user) {
       throw new Error('User not found');
     }

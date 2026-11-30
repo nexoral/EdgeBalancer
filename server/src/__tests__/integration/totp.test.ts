@@ -271,6 +271,26 @@ describe('POST /api/auth/2fa/verify', () => {
     expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(true);
   });
 
+  it('preserves subscribed plan and isPro in the returned user payload', async () => {
+    const { user, cookie } = await createTestUser({ firebaseUid: 'uid-pro-totp', plan: 'pro' });
+    const device = await enrol(cookie);
+
+    decodedGoogleToken.email = user.email!;
+    decodedGoogleToken.uid = 'uid-pro-totp';
+    const login = await app.inject({ method: 'POST', url: '/api/auth/google', payload: { idToken: 'x' } });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/verify',
+      headers: { cookie: `eb_2fa=${challengeFrom(login)}` },
+      payload: { code: codeFor(device.secret) },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().data.user.plan).toBe('pro');
+    expect(res.json().data.user.isPro).toBe(true);
+  });
+
   it('the same code cannot be replayed', async () => {
     const { challenge, device } = await startChallenge();
     const code = codeFor(device.secret);

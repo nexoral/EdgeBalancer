@@ -96,7 +96,7 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
         });
       } catch (error: any) {
         if (error?.code === 11000 && claimedEmail) {
-          user = await User.findOne({ email: claimedEmail });
+          user = await User.findOne({ email: claimedEmail }).populate('paymentId');
         }
         if (!user) {
           throw error;
