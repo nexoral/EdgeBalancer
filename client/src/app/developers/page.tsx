@@ -1,185 +1,364 @@
-import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
+import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Developer Portal',
-  description: 'EdgeBalancer API documentation, quickstart guides, authentication, and developer resources for integrating with the Cloudflare Worker load balancer control plane.',
+  title: 'Developer Portal — EdgeBalancer',
+  description:
+    'EdgeBalancer Developer Portal: REST API reference, Firebase + 2FA cookie auth, Idempotency-Key headers, Edge AI SSE API, and OAuth 2.0 + PKCE MCP server.',
   alternates: { canonical: 'https://edge.nexoral.in/developers' },
 };
 
+const ENDPOINT_GROUPS = [
+  {
+    group: 'Load Balancers & Health Checks',
+    prefix: '/api/loadbalancers',
+    items: [
+      { method: 'GET', path: '/api/loadbalancers', desc: 'List deployed load balancers' },
+      { method: 'POST', path: '/api/loadbalancers', desc: 'Create & deploy Worker (Idempotency-Key)' },
+      { method: 'PUT', path: '/api/loadbalancers/:id', desc: 'Update via Worker Versions + rollback' },
+      { method: 'DELETE', path: '/api/loadbalancers/:id', desc: 'Delete Worker & records' },
+      { method: 'POST', path: '/api/loadbalancers/:id/pause', desc: 'Pause (keep-domain or release-domain)' },
+      { method: 'POST', path: '/api/loadbalancers/:id/resume', desc: 'Resume paused load balancer' },
+      { method: 'POST', path: '/api/loadbalancers/:id/health-check/restart', desc: 'Reset origin health state' },
+    ],
+  },
+  {
+    group: 'Edge API Gateways',
+    prefix: '/api/gateways',
+    items: [
+      { method: 'GET', path: '/api/gateways', desc: 'List deployed API gateways' },
+      { method: 'POST', path: '/api/gateways', desc: 'Create & deploy gateway Worker' },
+      { method: 'PUT', path: '/api/gateways/:id', desc: 'Update gateway routes & policies' },
+      { method: 'DELETE', path: '/api/gateways/:id', desc: 'Delete gateway Worker' },
+      { method: 'POST', path: '/api/gateways/:id/pause', desc: 'Pause gateway' },
+      { method: 'POST', path: '/api/gateways/:id/resume', desc: 'Resume gateway' },
+    ],
+  },
+  {
+    group: 'Edge AI, Sessions & Public Telemetry',
+    prefix: '/api/ai · /api/sessions · /api/stats',
+    items: [
+      { method: 'POST', path: '/api/ai/generate', desc: 'Autonomous Edge AI agent (SSE stream, Pro)' },
+      { method: 'GET', path: '/api/ai/runs', desc: 'List AI execution runs & traces' },
+      { method: 'GET', path: '/api/sessions', desc: 'Immutable deployment history snapshots' },
+      { method: 'GET', path: '/api/cloudflare/zones', desc: 'List connected Cloudflare zones' },
+      { method: 'GET', path: '/api/stats/public', desc: 'Public aggregate platform counts' },
+      { method: 'GET', path: '/health', desc: 'API health check' },
+    ],
+  },
+  {
+    group: 'Authentication & 2FA',
+    prefix: '/api/auth',
+    items: [
+      { method: 'POST', path: '/api/auth/google', desc: 'Exchange Firebase ID token (Google/GitHub) for JWT cookie' },
+      { method: 'GET', path: '/api/auth/me', desc: 'Fetch authenticated user & plan state' },
+      { method: 'POST', path: '/api/auth/logout', desc: 'Clear session cookie' },
+      { method: 'POST', path: '/api/auth/2fa/verify', desc: 'Complete TOTP 2FA challenge (90s single-use lock)' },
+      { method: 'POST', path: '/api/auth/2fa/passkey/auth/options', desc: 'Get WebAuthn passkey challenge' },
+      { method: 'POST', path: '/api/auth/2fa/passkey/auth/verify', desc: 'Verify WebAuthn passkey assertion' },
+    ],
+  },
+];
+
+const MCP_READ_TOOLS = [
+  'list_load_balancers',
+  'get_load_balancer',
+  'get_origin_ip',
+  'list_gateways',
+  'get_gateway',
+  'get_analytics',
+  'get_health_status',
+  'get_current_plan',
+  'list_sessions',
+  'get_session_script',
+  'list_payments',
+  'list_zones',
+  'validate_hostname',
+  'search_knowledge_base',
+];
+
+const MCP_WRITE_TOOLS = [
+  'create_load_balancer',
+  'update_load_balancer',
+  'delete_load_balancer',
+  'pause_load_balancer',
+  'resume_load_balancer',
+  'restart_origin_health',
+  'create_gateway',
+  'update_gateway',
+  'delete_gateway',
+  'pause_gateway',
+  'resume_gateway',
+];
+
+const MCP_CLIENTS = [
+  { name: 'Claude Code', code: 'claude mcp add edgebalancer --transport http https://apiedge.nexoral.in/mcp' },
+  { name: 'Codex', code: 'codex mcp add edgebalancer --url https://apiedge.nexoral.in/mcp\ncodex mcp login edgebalancer' },
+  { name: 'Kiro CLI', code: 'kiro-cli mcp add edgebalancer --url https://apiedge.nexoral.in/mcp' },
+  { name: 'Cursor', code: '{\n  "mcpServers": {\n    "edgebalancer": { "url": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },
+  { name: 'OpenCode', code: '{\n  "mcp": {\n    "edgebalancer": { "type": "http", "url": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },
+  { name: 'Antigravity (AGY)', code: '{\n  "mcpServers": {\n    "edgebalancer": { "serverUrl": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },
+  { name: 'Cline', code: '{\n  "mcpServers": {\n    "edgebalancer": { "type": "streamableHttp", "url": "https://apiedge.nexoral.in/mcp" }\n  }\n}' },
+];
+
+function MethodBadge({ method }: { method: string }) {
+  const color =
+    method === 'GET'
+      ? 'text-[var(--green)] bg-[var(--green)]/10 border-[var(--green)]/30'
+      : method === 'POST'
+        ? 'text-[var(--accent)] bg-[var(--accent)]/10 border-[var(--accent)]/30'
+        : method === 'PUT'
+          ? 'text-blue-400 bg-blue-500/10 border-blue-500/30'
+          : 'text-[var(--red)] bg-[var(--red)]/10 border-[var(--red)]/30';
+
+  return (
+    <span className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded border ${color}`}>
+      {method}
+    </span>
+  );
+}
+
 export default function DevelopersPage() {
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Nav />
-      <main>
-        <section style={{ padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)' }}>
-          <h1 style={{ fontSize: 'clamp(28px, 5vw, 44px)', letterSpacing: '-0.03em', fontWeight: 700, marginBottom: 32 }}>
-            Developer Portal
+
+      <main className="w-full">
+        {/* Header */}
+        <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="kicker mb-3">// developers</div>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+            Developer Portal<span className="text-[var(--accent)]">.</span>
           </h1>
+          <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
+            Every dashboard action maps 1:1 to a Fastify REST endpoint, an Edge AI tool, or an MCP tool.
+            Authenticate with Firebase OAuth + httpOnly cookies or OAuth 2.0 + PKCE for MCP clients.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="/openapi.json" className="btn btn-primary btn-sm">OpenAPI 3.1 Spec (JSON)</a>
+            <a href="/llms.txt" className="btn btn-ghost btn-sm">llms.txt</a>
+            <a href="/llms-full.txt" className="btn btn-ghost btn-sm">llms-full.txt</a>
+            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (25 tools) ↓</a>
+          </div>
         </section>
 
-        <section style={{ padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)', borderTop: '1px solid var(--line)' }}>
-          <div style={{ fontSize: 'clamp(15px, 2.5vw, 17px)', color: 'var(--text-2)', lineHeight: 1.75, display: 'flex', flexDirection: 'column', gap: 24 }}>
-
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>Quickstart</h2>
-              <p>EdgeBalancer is an API-first platform. Every operation available in the dashboard is also available via the REST API. Authentication uses JWT cookies set by Google OAuth.</p>
-              <ol style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-                <li>Sign in at <a href="/login" style={{ color: 'var(--accent)' }}>edge.nexoral.in/login</a> — this sets a JWT cookie.</li>
-                <li>Call any API endpoint with credentials included (<code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>withCredentials: true</code>).</li>
-                <li>Use the AI agent at <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>POST /api/ai/generate</code> for natural-language provisioning.</li>
-              </ol>
-            </div>
-
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>API Reference</h2>
-              <p>Full OpenAPI 3.1 specification with all endpoints, schemas, and rate limits:</p>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-                <a href="/openapi.json" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: 'var(--accent)', color: '#000', fontWeight: 600, borderRadius: 'var(--radius)', fontSize: 14, textDecoration: 'none' }}>
-                  OpenAPI Spec (JSON)
-                </a>
-                <a href="/llms.txt" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', border: '1px solid var(--line)', borderRadius: 'var(--radius)', fontSize: 14, color: 'var(--text-2)', textDecoration: 'none' }}>
-                  llms.txt
-                </a>
+        {/* Base URLs & Auth Overview */}
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="feature-card p-6">
+              <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">01 · Base URLs</div>
+              <div className="space-y-2.5 text-sm mt-3">
+                <div>
+                  <div className="text-xs text-[var(--text-3)] font-mono">Control Plane UI</div>
+                  <code className="font-mono text-xs text-[var(--text)]">https://edge.nexoral.in</code>
+                </div>
+                <div>
+                  <div className="text-xs text-[var(--text-3)] font-mono">REST API</div>
+                  <code className="font-mono text-xs text-[var(--text)]">https://apiedge.nexoral.in/api</code>
+                </div>
+                <div>
+                  <div className="text-xs text-[var(--text-3)] font-mono">MCP (Streamable HTTP)</div>
+                  <code className="font-mono text-xs text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>
+                </div>
               </div>
             </div>
 
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>Authentication</h2>
-              <p>All API requests require a JWT cookie set by <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>POST /api/auth/google</code> with a Firebase ID token. The cookie is httpOnly and auto-sent by the browser. For programmatic access, use a headless browser or extract the cookie.</p>
-              <p style={{ marginTop: 8 }}>Two-factor authentication (TOTP or WebAuthn passkeys) adds a second login step when enabled. The <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>/api/auth/google</code> response includes <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>twoFactorRequired: true</code> when 2FA is active.</p>
+            <div className="feature-card p-6">
+              <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">02 · Authentication &amp; 2FA</div>
+              <p className="text-sm text-[var(--text-2)] leading-relaxed mt-3">
+                Sign in via Firebase OAuth (<strong>Google or GitHub</strong>) and exchange the ID token at{' '}
+                <code className="font-mono text-xs px-1 py-0.5 rounded bg-[var(--bg-2)]">POST /api/auth/google</code> for a 24h httpOnly{' '}
+                <code className="font-mono text-xs">SameSite=Strict</code> JWT cookie.
+              </p>
+              <p className="text-xs text-[var(--text-3)] leading-relaxed mt-2">
+                When 2FA is active, login returns <code className="font-mono">twoFactorRequired: true</code> with a 5-min{' '}
+                <code className="font-mono">eb_2fa</code> challenge token; complete via TOTP or WebAuthn Passkey.
+              </p>
             </div>
 
+            <div className="feature-card p-6">
+              <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">03 · Contract &amp; Safety</div>
+              <ul className="text-sm text-[var(--text-2)] space-y-2 mt-3">
+                <li>
+                  • Standard envelope: <code className="font-mono text-xs">{`{ success, data, message }`}</code>
+                </li>
+                <li>
+                  • Send <code className="font-mono text-xs">Idempotency-Key</code> on <code className="font-mono text-xs">POST</code> /{' '}
+                  <code className="font-mono text-xs">PUT</code> mutations
+                </li>
+                <li>
+                  • Rate headers: <code className="font-mono text-xs">X-RateLimit-Limit</code>,{' '}
+                  <code className="font-mono text-xs">Remaining</code>, <code className="font-mono text-xs">Reset</code>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* REST Endpoints Reference */}
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16">
+          <div className="mb-10">
+            <div className="kicker mb-2">// rest api</div>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">Endpoints overview</h2>
+            <p className="mt-2 text-sm text-[var(--text-2)]">
+              Default rate limit: 100 req/min per IP (60/min on relaxed auth routes, 5 req/15min on strict auth/mutating checks, 30 req/15min on Edge AI).
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {ENDPOINT_GROUPS.map((group) => (
+              <div key={group.group} className="feature-card p-6">
+                <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-[var(--line)]">
+                  <h3 className="text-base font-semibold text-[var(--text)]">{group.group}</h3>
+                  <code className="font-mono text-[11px] text-[var(--text-3)]">{group.prefix}</code>
+                </div>
+                <div className="space-y-3">
+                  {group.items.map((ep) => (
+                    <div key={`${ep.method}-${ep.path}`} className="flex items-start justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <MethodBadge method={ep.method} />
+                        <code className="font-mono text-[var(--text)] truncate">{ep.path}</code>
+                      </div>
+                      <span className="text-[var(--text-3)] text-right shrink-0 max-w-[45%]">{ep.desc}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Edge AI SSE Example */}
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 bg-[var(--surface,var(--bg-1))]/30">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>AI Agent</h2>
-              <p>The AI agent accepts natural language and executes real API calls. Send a prompt to <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>POST /api/ai/generate</code> and receive an SSE stream of events.</p>
-              <pre style={{ background: 'var(--bg-2)', padding: 16, borderRadius: 8, fontSize: 13, overflow: 'auto', marginTop: 12 }}><code>{`curl -X POST https://edge.nexoral.in/api/ai/generate \\
+              <div className="kicker mb-2">// edge ai studio api</div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4">Natural-language orchestration over SSE</h2>
+              <p className="text-sm sm:text-base text-[var(--text-2)] leading-relaxed mb-4">
+                <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)]">POST /api/ai/generate</code> streams real-time Server-Sent Events
+                as the agent discovers tools, acquires Redis create locks, deploys Workers, or falls back to read-only Root Cause Analysis on failure.
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs font-mono text-[var(--text-3)]">
+                <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">30 Tools</span>
+                <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">Pro Plan</span>
+                <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">30 req / 15 min</span>
+              </div>
+            </div>
+
+            <div className="feature-card p-5 overflow-x-auto">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)] mb-3">Example Request</div>
+              <pre className="font-mono text-xs text-[var(--text-2)] leading-relaxed whitespace-pre">{`curl -N -X POST https://apiedge.nexoral.in/api/ai/generate \\
   -H "Content-Type: application/json" \\
-  -b "token=YOUR_JWT" \\
-  -d '{"prompt": "Create a round-robin load balancer for example.com with origins https://a.com and https://b.com"}'`}</code></pre>
-              <p style={{ marginTop: 8 }}>Rate limit: 30 requests per 15 minutes per user.</p>
+  -b "token=YOUR_JWT_COOKIE" \\
+  -d '{
+    "prompt": "Create a round-robin load balancer for api.example.com with https://a.example.com and https://b.example.com"
+  }'`}</pre>
             </div>
+          </div>
+        </section>
 
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>MCP Server</h2>
-              <p>Model Context Protocol server — connect AI coding assistants directly to your EdgeBalancer account. One endpoint, 25 tools, OAuth 2.0 authentication.</p>
+        {/* MCP Server */}
+        <section id="mcp" className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 scroll-mt-20">
+          <div className="mb-10">
+            <div className="kicker mb-2">// model context protocol</div>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">MCP Server (25 Tools)</h2>
+            <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-3xl leading-relaxed">
+              Connect AI coding assistants to <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)] text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>.
+              Secured with OAuth 2.0 + PKCE and Dynamic Client Registration.
+            </p>
+          </div>
 
-              <div style={{ padding: '12px 16px', background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 8, marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
-                <code style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--text-2)' }}>
-                  https://apiedge.nexoral.in/mcp
-                </code>
+          {/* OAuth Discovery Strip */}
+          <div className="feature-card p-6 mb-8">
+            <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-4">
+              OAuth 2.0 + PKCE Discovery Endpoints
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
+              {[
+                { label: 'Protected Resource', val: 'GET /.well-known/oauth-protected-resource' },
+                { label: 'Auth Server', val: 'GET /.well-known/oauth-authorization-server' },
+                { label: 'Dynamic Registration', val: 'POST /mcp/auth/register' },
+                { label: 'Authorize', val: 'GET /mcp/auth/authorize' },
+                { label: 'Token Exchange', val: 'POST /mcp/auth/token' },
+              ].map((item) => (
+                <div key={item.label} className="p-3 rounded-xl bg-[var(--bg-2)] border border-[var(--line)]">
+                  <div className="text-[10px] text-[var(--text-3)] uppercase mb-1">{item.label}</div>
+                  <div className="text-[var(--text)] break-all">{item.val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 25 Tools Breakdown */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+            <div className="feature-card p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--green)]">mcp:read (14 Tools)</h3>
+                <span className="font-mono text-[11px] text-[var(--text-3)]">Read-only inspection</span>
               </div>
-
-              <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 20, marginBottom: 8 }}>Connect your client</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginTop: 8 }}>
-                {[
-                  { name: 'Claude Code', cmd: 'claude mcp add edgebalancer --transport http https://apiedge.nexoral.in/mcp' },
-                  { name: 'Cursor', cmd: '{ "mcpServers": { "edgebalancer": { "url": "https://apiedge.nexoral.in/mcp" } } }' },
-                  { name: 'OpenCode', cmd: '{ "mcp": { "edgebalancer": { "type": "http", "url": "https://apiedge.nexoral.in/mcp" } } }' },
-                  { name: 'Codex', cmd: '[mcp_servers.edgebalancer]\nurl = "https://apiedge.nexoral.in/mcp"\ntransport = "http"' },
-                ].map((client) => (
-                  <div key={client.name} style={{ padding: '12px 14px', background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 8 }}>
-                    <div style={{ fontFamily: 'var(--mono)', fontSize: 11, fontWeight: 600, color: 'var(--text-3)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{client.name}</div>
-                    <code style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--accent)', wordBreak: 'break-all', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{client.cmd}</code>
-                  </div>
-                ))}
-              </div>
-
-              <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 20, marginBottom: 8 }}>Available tools (15)</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                {[
-                  { name: 'list_load_balancers', cat: 'lb' },
-                  { name: 'get_load_balancer', cat: 'lb' },
-                  { name: 'create_load_balancer', cat: 'lb' },
-                  { name: 'update_load_balancer', cat: 'lb' },
-                  { name: 'delete_load_balancer', cat: 'lb' },
-                  { name: 'pause_load_balancer', cat: 'lb' },
-                  { name: 'resume_load_balancer', cat: 'lb' },
-                  { name: 'list_gateways', cat: 'gw' },
-                  { name: 'get_gateway', cat: 'gw' },
-                  { name: 'create_gateway', cat: 'gw' },
-                  { name: 'update_gateway', cat: 'gw' },
-                  { name: 'delete_gateway', cat: 'gw' },
-                  { name: 'pause_gateway', cat: 'gw' },
-                  { name: 'resume_gateway', cat: 'gw' },
-                  { name: 'list_zones', cat: 'cf' },
-                ].map((tool) => (
-                  <span key={tool.name} style={{
-                    padding: '4px 8px', borderRadius: 'var(--radius)',
-                    background: 'var(--bg-1)', border: '1px solid var(--line)',
-                    fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text-3)',
-                  }}>
-                    <span style={{ color: tool.cat === 'lb' ? 'var(--accent)' : tool.cat === 'gw' ? '#a855f7' : 'var(--green)' }}>●</span> {tool.name}
+              <div className="flex flex-wrap gap-2">
+                {MCP_READ_TOOLS.map((t) => (
+                  <span key={t} className="px-2.5 py-1 rounded-md bg-[var(--bg-2)] border border-[var(--line)] font-mono text-xs text-[var(--text-2)]">
+                    <span className="text-[var(--green)] mr-1.5">●</span>
+                    {t}
                   </span>
                 ))}
               </div>
-
-              <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 20, marginBottom: 8 }}>Authentication</h3>
-              <p>MCP uses OAuth 2.0 with dynamic client registration. On first connect, your client opens a browser for consent. After approval, a JWT is issued for subsequent requests.</p>
-              <ul style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-                <li>Discovery: <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>GET /.well-known/oauth-protected-resource</code></li>
-                <li>Registration: <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>POST /mcp/auth/register</code></li>
-                <li>Authorization: <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>GET /mcp/auth/authorize</code></li>
-                <li>Token exchange: <code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>POST /mcp/auth/token</code></li>
-              </ul>
             </div>
 
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>Endpoints Overview</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginTop: 12 }}>
-                {[
-                  { method: 'GET', path: '/api/loadbalancers', desc: 'List load balancers' },
-                  { method: 'POST', path: '/api/loadbalancers', desc: 'Create load balancer' },
-                  { method: 'PUT', path: '/api/loadbalancers/:id', desc: 'Update load balancer' },
-                  { method: 'DELETE', path: '/api/loadbalancers/:id', desc: 'Delete load balancer' },
-                  { method: 'POST', path: '/api/loadbalancers/:id/pause', desc: 'Pause load balancer' },
-                  { method: 'POST', path: '/api/loadbalancers/:id/resume', desc: 'Resume load balancer' },
-                  { method: 'GET', path: '/api/gateways', desc: 'List gateways' },
-                  { method: 'POST', path: '/api/gateways', desc: 'Create gateway' },
-                  { method: 'POST', path: '/api/ai/generate', desc: 'AI agent (SSE)' },
-                  { method: 'GET', path: '/api/sessions', desc: 'Deployment history' },
-                  { method: 'GET', path: '/api/stats', desc: 'Public stats' },
-                  { method: 'GET', path: '/health', desc: 'Health check' },
-                ].map((ep, i) => (
-                  <div key={i} style={{ padding: 12, background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 8, fontSize: 13 }}>
-                    <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: ep.method === 'GET' ? 'var(--green)' : ep.method === 'POST' ? 'var(--accent)' : ep.method === 'PUT' ? '#3b82f6' : 'var(--red)', fontWeight: 600 }}>{ep.method}</span>
-                    <div style={{ fontFamily: 'var(--mono)', fontSize: 12, marginTop: 4 }}>{ep.path}</div>
-                    <div style={{ color: 'var(--text-3)', fontSize: 12, marginTop: 4 }}>{ep.desc}</div>
-                  </div>
+            <div className="feature-card p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--accent)]">mcp:write (11 Tools)</h3>
+                <span className="font-mono text-[11px] text-[var(--text-3)]">Redis-locked mutations</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {MCP_WRITE_TOOLS.map((t) => (
+                  <span key={t} className="px-2.5 py-1 rounded-md bg-[var(--bg-2)] border border-[var(--line)] font-mono text-xs text-[var(--text-2)]">
+                    <span className="text-[var(--accent)] mr-1.5">●</span>
+                    {t}
+                  </span>
                 ))}
               </div>
             </div>
+          </div>
 
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>Rate Limits</h2>
-              <p>All API responses include rate limit headers:</p>
-              <ul style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-                <li><code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>X-RateLimit-Limit</code> — max requests in window</li>
-                <li><code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>X-RateLimit-Remaining</code> — remaining requests</li>
-                <li><code style={{ background: 'var(--bg-2)', padding: '2px 6px', borderRadius: 4, fontSize: 13 }}>X-RateLimit-Reset</code> — seconds until window resets</li>
-              </ul>
-              <p style={{ marginTop: 8 }}>Default: 100 requests/minute per IP. Mutating endpoints (create, update, delete): 5 requests/15 minutes.</p>
-            </div>
-
-            <div>
-              <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>Resources</h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <a href="/openapi.json" style={{ color: 'var(--accent)', fontSize: 15 }}>OpenAPI 3.1 Specification</a>
-                <a href="/llms.txt" style={{ color: 'var(--accent)', fontSize: 15 }}>llms.txt — Agent Instructions</a>
-                <a href="/sitemap.xml" style={{ color: 'var(--accent)', fontSize: 15 }}>Sitemap</a>
-                <a href="/blog" style={{ color: 'var(--accent)', fontSize: 15 }}>Blog — Guides and Tutorials</a>
-                <a href="/strategies" style={{ color: 'var(--accent)', fontSize: 15 }}>Routing Strategies Documentation</a>
-                <a href="/features" style={{ color: 'var(--accent)', fontSize: 15 }}>Feature Reference</a>
-                <a href="/security" style={{ color: 'var(--accent)', fontSize: 15 }}>Security Policy</a>
-                <a href="/contact" style={{ color: 'var(--accent)', fontSize: 15 }}>Contact Support</a>
+          {/* 7 Supported Clients */}
+          <h3 className="text-lg font-semibold mb-4">Supported MCP Clients (7)</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {MCP_CLIENTS.map((client) => (
+              <div key={client.name} className="feature-card p-4">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-3)] mb-2">
+                  {client.name}
+                </div>
+                <pre className="font-mono text-xs text-[var(--accent)] whitespace-pre-wrap break-all leading-relaxed">
+                  {client.code}
+                </pre>
               </div>
-            </div>
+            ))}
+          </div>
+        </section>
 
+        {/* Machine-Readable & Related Links */}
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 bg-[var(--surface,var(--bg-1))]/30">
+          <h2 className="text-xl font-bold mb-6">Specifications &amp; Documentation</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            {[
+              { href: '/openapi.json', title: 'OpenAPI 3.1 Spec', desc: 'Complete JSON schema for REST endpoints' },
+              { href: '/llms.txt', title: 'llms.txt', desc: 'Concise agent-readable platform index' },
+              { href: '/llms-full.txt', title: 'llms-full.txt', desc: 'Full agent technical reference' },
+              { href: '/security', title: 'Security Architecture', desc: 'AES-256-GCM, 2FA & cookie hardening' },
+            ].map((item) => (
+              <a key={item.href} href={item.href} className="feature-card feature-card-lift p-5 block">
+                <div className="font-semibold text-[var(--accent)]">{item.title} →</div>
+                <div className="text-xs text-[var(--text-3)] mt-1.5">{item.desc}</div>
+              </a>
+            ))}
           </div>
         </section>
       </main>
+
       <Footer />
     </div>
   );

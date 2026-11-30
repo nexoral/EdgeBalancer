@@ -1,89 +1,51 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
-import { Icons } from '@/components/shared/Icons';
+import { CTAButton } from '@/components/landing/CTAButton';
 import { StatsClient } from './StatsClient';
 
 export const metadata: Metadata = {
-  title: 'EdgeBalancer — Live Stats',
+  title: 'Live Stats — EdgeBalancer',
   description:
-    'Live EdgeBalancer platform stats — users, load balancers, gateways and origins. Real counts visible after sign in on Overview.',
+    'Live EdgeBalancer platform counts — users, load balancers, API gateways, and configured origins.',
   alternates: { canonical: 'https://edge.nexoral.in/stats' },
 };
 
 export default function StatsPage() {
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Nav />
 
-      <main style={{ position: 'relative', zIndex: 5 }}>
-        <section
-          style={{
-            padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-          }}
-        >
-          <div
-            className="feature-card"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '8px 14px',
-              borderRadius: 999,
-              fontFamily: 'var(--mono)',
-              fontSize: 11,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'var(--text-2)',
-              marginBottom: 20,
-            }}
-          >
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)', boxShadow: '0 0 10px var(--green)' }} />
-            Live platform stats
+      <main className="w-full">
+        <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)] mb-6">
+            <span className="w-2 h-2 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)] animate-pulse" />
+            <span>Live platform telemetry · GET /api/stats/public</span>
           </div>
 
-          <h1
-            style={{
-              fontSize: 'clamp(30px, 5vw, 52px)',
-              margin: 0,
-              letterSpacing: '-0.035em',
-              fontWeight: 700,
-              lineHeight: 1.05,
-            }}
-          >
-            EdgeBalancer at a glance<span style={{ color: 'var(--accent)' }}>.</span>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+            EdgeBalancer at a glance<span className="text-[var(--accent)]">.</span>
           </h1>
-          <p
-            style={{
-              fontSize: 'clamp(14px, 2.2vw, 16px)',
-              color: 'var(--text-2)',
-              maxWidth: 760,
-              marginTop: 16,
-              lineHeight: 1.6,
-            }}
-          >
-            Real counts from production — users, balancers, gateways and the origins behind them.
+          <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
+            Real aggregate counts fetched directly from our production MongoDB control plane — users, deployed load balancers,
+            API gateways, and backend origins/upstreams.
           </p>
         </section>
 
-        <section
-          style={{
-            padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-            borderTop: '1px solid var(--line)',
-          }}
-        >
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
           <StatsClient />
+        </section>
+
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 text-center bg-[var(--surface,var(--bg-1))]/30">
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight mb-3">Deploy your own in 60 seconds</h2>
+          <p className="text-sm sm:text-base text-[var(--text-2)] mb-8 max-w-lg mx-auto">
+            Your Workers run in your Cloudflare account. View per-balancer request analytics inside the dashboard.
+          </p>
+          <CTAButton />
         </section>
       </main>
 
       <Footer />
-
-      <style>{`
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(12px); }
-          to { opacity: 1; transform: none; }
-        }
-      `}</style>
     </div>
   );
 }

@@ -38,116 +38,104 @@ export default function BlogPage() {
   }, [activeCategory]);
 
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Nav />
 
-      <main style={{ position: 'relative', zIndex: 5 }}>
+      <main className="w-full">
         {/* Header */}
-        <section style={{
-          padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-        }}>
-          <div className="kicker" style={{ marginBottom: 12 }}>// blog</div>
-          <h1 style={{ fontSize: 'clamp(32px, 5vw, 56px)', margin: 0, letterSpacing: '-0.035em', fontWeight: 600, lineHeight: 1.05 }}>
-            Guides &amp; tutorials<span style={{ color: 'var(--accent)' }}>.</span>
+        <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="kicker mb-3">// blog</div>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+            Guides &amp; tutorials<span className="text-[var(--accent)]">.</span>
           </h1>
-          <p style={{ fontSize: 'clamp(15px, 2.5vw, 18px)', color: 'var(--text-2)', maxWidth: 720, marginTop: 24, lineHeight: 1.6 }}>
-            Everything about Cloudflare Workers load balancing — from getting started to advanced strategies, cost optimization, and production best practices.
+          <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
+            Deep dives on Cloudflare Workers load balancing, API gateway policies, failover architectures, and edge cost optimization.
           </p>
-          <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 12, fontFamily: 'var(--mono)' }}>
+          <p className="mt-3 font-mono text-xs text-[var(--text-3)]">
             {filtered.length} article{filtered.length !== 1 ? 's' : ''}
           </p>
         </section>
 
-        {/* Category filters */}
-        <section style={{
-          padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-          borderTop: '1px solid var(--line)',
-          display: 'flex', gap: 8, flexWrap: 'wrap',
-        }}>
+        {/* Category Filters */}
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-6 flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={() => setActiveCategory('All')}
-            style={{
-              background: activeCategory === 'All' ? 'var(--accent)' : 'var(--bg-2)',
-              color: activeCategory === 'All' ? '#fff' : 'var(--text-3)',
-              fontSize: 12, padding: '6px 14px', borderRadius: 999, cursor: 'pointer',
-              border: activeCategory === 'All' ? 'none' : '1px solid var(--line)',
-              fontFamily: 'var(--mono)',
-            }}
-          >All ({blogPosts.length})</button>
+            className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer ${
+              activeCategory === 'All'
+                ? 'bg-[var(--accent)] text-white font-semibold'
+                : 'bg-[var(--bg-2)] border border-[var(--line)] text-[var(--text-3)] hover:text-[var(--text)]'
+            }`}
+          >
+            All ({blogPosts.length})
+          </button>
           {BLOG_CATEGORIES.map((cat) => {
             const count = blogPosts.filter((p) => p.category === cat).length;
             return (
               <button
+                type="button"
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                style={{
-                  background: activeCategory === cat ? 'var(--accent)' : 'var(--bg-2)',
-                  color: activeCategory === cat ? '#fff' : 'var(--text-3)',
-                  fontSize: 12, padding: '6px 14px', borderRadius: 999, cursor: 'pointer',
-                  border: activeCategory === cat ? 'none' : '1px solid var(--line)',
-                  fontFamily: 'var(--mono)',
-                }}
-              >{cat} ({count})</button>
+                className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors cursor-pointer ${
+                  activeCategory === cat
+                    ? 'bg-[var(--accent)] text-white font-semibold'
+                    : 'bg-[var(--bg-2)] border border-[var(--line)] text-[var(--text-3)] hover:text-[var(--text)]'
+                }`}
+              >
+                {cat} ({count})
+              </button>
             );
           })}
         </section>
 
-        {/* Blog grid */}
-        <section style={{
-          padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-          borderTop: '1px solid var(--line)',
-        }}>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(300px, 45vw, 380px), 1fr))',
-            gap: 'clamp(16px, 2vw, 20px)',
-          }}>
+        {/* Articles Grid */}
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visible.map((post) => (
               <a
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="feature-card feature-card-lift"
-                style={{ padding: 'clamp(20px, 3vw, 28px)', textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column' }}
+                className="feature-card feature-card-lift p-6 flex flex-col justify-between group"
               >
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
-                  <span style={{
-                    padding: '3px 10px', borderRadius: 999,
-                    background: 'var(--bg)', border: '1px solid var(--line)',
-                    fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--accent)',
-                  }}>{post.category}</span>
-                  <span style={{ fontSize: 12, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>{post.readTime}</span>
-                  <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-4">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-2)] border border-[var(--line)] font-mono text-[11px] text-[var(--accent)]">
+                      {post.category}
+                    </span>
+                    <span className="font-mono text-xs text-[var(--text-3)]">{post.readTime}</span>
+                    <span className="text-xs text-[var(--text-3)]">
+                      {new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    </span>
+                  </div>
+
+                  <h2 className="text-lg font-bold tracking-tight leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors mb-2.5">
+                    {post.title}
+                  </h2>
+                  <p className="text-sm text-[var(--text-2)] leading-relaxed line-clamp-3">
+                    {post.description}
+                  </p>
                 </div>
-                <h2 style={{ fontSize: 'clamp(17px, 2.5vw, 20px)', margin: 0, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.3, marginBottom: 10 }}>
-                  {post.title}
-                </h2>
-                <p style={{ fontSize: 'clamp(13px, 1.8vw, 14px)', color: 'var(--text-2)', lineHeight: 1.6, flex: 1 }}>
-                  {post.description}
-                </p>
-                <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {post.tags.slice(0, 3).map((tag) => (
-                    <span key={tag} style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--mono)' }}>#{tag}</span>
-                  ))}
-                </div>
-                <div style={{ marginTop: 16, fontSize: 13, color: 'var(--accent)', fontWeight: 500 }}>
-                  Read more →
+
+                <div className="mt-6 pt-4 border-t border-[var(--line)] flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {post.tags.slice(0, 2).map((tag) => (
+                      <span key={tag} className="font-mono text-[11px] text-[var(--text-3)]">#{tag}</span>
+                    ))}
+                  </div>
+                  <span className="text-xs font-mono font-semibold text-[var(--accent)] shrink-0">Read →</span>
                 </div>
               </a>
             ))}
           </div>
 
           {hasMore && (
-            <div ref={loaderRef} style={{ textAlign: 'center', padding: 40 }}>
-              <div style={{
-                width: 32, height: 32, margin: '0 auto',
-                border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-                borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-              }} />
+            <div ref={loaderRef} className="py-10 flex justify-center">
+              <div className="w-7 h-7 rounded-full border-2 border-[var(--line)] border-t-[var(--accent)] animate-spin" />
             </div>
           )}
 
           {!hasMore && visible.length > 0 && (
-            <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-3)', fontSize: 14 }}>
+            <div className="text-center pt-10 font-mono text-xs text-[var(--text-3)]">
               All {filtered.length} articles shown
             </div>
           )}

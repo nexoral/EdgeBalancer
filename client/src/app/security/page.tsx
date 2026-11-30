@@ -5,235 +5,110 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Security — EdgeBalancer',
   description:
-    'EdgeBalancer security: AES-256-GCM at rest, TLS + httpOnly SameSite Strict in transit, bcrypt passwords, minimal Cloudflare token scopes, and no traffic proxy.',
+    'EdgeBalancer security architecture: AES-256-GCM at rest, httpOnly SameSite=Strict cookies, TOTP 90s replay lock, WebAuthn Passkeys, OAuth 2.0 + PKCE for MCP, Redis rollback locks, and zero traffic proxying.',
   alternates: { canonical: 'https://edge.nexoral.in/security' },
 };
 
+const SECURITY_SECTIONS = [
+  {
+    num: '01',
+    title: 'Data at Rest — AES-256-GCM',
+    body: [
+      'Cloudflare credentials (Account ID, API token, and OAuth tokens) and TOTP secrets are encrypted with AES-256-GCM before being persisted to MongoDB Atlas.',
+      'Each encrypted field stores its own IV and GCM authentication tag alongside the ciphertext. ENCRYPTION_KEY must be an exact 32-byte (64-hex-character) secret in the server environment — the backend fails fast at startup if it is missing or invalid.',
+      'Immutable Session snapshots store origin URLs, weights, routing strategies, and generated Worker scripts — never plaintext credentials.',
+    ],
+  },
+  {
+    num: '02',
+    title: 'Data in Transit & Session Hardening',
+    body: [
+      'All browser, API, Cloudflare, and MCP traffic uses TLS encryption. Dashboard authentication uses JWTs stored in httpOnly cookies with SameSite=Strict and a 24-hour expiry.',
+      'Two-factor login challenges use a separate 5-minute eb_2fa cookie carrying a stage claim. Authenticated endpoints strictly reject any token with a stage claim, preventing challenge-token escalation.',
+      'CORS is locked to configured client origins, and API error responses never leak stack traces, internal secrets, or raw credentials.',
+    ],
+  },
+  {
+    num: '03',
+    title: 'Two-Factor Authentication (TOTP & Passkeys)',
+    body: [
+      'EdgeBalancer supports authenticator TOTP apps and WebAuthn Passkeys. 2FA is active only when at least one confirmed device is registered.',
+      'TOTP codes are protected by a 90-second single-use replay lock in Redis so an intercepted code cannot be reused within the same verification window.',
+    ],
+  },
+  {
+    num: '04',
+    title: 'MCP OAuth 2.0 + PKCE & Concurrency Locks',
+    body: [
+      'External AI clients connecting to https://apiedge.nexoral.in/mcp authenticate via OAuth 2.0 with PKCE and Dynamic Client Registration, scoped to mcp:read and mcp:write.',
+      'Every Worker create/update/delete operation claims a distributed Redis lock (lb:create:{accountId}:{scriptName}) and executes automatic rollback only while holding that lock.',
+    ],
+  },
+  {
+    num: '05',
+    title: 'Zero Traffic Proxying & Instant Revocation',
+    body: [
+      'EdgeBalancer is strictly a control plane. Production traffic flows directly between Cloudflare edge PoPs and your origin servers — we never inspect or store request payloads.',
+      'One Cloudflare account maps to one EdgeBalancer account. Rotating your Cloudflare token or revoking OAuth access in Cloudflare cuts control-plane access immediately while deployed Workers continue running.',
+    ],
+  },
+];
+
 export default function SecurityPage() {
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Nav />
 
-      <main
-        style={{
-          position: 'relative',
-          zIndex: 5,
-          maxWidth: 800,
-          margin: '0 auto',
-          padding: 'clamp(48px, 6vw, 96px) clamp(16px, 4vw, 48px) clamp(64px, 8vw, 128px)',
-        }}
-      >
-        <div className="kicker" style={{ marginBottom: 12 }}>// security</div>
-        <h1
-          style={{
-            fontSize: 'clamp(32px, 5vw, 48px)',
-            margin: 0,
-            letterSpacing: '-0.03em',
-            fontWeight: 600,
-          }}
-        >
-          Security
-        </h1>
-        <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 8 }}>Last updated: August 2026</p>
+      <main className="w-full">
+        <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="kicker mb-3">// security</div>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+            Security Architecture<span className="text-[var(--accent)]">.</span>
+          </h1>
+          <p className="mt-4 text-xs font-mono text-[var(--text-3)]">Last updated: December 2026</p>
+          <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
+            Built to keep your Cloudflare credentials encrypted, your sessions hardened against token replay, and your production traffic off our servers.
+          </p>
+        </section>
 
-        <div
-          style={{
-            marginTop: 48,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 32,
-            fontSize: 'clamp(14px, 2vw, 15px)',
-            lineHeight: 1.8,
-            color: 'var(--text-2)',
-          }}
-        >
-          <section>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>
-              1. Data at Rest — AES-256-GCM
-            </h2>
-            <p>
-              Cloudflare credentials (Account ID and API token or OAuth tokens) are encrypted with{' '}
-              <strong>AES-256-GCM</strong> before they are written to MongoDB Atlas. Each value is
-              stored alongside its own IV and GCM authentication tag (
-              <span className="mono" style={{ fontSize: 13 }}>cloudflareAccountIdIv/Tag</span> and{' '}
-              <span className="mono" style={{ fontSize: 13 }}>cloudflareTokenIv/Tag</span>). The{' '}
-              <span className="mono" style={{ fontSize: 13 }}>ENCRYPTION_KEY</span> is a 32-byte
-              (64-hex-char) key held in the server environment — never in the database — and the
-              service fails fast if the key is missing or of the wrong length.
-            </p>
-            <p style={{ marginTop: 8 }}>
-              TOTP secrets for two-factor authentication are encrypted the same way, per device.
-              Worker scripts and configuration metadata stored for deployment history contain only
-              origin URLs, weights, and strategy choices — no secrets.
-            </p>
-          </section>
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl">
+            {SECURITY_SECTIONS.map((sec) => (
+              <div key={sec.num} className="feature-card p-6 sm:p-8 space-y-3">
+                <div className="font-mono text-xs font-bold text-[var(--accent)]">{sec.num}</div>
+                <h2 className="text-xl font-bold tracking-tight text-[var(--text)]">{sec.title}</h2>
+                {sec.body.map((p) => (
+                  <p key={p} className="text-sm text-[var(--text-2)] leading-relaxed">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            ))}
 
-          <section>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>
-              2. Data in Transit — TLS &amp; Hardened Cookies
-            </h2>
-            <p>
-              All communication between browser, EdgeBalancer, and upstream providers is encrypted
-              with <strong>TLS</strong>. Authentication uses <strong>JWTs in httpOnly cookies</strong>{' '}
-              with <span className="mono" style={{ fontSize: 13 }}>SameSite=Strict</span>. The
-              session cookie is 24-hour expiry; the 2FA challenge cookie (
-              <span className="mono" style={{ fontSize: 13 }}>eb_2fa</span>) is 5-minute expiry and
-              carries <span className="mono" style={{ fontSize: 13 }}>stage: &apos;pending-2fa&apos;</span>{' '}
-              so it can never be renamed into a session — the auth middleware rejects any token that
-              carries a stage.
-            </p>
-            <p style={{ marginTop: 8 }}>
-              CORS is restricted to the configured{' '}
-              <span className="mono" style={{ fontSize: 13 }}>CORS_ORIGIN</span> /{' '}
-              <span className="mono" style={{ fontSize: 13 }}>CLIENT_URL</span>. Error responses
-              never leak credentials, stack traces, or internal IDs.
-            </p>
-          </section>
-
-          <section>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>
-              3. Passwords — bcrypt
-            </h2>
-            <p>
-              Where a password is set, it is hashed with <strong>bcrypt (10 rounds)</strong>{' '}
-              before storage. Plaintext passwords are never written to the database or to logs.
-              Google-only accounts have a null password and authenticate via Firebase ID tokens.
-            </p>
-          </section>
-
-          <section>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>
-              4. Cloudflare Token Permissions
-            </h2>
-            <p style={{ marginBottom: 16 }}>
-              EdgeBalancer requests the minimum Cloudflare token scopes required to operate. Each
-              maps to an endpoint the service actually calls:
-            </p>
-            <div
-              className="feature-card"
-              style={{ padding: 0, overflow: 'hidden', fontSize: 13, lineHeight: 1.6 }}
-            >
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 520 }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid var(--line)', background: 'var(--bg-1)' }}>
-                      <th
-                        style={{
-                          textAlign: 'left',
-                          padding: '12px 16px',
-                          fontFamily: 'var(--mono)',
-                          fontSize: 11,
-                          letterSpacing: '0.06em',
-                          textTransform: 'uppercase',
-                          color: 'var(--text-3)',
-                          fontWeight: 600,
-                        }}
-                      >
-                        Permission
-                      </th>
-                      <th
-                        style={{
-                          textAlign: 'left',
-                          padding: '12px 16px',
-                          fontFamily: 'var(--mono)',
-                          fontSize: 11,
-                          letterSpacing: '0.06em',
-                          textTransform: 'uppercase',
-                          color: 'var(--text-3)',
-                          fontWeight: 600,
-                        }}
-                      >
-                        Used by
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody style={{ color: 'var(--text-2)' }}>
-                    <tr style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '12px 16px' }}>
-                        <span className="mono" style={{ fontSize: 12, color: 'var(--text)' }}>
-                          Account · Workers Scripts · Edit
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 16px', color: 'var(--text-3)' }}>
-                        <span className="mono" style={{ fontSize: 12 }}>
-                          /accounts/{'{id}'}/workers/scripts
-                        </span>{' '}
-                        — deploy, versions, deployments, delete; and{' '}
-                        <span className="mono" style={{ fontSize: 12 }}>/workers/domains</span>
-                      </td>
-                    </tr>
-                    <tr style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '12px 16px' }}>
-                        <span className="mono" style={{ fontSize: 12, color: 'var(--text)' }}>
-                          Zone · Zone · Read
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 16px', color: 'var(--text-3)' }}>
-                        <span className="mono" style={{ fontSize: 12 }}>/zones</span> — zone list
-                        for the domain picker
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style={{ padding: '12px 16px' }}>
-                        <span className="mono" style={{ fontSize: 12, color: 'var(--text)' }}>
-                          Zone · DNS · Edit
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 16px', color: 'var(--text-3)' }}>
-                        <span className="mono" style={{ fontSize: 12 }}>/zones/{'{id}'}/dns_records</span> — grey-cloud
-                        records for raw-IP origins
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+            <div className="feature-card p-6 sm:p-8 flex flex-col justify-between bg-[var(--surface,var(--bg-1))]/40">
+              <div>
+                <div className="font-mono text-xs font-bold text-[var(--green)] mb-2">06</div>
+                <h2 className="text-xl font-bold tracking-tight text-[var(--text)] mb-3">
+                  Responsible Vulnerability Disclosure
+                </h2>
+                <p className="text-sm text-[var(--text-2)] leading-relaxed">
+                  Discovered a security issue in EdgeBalancer? Please report it privately with reproduction steps so we can investigate and patch promptly.
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="mailto:connect@ankan.in?subject=Security%20Vulnerability%20Report"
+                  className="btn btn-primary btn-sm"
+                >
+                  Report to connect@ankan.in
+                </a>
+                <a href="/privacy" className="btn btn-ghost btn-sm">
+                  Privacy Policy →
+                </a>
               </div>
             </div>
-            <p style={{ marginTop: 12, fontSize: 13, color: 'var(--text-3)', lineHeight: 1.7 }}>
-              <strong style={{ color: 'var(--text-2)' }}>Not needed:</strong> Workers KV Storage.
-              Nothing binds or reads KV. An optional{' '}
-              <span className="mono" style={{ fontSize: 12 }}>Zone · Workers Routes · Read</span> scope improves
-              hostname-conflict detection when present, but deploys work without it.
-            </p>
-          </section>
-
-          <section>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>
-              5. No Traffic Proxy
-            </h2>
-            <p>
-              EdgeBalancer <strong>never proxies your production traffic</strong>. All requests flow
-              directly from the Cloudflare edge to your origin servers via the Worker script
-              deployed in <em>your</em> Cloudflare account. We store only metadata — origin URLs,
-              weights, strategy choice — encrypted at rest. If EdgeBalancer is temporarily
-              unavailable, your load balancers and gateways continue to serve traffic.
-            </p>
-            <p style={{ marginTop: 8 }}>
-              You retain full ownership: delete the API token or the Worker scripts from the
-              Cloudflare dashboard and the deployment is gone — there is no lock-in.
-            </p>
-          </section>
-
-          <section>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text)', marginBottom: 12 }}>
-              6. Responsible Disclosure
-            </h2>
-            <p>
-              If you discover a security vulnerability, please report it responsibly. Do not publicly
-              disclose the issue until we have had a chance to address it.
-            </p>
-            <p style={{ marginTop: 8 }}>
-              <strong>Contact:</strong>{' '}
-              <a href="mailto:security@nexoral.in" style={{ color: 'var(--accent)' }}>
-                security@nexoral.in
-              </a>
-            </p>
-            <p style={{ marginTop: 8, fontSize: 13, color: 'var(--text-3)' }}>
-              Please include a description of the vulnerability, steps to reproduce, and the
-              potential impact. We will acknowledge receipt within 2 business days and keep you
-              updated on the fix.
-            </p>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
 
       <Footer />

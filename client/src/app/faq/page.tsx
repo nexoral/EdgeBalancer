@@ -6,137 +6,159 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'FAQ — EdgeBalancer',
-  description: 'Frequently asked questions about EdgeBalancer — the Cloudflare Worker load balancer. Pricing, security, deployment, technical details, and more.',
+  description:
+    'Frequently asked questions about EdgeBalancer — Cloudflare Worker load balancers, API gateways, 7 routing strategies, Edge AI, MCP server, security, and billing.',
   alternates: { canonical: 'https://edge.nexoral.in/faq' },
 };
 
 const FAQ_CATEGORIES = [
   {
     category: 'Getting Started',
-    icon: 'Zap',
+    icon: 'Zap' as const,
     faqs: [
-      { q: 'How do I get started with EdgeBalancer?', a: 'Sign in with Google, connect your Cloudflare account (OAuth or API token), and click "Create Load Balancer." Pick a strategy, add your origin servers, and deploy. The whole process takes about 90 seconds.' },
-      { q: 'What Cloudflare permissions do I need?', a: 'Workers Scripts: Edit (deploy and manage Workers), Zone: Read (list your domains), DNS: Edit (create records for IP-based origins), Account Analytics: Read (show request metrics), Workers Routes: Read (detect hostname conflicts, optional but recommended).' },
-      { q: 'Can I connect via OAuth instead of API token?', a: 'Yes. OAuth is the recommended method. Click "Connect with Cloudflare" and you will be redirected to Cloudflare to authorize EdgeBalancer. No need to manually create tokens or copy IDs.' },
-      { q: 'Do I need my own domain?', a: 'Yes. You need a domain on Cloudflare. EdgeBalancer deploys Workers to your Cloudflare zones, so you must own the domain you want to load-balance.' },
+      {
+        q: 'How do I get started with EdgeBalancer?',
+        a: 'Sign in with Google or GitHub, connect your Cloudflare account (OAuth 2.0 or scoped API token), and create a Load Balancer or API Gateway. Deployment to 330+ Cloudflare PoPs takes about 60 seconds.',
+      },
+      {
+        q: 'What Cloudflare permissions do I need?',
+        a: 'Workers Scripts: Edit (deploy Workers), Zone: Read (list domains), DNS: Edit (create unproxied A-records for IP origins), Account Analytics: Read (dashboard metrics), and Workers Routes: Read (hostname conflict checks).',
+      },
+      {
+        q: 'Can I connect via OAuth instead of an API token?',
+        a: 'Yes. Cloudflare OAuth 2.0 with automatic token refresh is supported alongside manual scoped API tokens. One Cloudflare account can be linked per EdgeBalancer account.',
+      },
+      {
+        q: 'Do I need my own domain on Cloudflare?',
+        a: 'Yes. EdgeBalancer deploys Workers to your Cloudflare zones, so you need a domain or subdomain managed in your Cloudflare account.',
+      },
     ],
   },
   {
-    category: 'How It Works',
-    icon: 'Refresh',
+    category: 'Architecture & Updates',
+    icon: 'Refresh' as const,
     faqs: [
-      { q: 'How is this different from Cloudflare Load Balancing?', a: 'Cloudflare Load Balancing is a DNS-based solution ($5/balancer + per-query fees). EdgeBalancer deploys as a Worker script, giving you request-level control with no per-query costs. You pay only for Worker requests (100k/day free, then $0.30/M).' },
-      { q: 'What happens if EdgeBalancer goes down?', a: "Your load balancers keep running. Once deployed, the Worker script lives in your Cloudflare account. EdgeBalancer is only the control plane for creating and updating configs — the data plane runs independently on Cloudflare's edge." },
-      { q: 'How do updates work?', a: 'Updates use Cloudflare Worker Versions and Deployments. When you change a config, we create a new version, deploy it, and keep the previous version as a rollback target. Old inactive versions are pruned automatically.' },
-      { q: 'Can I see the generated Worker code?', a: "Yes. All Worker scripts are visible in your Cloudflare dashboard under Workers & Pages. The code is generated from strategy-specific templates." },
-      { q: 'What are the performance implications?', a: 'Workers add ~1-3ms median overhead. The benefit is intelligent routing, health checks, and failover at the edge — much faster than round-tripping to a centralized load balancer.' },
-      { q: 'Do you store or proxy my traffic?', a: 'No. EdgeBalancer never sees your production traffic. We store only metadata (origin URLs, weights, strategy choice) encrypted in MongoDB. All requests flow directly from Cloudflare edge to your origins.' },
+      {
+        q: 'How is this different from Cloudflare Load Balancing?',
+        a: 'Cloudflare Load Balancing is DNS-based ($5/balancer + per-query fees). EdgeBalancer deploys a Worker script directly into your account for request-level routing and gateway policies with zero per-query DNS fees.',
+      },
+      {
+        q: 'What happens if EdgeBalancer goes down?',
+        a: 'Your Workers keep running. Once deployed, the script lives in your Cloudflare account. EdgeBalancer is strictly the control plane — production traffic never passes through our servers.',
+      },
+      {
+        q: 'How do updates and rollbacks work?',
+        a: 'Updates use the Cloudflare Worker Versions + Deployments API rather than destructive overwrites. Every create/update saves an immutable Session snapshot so you can roll back in one click.',
+      },
+      {
+        q: 'Do you support raw IP origins?',
+        a: 'Yes. Because Cloudflare Workers cannot fetch raw numeric IPs directly, EdgeBalancer automatically creates an unproxied DNS A-record in your Cloudflare zone for raw IPv4 origins.',
+      },
     ],
   },
   {
-    category: 'Security & Privacy',
-    icon: 'Shield',
+    category: 'Security & 2FA',
+    icon: 'Shield' as const,
     faqs: [
-      { q: 'Is my API token secure?', a: 'Yes. Your token is encrypted with AES-256-GCM before storage in MongoDB. The encryption key is stored separately from the database. We never log or store plaintext credentials.' },
-      { q: 'What data do you collect?', a: 'We collect your account info (name, email), Cloudflare credentials (encrypted), and load balancer configuration. We do not collect or see your production traffic.' },
-      { q: 'Can I revoke access?', a: 'Yes. Delete your load balancers from the dashboard, then disconnect your Cloudflare credentials (OAuth or API token). You can also revoke access directly from your Cloudflare dashboard.' },
-      { q: 'Do you comply with GDPR/DPDP?', a: 'Yes. We comply with GDPR (EU) and DPDP Act 2023 (India). You can request data access, correction, or deletion at any time. See our Privacy Policy for details.' },
+      {
+        q: 'How are my Cloudflare credentials protected?',
+        a: 'Cloudflare Account IDs, API tokens, OAuth tokens, and TOTP secrets are encrypted with AES-256-GCM (per-value IV and GCM tag) before storage in MongoDB Atlas. The 64-hex-char ENCRYPTION_KEY lives only in server environment.',
+      },
+      {
+        q: 'What two-factor authentication methods are supported?',
+        a: 'Authenticator TOTP apps (with a 90-second single-use replay lock) and WebAuthn Passkeys. Login challenge tokens carry a stage claim and are rejected by authenticated endpoints.',
+      },
+      {
+        q: 'Do you proxy or log my production traffic?',
+        a: 'No. Traffic flows directly between Cloudflare edge PoPs and your origins. We only store configuration metadata and encrypted credentials.',
+      },
+      {
+        q: 'Do you comply with GDPR and DPDP Act 2023?',
+        a: 'Yes. You can request access, correction, or deletion of your account data anytime. See our Privacy Policy for details.',
+      },
     ],
   },
   {
     category: 'Pricing & Billing',
-    icon: 'Activity',
+    icon: 'Activity' as const,
     faqs: [
-      { q: 'Does EdgeBalancer charge anything?', a: 'No. EdgeBalancer is free to use. You only pay Cloudflare for Worker requests.' },
-      { q: 'What happens if I exceed the free tier?', a: 'Cloudflare automatically bills $0.30 per million requests. You can set spending limits in your Cloudflare dashboard.' },
-      { q: 'Are there any hidden fees?', a: 'No. No egress fees, no cross-region transfer, no idle charges, no per-balancer fees. You pay only for Worker requests.' },
+      {
+        q: 'Is EdgeBalancer free?',
+        a: "Yes — the Free plan is ₹0 forever (up to 5 load balancers, 1 API gateway, all 7 strategies, and MCP access). Paid plans are Student's Support (₹49/mo or ₹470/yr, with a 14-day free trial) and Pro (₹299/mo or ₹2,870/yr).",
+      },
+      {
+        q: 'Are there auto-renewals or per-request charges from EdgeBalancer?',
+        a: 'No. All paid plans are one-time INR payments via Cashfree with no auto-renewal. EdgeBalancer never charges per-request fees (Cloudflare Workers includes 100k requests/day free).',
+      },
+      {
+        q: 'What happens when a paid plan expires?',
+        a: 'Your account reverts to Free, and all existing deployed Cloudflare Workers stay online serving traffic. Only creating resources above Free limits or Pro-only tools (like Edge Ai) are locked.',
+      },
     ],
   },
   {
-    category: 'Technical',
-    icon: 'Key',
+    category: 'Edge AI & MCP',
+    icon: 'Key' as const,
     faqs: [
-      { q: 'What routing strategies are available?', a: 'Round Robin, Weighted Round Robin, IP Hash, Sticky Sessions, Weighted Sticky Sessions, Failover, and Geographic Routing. See the Strategies page for detailed explanations.' },
-      { q: 'How do health checks work?', a: 'EdgeBalancer runs periodic health checks to your origin servers. If an origin fails (5xx error, timeout, or connection refused), it is marked unhealthy and removed from rotation. When it recovers, it is added back.' },
-      { q: 'Can I use WebSockets?', a: 'Yes. The sticky session strategies (cookie-sticky, weighted-cookie-sticky) work with WebSocket connections. The cookie keeps the connection pinned to the same origin.' },
-      { q: 'How do I delete everything?', a: "Delete load balancers from the dashboard, then rotate your API token. You can also manually delete the Worker scripts from Cloudflare's dashboard. EdgeBalancer has no lock-in — everything runs in your account." },
+      {
+        q: 'What can Edge Ai do?',
+        a: 'Available on Pro, Edge Ai exposes 30 tools over live SSE streams to deploy/manage load balancers, gateways, health checks, zones, and sessions using real REST orchestrators with Redis locks and automatic rollback.',
+      },
+      {
+        q: 'How does the MCP Server work?',
+        a: 'Connect any supported client (Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, Kiro CLI) to https://apiedge.nexoral.in/mcp using OAuth 2.0 + PKCE to access 25 tools (14 mcp:read, 11 mcp:write).',
+      },
     ],
   },
 ];
 
 export default function FAQPage() {
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
-      <FAQPageSchema faqs={FAQ_CATEGORIES.flatMap(c => c.faqs.map(f => ({ question: f.q, answer: f.a })))} />
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <FAQPageSchema faqs={FAQ_CATEGORIES.flatMap((c) => c.faqs.map((f) => ({ question: f.q, answer: f.a })))} />
       <Nav />
 
-      <main style={{ position: 'relative', zIndex: 5 }}>
-        <section style={{
-          padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-        }}>
-          <div className="kicker" style={{ marginBottom: 12 }}>// frequently asked</div>
-          <h1 style={{ fontSize: 'clamp(32px, 5vw, 56px)', margin: 0, letterSpacing: '-0.035em', fontWeight: 600, lineHeight: 1.05 }}>
-            Questions &amp; Answers<span style={{ color: 'var(--accent)' }}>.</span>
+      <main className="w-full">
+        <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="kicker mb-3">// frequently asked</div>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+            Questions &amp; Answers<span className="text-[var(--accent)]">.</span>
           </h1>
-          <p style={{ fontSize: 'clamp(15px, 2.5vw, 18px)', color: 'var(--text-2)', maxWidth: 720, marginTop: 24, lineHeight: 1.6 }}>
-            Everything you need to know about EdgeBalancer. Can&apos;t find an answer?{' '}
-            <a href="mailto:connect@ankan.in" style={{ color: 'var(--accent)' }}>Email us</a> or{' '}
-            <a href="/contact" style={{ color: 'var(--accent)' }}>visit the contact page</a>.
+          <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">
+            Everything about EdgeBalancer, Cloudflare Workers, security, billing, and MCP. Need help?{' '}
+            <a href="mailto:connect@ankan.in" className="text-[var(--accent)] hover:underline">Email connect@ankan.in</a> or{' '}
+            <a href="/contact" className="text-[var(--accent)] hover:underline">visit Contact</a>.
           </p>
         </section>
 
-        <section style={{
-          padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-          borderTop: '1px solid var(--line)',
-          display: 'flex', flexDirection: 'column', gap: 'clamp(32px, 4vw, 48px)',
-        }}>
-          {FAQ_CATEGORIES.map((cat, ci) => {
-            const Ico = Icons[cat.icon as keyof typeof Icons];
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20 space-y-14 max-w-5xl">
+          {FAQ_CATEGORIES.map((cat) => {
+            const Ico = Icons[cat.icon];
             return (
-              <div key={ci}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-                  <div style={{
-                    width: 40, height: 40, borderRadius: 'var(--radius)',
-                    backgroundImage: 'linear-gradient(to bottom right, #f59e0b26, #fe6e0014)',
-                    border: '1px solid #f59e0b40',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    flexShrink: 0,
-                  }}>
-                    <Ico size={18} stroke="var(--accent)" />
+              <div key={cat.category}>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/25 flex items-center justify-center">
+                    <Ico size={17} stroke="var(--accent)" />
                   </div>
-                  <h2 style={{ fontSize: 'clamp(20px, 2.5vw, 24px)', margin: 0, fontWeight: 600, letterSpacing: '-0.02em' }}>{cat.category}</h2>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{cat.category}</h2>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(300px, 45vw, 450px), 1fr))', gap: 12 }}>
-                  {cat.faqs.map((faq, fi) => (
-                    <details key={fi} className="feature-card" style={{ padding: 'clamp(16px, 2vw, 20px)' }}>
-                      <summary style={{ fontSize: 'clamp(14px, 1.8vw, 15px)', fontWeight: 600, listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, cursor: 'pointer', lineHeight: 1.4 }}>
+                <div className="space-y-3">
+                  {cat.faqs.map((faq) => (
+                    <details key={faq.q} className="feature-card p-5 sm:p-6 group cursor-pointer">
+                      <summary className="text-base font-semibold list-none flex justify-between items-center gap-4">
                         <span>{faq.q}</span>
-                        <Icons.ChevronDown size={16} style={{ flexShrink: 0, transition: 'transform 200ms', marginTop: 2 }} />
+                        <Icons.ChevronDown size={18} className="shrink-0 text-[var(--text-3)] transition-transform group-open:rotate-180" />
                       </summary>
-                      <div style={{ fontSize: 'clamp(13px, 1.6vw, 14px)', color: 'var(--text-2)', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)', lineHeight: 1.7 }}>
+                      <p className="mt-4 pt-4 border-t border-[var(--line)] text-sm text-[var(--text-2)] leading-relaxed">
                         {faq.a}
-                      </div>
+                      </p>
                     </details>
                   ))}
                 </div>
               </div>
             );
           })}
-        </section>
-
-        <section style={{
-          padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-          borderTop: '1px solid var(--line)',
-          textAlign: 'center',
-        }}>
-          <div className="feature-card" style={{ padding: 'clamp(32px, 5vw, 48px)' }}>
-            <h2 style={{ fontSize: 'clamp(24px, 3vw, 32px)', margin: 0, fontWeight: 600 }}>Still have questions?</h2>
-            <p style={{ fontSize: 'clamp(14px, 2vw, 16px)', color: 'var(--text-2)', marginTop: 12, marginBottom: 24 }}>
-              We&apos;re happy to help. Reach out and we&apos;ll get back to you.
-            </p>
-            <a href="mailto:connect@ankan.in" className="btn btn-primary">Contact us</a>
-          </div>
         </section>
       </main>
 

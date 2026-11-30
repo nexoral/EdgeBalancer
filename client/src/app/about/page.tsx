@@ -1,45 +1,77 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/components/landing/Nav';
 import { Footer } from '@/components/landing/Footer';
+import { CTAButton } from '@/components/landing/CTAButton';
 
 export const metadata: Metadata = {
-  title: 'About',
-  description: 'EdgeBalancer — a no-code control plane for Cloudflare Worker load balancers and API gateways, built for solo devs and small teams.',
+  title: 'About — EdgeBalancer',
+  description:
+    'About EdgeBalancer — the no-code control plane for Cloudflare Worker load balancers, API gateways, Edge Ai, and MCP.',
   alternates: { canonical: 'https://edge.nexoral.in/about' },
 };
 
 export default function AboutPage() {
   return (
-    <div style={{ minHeight: '100vh' }}>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Nav />
-      <main>
-        <section
-          style={{
-            padding: 'clamp(48px, 8vh, 80px) clamp(16px, 4vw, 48px)',
-          }}
-        >
-          <h1 style={{ fontSize: 'clamp(28px, 5vw, 44px)', letterSpacing: '-0.03em', fontWeight: 700, marginBottom: 32 }}>
-            About EdgeBalancer
+
+      <main className="w-full">
+        <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
+          <div className="kicker mb-3">// about</div>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+            Your edge, your account<span className="text-[var(--accent)]">.</span>
           </h1>
-          <div style={{ fontSize: 'clamp(15px, 2.5vw, 17px)', color: 'var(--text-2)', lineHeight: 1.75, display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
+            EdgeBalancer is a control plane that compiles and deploys Cloudflare Worker-based load balancers and API gateways directly into your own Cloudflare account.
+          </p>
+        </section>
+
+        <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+            {[
+              {
+                title: 'Control Plane, Not a Proxy',
+                desc: 'We generate and deploy Workers to your Cloudflare account. Production traffic flows straight from Cloudflare edge PoPs to your origins — never through EdgeBalancer.',
+              },
+              {
+                title: 'Zero Lock-In',
+                desc: 'Every Worker script is visible in your Cloudflare dashboard. Revoke your token or OAuth connection anytime — already-deployed Workers keep serving traffic.',
+              },
+              {
+                title: 'Built for Automation',
+                desc: 'Operate via the Next.js dashboard, REST API, Edge Ai (Pro), or the 25-tool OAuth 2.0 + PKCE MCP server.',
+              },
+            ].map((card) => (
+              <div key={card.title} className="feature-card p-6 sm:p-7">
+                <h2 className="text-lg font-semibold mb-2">{card.title}</h2>
+                <p className="text-sm text-[var(--text-2)] leading-relaxed">{card.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="feature-card p-8 max-w-4xl space-y-5 text-sm sm:text-base text-[var(--text-2)] leading-relaxed">
+            <h2 className="text-xl font-bold text-[var(--text)]">Why we built EdgeBalancer</h2>
             <p>
-              EdgeBalancer is a no-code control plane that deploys Cloudflare Worker-based load balancers and API gateways. You connect your Cloudflare account, pick origins and a routing strategy, and we generate and deploy the Worker script to your account on 330+ Cloudflare PoPs.
+              Deploying intelligent multi-origin routing on Cloudflare Workers shouldn&apos;t require hand-writing boilerplate Worker code,
+              wiring Worker Versions &amp; Deployments APIs, or building Redis rollback locks yourself.
             </p>
             <p>
-              We built EdgeBalancer because deploying intelligent traffic routing on Cloudflare Workers shouldn&apos;t require writing Worker code, wiring the Cloudflare API, or hand-rolling rollback logic. The Worker runs entirely in your Cloudflare account — EdgeBalancer is the control plane that creates and updates it.
+              EdgeBalancer pairs a Next.js control plane and Fastify TypeScript orchestrator with 7 load-balancing strategies,
+              full API gateway policies (JWT, RBAC, caching, canary, traffic shadowing, BFF fan-out, IP CIDR rules, mock routes),
+              and immutable Session snapshots for instant rollback.
             </p>
             <p>
-              Once deployed, your load balancers keep running even if EdgeBalancer is down. The Worker script lives in your account. You maintain full control: delete the API token and the Workers stay deployed. Rotate your token and the control plane loses access instantly.
+              Pricing is transparent and accessible: Free forever (up to 5 balancers), Student&apos;s Support (₹49/mo), and Pro (₹299/mo)
+              as one-time INR payments via Cashfree with zero auto-renewal.
             </p>
-            <p>
-              EdgeBalancer supports 7 routing strategies for load balancing (round-robin, weighted round-robin, IP hash, sticky sessions, weighted sticky sessions, failover, and geographic steering) and 9 API gateway features (JWT validation, header transforms, response caching, canary splitting, IP allow/deny, mock routes, rate limiting, path routing, and CORS).
-            </p>
-            <p>
-              We are a small, independent team focused on making edge infrastructure accessible to solo developers and small teams. Our pricing is simple: a free tier that runs a real website, a student plan at ₹49/month, and a pro plan at ₹299/month. All plans are one-time payments with no auto-renewal.
-            </p>
+            <div className="pt-4 flex flex-wrap gap-3">
+              <CTAButton />
+              <a href="/developers" className="btn btn-ghost btn-sm">Explore API &amp; MCP →</a>
+            </div>
           </div>
         </section>
       </main>
+
       <Footer />
     </div>
   );
