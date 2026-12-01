@@ -258,6 +258,8 @@ export interface Gateway {
 
 export type AiOutcome = 'success' | 'failure';
 
+export type AiProviderPreference = 'auto' | 'openrouter' | 'gemini' | 'nvidia' | 'groq';
+
 /** One turn of the conversation chain replayed to the server on every call. */
 export interface ConversationTurn {
   role: 'user' | 'assistant';

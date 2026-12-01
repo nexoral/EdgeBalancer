@@ -2,10 +2,11 @@ jest.mock('../../../modules/ai/config/models', () => ({
   MODEL_LADDER: [
     { provider: 'openrouter', model: 'free-a' },
     { provider: 'openrouter', model: 'free-b' },
-    { provider: 'groq', model: 'paid-best', rps: 0.5 },
-    { provider: 'groq', model: 'paid-small', rps: 5 },
-    { provider: 'gemini', model: 'gemini-fast', rps: 0.25 },
-    { provider: 'nvidia', model: 'nvidia-fast', rps: 0.65 },
+    { provider: 'groq', model: 'paid-best' },
+    { provider: 'groq', model: 'paid-small' },
+    { provider: 'gemini', model: 'gemini-fast' },
+    { provider: 'nvidia', model: 'nvidia-fast' },
+    { provider: 'nvidia', model: 'nvidia-second' },
   ],
 }));
 
@@ -15,16 +16,12 @@ jest.mock('../../../modules/ai/services/model-provider.service', () => ({
 }));
 
 jest.mock('../../../modules/ai/services/quota.service', () => ({
-  MODEL_COOLDOWN_SECONDS: 90,
-  modelCooldownFor: jest.fn(() => 90),
+  MODEL_COOLDOWN_SECONDS: 60,
+  modelCooldownFor: jest.fn(() => 60),
   isProviderExhausted: jest.fn(async () => false),
   isModelExhausted: jest.fn(async () => false),
   markProviderExhausted: jest.fn(async () => undefined),
   markModelExhausted: jest.fn(async () => undefined),
-}));
-
-jest.mock('../../../modules/ai/services/rate-limit.service', () => ({
-  tryConsume: jest.fn(async () => true),
 }));
 
 import { invokeWithFallback, createRouterState } from '../../../modules/ai/services/model-router.service';
@@ -35,13 +32,11 @@ import {
   markModelExhausted,
   markProviderExhausted,
 } from '../../../modules/ai/services/quota.service';
-import { tryConsume } from '../../../modules/ai/services/rate-limit.service';
 
 const mockedCreate = createChatModel as jest.Mock;
 const mockedGetApiKey = getApiKey as jest.Mock;
 const mockedProviderExhausted = isProviderExhausted as jest.Mock;
 const mockedModelExhausted = isModelExhausted as jest.Mock;
-const mockedConsume = tryConsume as jest.Mock;
 
 /** Stands in for a chat model whose invoke either resolves or throws. */
 const chatModel = (behaviour: () => any) => ({
@@ -59,7 +54,6 @@ describe('invokeWithFallback', () => {
     mockedGetApiKey.mockReturnValue('test-key');
     mockedProviderExhausted.mockResolvedValue(false);
     mockedModelExhausted.mockResolvedValue(false);
-    mockedConsume.mockResolvedValue(true);
   });
 
   it('returns the first ladder entry that answers', async () => {
@@ -142,7 +136,6 @@ describe('quota handling', () => {
     mockedGetApiKey.mockReturnValue('test-key');
     mockedProviderExhausted.mockResolvedValue(false);
     mockedModelExhausted.mockResolvedValue(false);
-    mockedConsume.mockResolvedValue(true);
   });
 
   it('stands OpenRouter down for everyone when the daily allowance is gone', async () => {
@@ -164,7 +157,7 @@ describe('quota handling', () => {
 
     await run();
 
-    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', 12, 90);
+    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', 12, 60);
   });
 
   it('reads Retry-After from a Headers-style object too', async () => {
@@ -177,7 +170,7 @@ describe('quota handling', () => {
 
     await run();
 
-    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', 30, 90);
+    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', 30, 60);
   });
 
   it('leaves the cooldown to the default when no Retry-After is sent', async () => {
@@ -188,7 +181,7 @@ describe('quota handling', () => {
 
     await run();
 
-    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', undefined, 90);
+    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', undefined, 60);
   });
 
   it('stands OpenRouter down on a burst 429 too — the free tier is not reliable enough to retry', async () => {
@@ -229,10 +222,10 @@ describe('quota handling', () => {
       .mockImplementation(answers);
 
     expect((await run()).model).toBe('paid-small');
-    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', undefined, 90);
+    expect(markModelExhausted).toHaveBeenCalledWith('paid-best', undefined, 60);
   });
 
-  it('stands Gemini down for 24h on daily 429 and 90s on minute 429', async () => {
+  it('stands Gemini down for 24h on daily 429 and 60s on minute 429', async () => {
     mockedProviderExhausted.mockImplementation(async (p: string) => p !== 'gemini');
     mockedCreate.mockImplementation(() => throws(rateLimited('Quota exceeded for requests per day (RPD)')));
 
@@ -243,14 +236,13 @@ describe('quota handling', () => {
     mockedGetApiKey.mockReturnValue('test-key');
     mockedProviderExhausted.mockImplementation(async (p: string) => p !== 'gemini');
     mockedModelExhausted.mockResolvedValue(false);
-    mockedConsume.mockResolvedValue(true);
     mockedCreate.mockImplementation(() => throws(rateLimited('Resource exhausted: RPM limit reached')));
 
     await expect(run()).rejects.toThrow('All AI models are unavailable right now due to rate limits.');
-    expect(markModelExhausted).toHaveBeenCalledWith('gemini-fast', undefined, 90);
+    expect(markModelExhausted).toHaveBeenCalledWith('gemini-fast', undefined, 60);
   });
 
-  it('stands NVIDIA down for 24h on daily 429 and 90s on minute 429', async () => {
+  it('stands NVIDIA down for 24h on daily 429 and 60s on minute 429', async () => {
     mockedProviderExhausted.mockImplementation(async (p: string) => p !== 'nvidia');
     mockedCreate.mockImplementation(() => throws(rateLimited('Daily request quota exceeded')));
 
@@ -261,11 +253,12 @@ describe('quota handling', () => {
     mockedGetApiKey.mockReturnValue('test-key');
     mockedProviderExhausted.mockImplementation(async (p: string) => p !== 'nvidia');
     mockedModelExhausted.mockResolvedValue(false);
-    mockedConsume.mockResolvedValue(true);
     mockedCreate.mockImplementation(() => throws(rateLimited('Too many requests per minute')));
 
     await expect(run()).rejects.toThrow('All AI models are unavailable right now due to rate limits.');
-    expect(markModelExhausted).toHaveBeenCalledWith('nvidia-fast', undefined, 90);
+    expect(markProviderExhausted).toHaveBeenCalledWith('nvidia', 60);
+    // Only the first NVIDIA model is called before the whole provider is stood down.
+    expect(mockedCreate).toHaveBeenCalledTimes(1);
   });
 
   it('skips every model of a provider already in cooldown', async () => {
@@ -283,33 +276,8 @@ describe('quota handling', () => {
 
     expect((await run()).model).toBe('free-b');
   });
-});
-
-describe('rps pacing', () => {
-  beforeEach(() => {
-    mockedGetApiKey.mockReturnValue('test-key');
-    mockedProviderExhausted.mockResolvedValue(false);
-    mockedModelExhausted.mockResolvedValue(false);
-  });
-
-  it('moves down the ladder instead of waiting when a model is at capacity', async () => {
-    mockedConsume.mockImplementation(async (model: string) => model !== 'free-a');
-    mockedCreate.mockImplementation(answers);
-
-    expect((await run()).model).toBe('free-b');
-  });
-
-  it('passes each model its own published allowance', async () => {
-    mockedConsume.mockResolvedValue(false);
-    mockedCreate.mockImplementation(answers);
-
-    await expect(run()).rejects.toThrow('All AI models are unavailable');
-    expect(mockedConsume).toHaveBeenCalledWith('paid-best', 0.5);
-    expect(mockedConsume).toHaveBeenCalledWith('paid-small', 5);
-  });
 
   it('sanitizes raw provider details when all models fail', async () => {
-    mockedConsume.mockResolvedValue(true);
     mockedCreate.mockImplementation(() =>
       throws(
         rateLimited(
@@ -321,5 +289,28 @@ describe('rps pacing', () => {
     await expect(run()).rejects.toThrow(
       'All AI models are unavailable right now due to rate limits. Please try again in a moment.',
     );
+  });
+
+  it('tries preferredProvider models first and falls back to the normal ladder when exhausted', async () => {
+    mockedCreate.mockImplementation(answers);
+
+    const preferred = await invokeWithFallback({
+      messages: [],
+      tools: [],
+      attempts: [],
+      emit: jest.fn(),
+      preferredProvider: 'gemini',
+    });
+    expect(preferred.model).toBe('gemini-fast');
+
+    mockedProviderExhausted.mockImplementation(async (p: string) => p === 'gemini');
+    const fallback = await invokeWithFallback({
+      messages: [],
+      tools: [],
+      attempts: [],
+      emit: jest.fn(),
+      preferredProvider: 'gemini',
+    });
+    expect(fallback.model).toBe('free-a');
   });
 });

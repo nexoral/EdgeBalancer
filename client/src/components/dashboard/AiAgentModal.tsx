@@ -5,7 +5,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Icons } from '@/components/shared/Icons';
 import { LogoMark } from '@/components/shared/Logo';
 import { FormattedMessage } from '@/components/shared/FormattedMessage';
-import type { AiEvent, AiOutcome, AiStep, ConversationTurn, LoadBalancer } from '@/types/api';
+import type { AiEvent, AiOutcome, AiProviderPreference, AiStep, ConversationTurn, LoadBalancer } from '@/types/api';
 import Link from 'next/link';
 
 const MAX_PROMPT_LENGTH = 4000;
@@ -189,6 +189,54 @@ interface AiPromptCardProps {
   onSubmit: () => void;
   disabled?: boolean;
   isPro?: boolean;
+  preferredProvider?: AiProviderPreference;
+  onProviderChange?: (provider: AiProviderPreference) => void;
+}
+
+const PROVIDER_OPTIONS: Array<{ value: AiProviderPreference; label: string }> = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'openrouter', label: 'OpenRouter' },
+  { value: 'gemini', label: 'Gemini' },
+  { value: 'nvidia', label: 'NVIDIA' },
+  { value: 'groq', label: 'Groq' },
+];
+
+function ProviderSelect({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: AiProviderPreference;
+  onChange: (provider: AiProviderPreference) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <select
+      aria-label="Preferred AI provider"
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value as AiProviderPreference)}
+      style={{
+        height: 28,
+        padding: '0 8px',
+        fontSize: 11.5,
+        fontWeight: 500,
+        borderRadius: 'var(--radius)',
+        background: 'var(--bg-2)',
+        color: 'var(--text-2)',
+        border: '1px solid var(--line)',
+        outline: 'none',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.55 : 1,
+      }}
+    >
+      {PROVIDER_OPTIONS.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+  );
 }
 
 interface ArchitectureTemplate {
@@ -350,7 +398,15 @@ const ARCHITECTURE_TEMPLATES: ArchitectureTemplate[] = [
   },
 ];
 
-export function AiPromptCard({ value, onChange, onSubmit, disabled, isPro }: AiPromptCardProps) {
+export function AiPromptCard({
+  value,
+  onChange,
+  onSubmit,
+  disabled,
+  isPro,
+  preferredProvider = 'auto',
+  onProviderChange,
+}: AiPromptCardProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'lb' | 'gateway'>('all');
@@ -565,6 +621,13 @@ export function AiPromptCard({ value, onChange, onSubmit, disabled, isPro }: AiP
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto' }}>
+            {onProviderChange && (
+              <ProviderSelect
+                value={preferredProvider}
+                onChange={onProviderChange}
+                disabled={disabled}
+              />
+            )}
             <span className="mono" style={{ fontSize: 11, color: 'var(--text-3)' }}>
               {value.length}/{MAX_PROMPT_LENGTH}
             </span>
@@ -745,6 +808,8 @@ interface AiAgentModalProps {
   run: AiRunState;
   /** Full conversation so far — every clarification round-trip stays visible. */
   messages: ConversationTurn[];
+  preferredProvider?: AiProviderPreference;
+  onProviderChange?: (provider: AiProviderPreference) => void;
   onCancel: () => void;
   onClose: () => void;
   onReply: (text: string) => void;
@@ -848,7 +913,16 @@ function CasinoRollText({ text, className, style }: { text: string; className?: 
   );
 }
 
-export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply }: AiAgentModalProps) {
+export function AiAgentModal({
+  isOpen,
+  run,
+  messages,
+  preferredProvider = 'auto',
+  onProviderChange,
+  onCancel,
+  onClose,
+  onReply,
+}: AiAgentModalProps) {
   const finished = run.phase === 'done';
   const succeeded = run.outcome === 'success';
 
@@ -1270,6 +1344,8 @@ export function AiAgentModal({ isOpen, run, messages, onCancel, onClose, onReply
                 contextTokens={run.contextTokens ?? 0}
                 tokenBudget={run.tokenBudget ?? 4000}
                 isCompacting={Boolean(run.isCompacting)}
+                preferredProvider={preferredProvider}
+                onProviderChange={onProviderChange}
                 onSend={handleSendReply}
               />
             </motion.div>
@@ -1286,6 +1362,8 @@ interface AiReplyInputProps {
   contextTokens: number;
   tokenBudget: number;
   isCompacting: boolean;
+  preferredProvider: AiProviderPreference;
+  onProviderChange?: (provider: AiProviderPreference) => void;
   onSend: (text: string) => void;
 }
 
@@ -1398,6 +1476,8 @@ const AiReplyInput = memo(function AiReplyInput({
   contextTokens,
   tokenBudget,
   isCompacting,
+  preferredProvider,
+  onProviderChange,
   onSend,
 }: AiReplyInputProps) {
   const [reply, setReply] = useState('');
@@ -1480,6 +1560,15 @@ const AiReplyInput = memo(function AiReplyInput({
             color: 'var(--text)',
           }}
         />
+        {onProviderChange && (
+          <div style={{ marginBottom: 6, flexShrink: 0 }}>
+            <ProviderSelect
+              value={preferredProvider}
+              onChange={onProviderChange}
+              disabled={inputLocked}
+            />
+          </div>
+        )}
         <motion.button
           type="button"
           whileHover={canSend ? { scale: 1.03 } : undefined}

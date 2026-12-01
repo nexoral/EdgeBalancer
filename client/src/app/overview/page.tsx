@@ -8,7 +8,7 @@ import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { AiPromptCard, AiAgentModal, applyAiEvent, initialAiRunState, type AiRunState } from '@/components/dashboard/AiAgentModal';
 import { streamAiGeneration } from '@/lib/aiStream';
-import type { AiRunListItem, ConversationTurn, Gateway, LoadBalancer, Session } from '@/types/api';
+import type { AiProviderPreference, AiRunListItem, ConversationTurn, Gateway, LoadBalancer, Session } from '@/types/api';
 
 export default function OverviewPage() {
   const router = useRouter();
@@ -21,6 +21,7 @@ export default function OverviewPage() {
 
   // AI Agent state — the conversation chain lives here and is replayed on every call
   const [aiPrompt, setAiPrompt] = useState('');
+  const [aiProvider, setAiProvider] = useState<AiProviderPreference>('auto');
   const [aiMessages, setAiMessages] = useState<ConversationTurn[]>([]);
   const [aiRun, setAiRun] = useState<AiRunState | null>(null);
   const aiAbortRef = useRef<AbortController | null>(null);
@@ -86,6 +87,7 @@ export default function OverviewPage() {
       await streamAiGeneration(prompt, {
         history,
         conversationId: aiConversationRef.current,
+        preferredProvider: aiProvider,
         signal: controller.signal,
         onEvent: (event) => {
           if (event.name === 'run_start' && !aiConversationRef.current) {
@@ -121,7 +123,7 @@ export default function OverviewPage() {
     } finally {
       aiAbortRef.current = null;
     }
-  }, []);
+  }, [aiProvider]);
 
   const cancelAiGeneration = useCallback(() => aiAbortRef.current?.abort(), []);
 
@@ -282,6 +284,8 @@ export default function OverviewPage() {
               onSubmit={runAiGeneration}
               disabled={!!aiRun}
               isPro={user?.isPro}
+              preferredProvider={aiProvider}
+              onProviderChange={setAiProvider}
             />
 
             {/* Unified 4-Column Mission Control Fleet Metrics */}
@@ -812,6 +816,8 @@ export default function OverviewPage() {
         isOpen={!!aiRun}
         run={aiRun ?? initialAiRunState}
         messages={aiMessages}
+        preferredProvider={aiProvider}
+        onProviderChange={setAiProvider}
         onCancel={cancelAiGeneration}
         onClose={closeAiModal}
         onReply={handleAiReply}

@@ -1,4 +1,4 @@
-import type { AiEvent, ConversationTurn } from '@/types/api';
+import type { AiEvent, AiProviderPreference, ConversationTurn } from '@/types/api';
 
 const API_BASE = `${process.env.NEXT_PUBLIC_API_URL || 'https://apiedge.nexoral.in'}/api`;
 
@@ -17,6 +17,7 @@ export async function streamAiGeneration(
     history?: ConversationTurn[];
     /** runId of the conversation's first turn — continuation turns update that history entry. */
     conversationId?: string | null;
+    preferredProvider?: AiProviderPreference;
     onEvent: (event: AiEvent) => void;
     signal?: AbortSignal;
   },
@@ -29,6 +30,10 @@ export async function streamAiGeneration(
       prompt,
       messages: (options.history ?? []).map(({ role, content }) => ({ role, content })),
       conversationId: options.conversationId ?? undefined,
+      preferredProvider:
+        options.preferredProvider && options.preferredProvider !== 'auto'
+          ? options.preferredProvider
+          : undefined,
     }),
     signal: options.signal,
   });

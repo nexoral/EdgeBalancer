@@ -8,7 +8,7 @@ import { recordAiRun } from '../modules/ai/services/audit.service';
 import { AiRun } from '../models/AiRun';
 import { isUserPro } from '../utils/proCache';
 import mongoose from 'mongoose';
-import type { ConversationTurn } from '../modules/ai/types/ai.types';
+import type { ConversationTurn, ModelProvider } from '../modules/ai/types/ai.types';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../types/http';
 
 const MAX_PROMPT_LENGTH = 4000;
@@ -17,6 +17,7 @@ const MAX_PROMPT_LENGTH = 4000;
 const MAX_HISTORY_TURNS = 30;
 const MAX_TURN_LENGTH = 4000;
 const MAX_CONVERSATION_ID_LENGTH = 64;
+const VALID_PROVIDERS = new Set<ModelProvider>(['openrouter', 'gemini', 'nvidia', 'groq']);
 
 /**
  * Validates the client-side conversation chain. Only plain user/assistant text is accepted —
@@ -76,6 +77,16 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
   const rawConversationId = typeof req.body?.conversationId === 'string' ? req.body.conversationId.trim() : '';
   const conversationId = rawConversationId.slice(0, MAX_CONVERSATION_ID_LENGTH) || null;
 
+  const rawProvider = req.body?.preferredProvider;
+  let preferredProvider: ModelProvider | undefined;
+  if (rawProvider !== undefined && rawProvider !== null && rawProvider !== '' && rawProvider !== 'auto') {
+    if (typeof rawProvider !== 'string' || !VALID_PROVIDERS.has(rawProvider as ModelProvider)) {
+      res.status(400);
+      return next(new Error('Invalid preferredProvider'));
+    }
+    preferredProvider = rawProvider as ModelProvider;
+  }
+
   const runId = randomUUID();
   const cancellation = createRequestCancellation(req, res, runId);
 
@@ -97,6 +108,7 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
       userEmail: req.user?.email ?? null,
       history: conversation,
       conversationKey,
+      preferredProvider,
       cancellation,
       emit,
       trace,
