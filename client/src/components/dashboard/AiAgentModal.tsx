@@ -196,14 +196,13 @@ interface AiPromptCardProps {
 const PROVIDER_OPTIONS: Array<{
   value: AiProviderPreference;
   label: string;
-  hint: string;
   dot: string;
 }> = [
-  { value: 'auto', label: 'Auto', hint: 'Smart fallback', dot: 'var(--accent)' },
-  { value: 'openrouter', label: 'OpenRouter', hint: 'Free MoE', dot: '#8b5cf6' },
-  { value: 'gemini', label: 'Gemini', hint: 'Flash Lite', dot: '#3b82f6' },
-  { value: 'nvidia', label: 'NVIDIA', hint: 'NIM 40 RPM', dot: '#22c55e' },
-  { value: 'groq', label: 'Groq', hint: 'Ultra-fast', dot: '#f97316' },
+  { value: 'auto', label: 'Auto', dot: 'var(--accent)' },
+  { value: 'openrouter', label: 'OpenRouter', dot: '#8b5cf6' },
+  { value: 'gemini', label: 'Gemini', dot: '#3b82f6' },
+  { value: 'nvidia', label: 'NVIDIA', dot: '#22c55e' },
+  { value: 'groq', label: 'Groq', dot: '#f97316' },
 ];
 
 function ProviderSelect({
@@ -302,7 +301,7 @@ function ProviderSelect({
               position: 'absolute',
               right: 0,
               ...(placement === 'up' ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' }),
-              minWidth: 196,
+              minWidth: 150,
               padding: 5,
               borderRadius: 'var(--radius-lg)',
               background: 'var(--bg-1)',
@@ -353,7 +352,6 @@ function ProviderSelect({
                       }}
                     />
                     <span style={{ fontWeight: selected ? 600 : 500 }}>{opt.label}</span>
-                    <span style={{ fontSize: 10.5, color: 'var(--text-3)' }}>{opt.hint}</span>
                   </span>
                   {selected && (
                     <span style={{ color: 'var(--accent)', display: 'inline-flex' }}>
