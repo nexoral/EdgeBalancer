@@ -529,4 +529,32 @@ describe('runAgent failure handling', () => {
     expect(result.message).toBe('Your chat has used 507 tokens out of 4,000.');
     expect(countTokens).toHaveBeenCalledTimes(1);
   });
+
+  it('merges split tool calls across tool_calls and content without duplicating matching ids', async () => {
+    const readTool = jest.fn(async () => JSON.stringify({ ok: true, data: 'read-ok' }));
+    const writeTool = jest.fn(async () => JSON.stringify({ ok: true, data: 'write-ok' }));
+    mockedBuildTools.mockImplementation(() => [
+      fakeTool('find_tools', jest.fn(async () => JSON.stringify({ ok: true, data: 'ready' }))),
+      fakeTool('read_tool', readTool),
+      fakeTool('write_tool', writeTool),
+    ]);
+
+    mockedInvoke
+      .mockResolvedValueOnce(
+        aiMessage(
+          [{ id: 'call_write_1', name: 'write_tool', args: {} }],
+          [
+            { type: 'functionCall', functionCall: { id: 'call_write_1', name: 'write_tool', args: {} } },
+            { type: 'functionCall', functionCall: { id: 'call_read_1', name: 'read_tool', args: {} } },
+          ] as any,
+        ),
+      )
+      .mockResolvedValueOnce(aiMessage([], 'Both done.'));
+
+    const result = await execute('read and write');
+
+    expect(result.outcome).toBe('success');
+    expect(writeTool).toHaveBeenCalledTimes(1);
+    expect(readTool).toHaveBeenCalledTimes(1);
+  });
 });
