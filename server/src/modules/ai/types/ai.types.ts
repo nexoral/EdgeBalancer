@@ -3,8 +3,6 @@ export type ModelProvider = 'openrouter' | 'gemini' | 'nvidia' | 'groq';
 export interface ModelDescriptor {
   provider: ModelProvider;
   model: string;
-  /** Requests per second this model allows. Omitted where the provider publishes no figure. */
-  rps?: number;
 }
 
 export type AiEventName =

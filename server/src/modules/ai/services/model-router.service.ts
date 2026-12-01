@@ -10,7 +10,6 @@ import {
   markProviderExhausted,
   modelCooldownFor,
 } from './quota.service';
-import { tryConsume } from './rate-limit.service';
 import type { RunLogger } from './log.service';
 import type { AiEmitter, ModelAttempt, ModelDescriptor, ModelProvider } from '../types/ai.types';
 
@@ -87,10 +86,16 @@ const isAuthFailure = (error: any): boolean => {
     /\b(401|403|unauthorized|invalid api key|no api key)\b/i.test(messageOf(error));
 };
 
-type Disposition = 'provider-exhausted' | 'model-exhausted' | 'provider-dead' | 'model-unsupported' | 'transient';
+type Disposition =
+  | 'provider-exhausted'
+  | 'provider-throttled'
+  | 'model-exhausted'
+  | 'provider-dead'
+  | 'model-unsupported'
+  | 'transient';
 
 /**
- * Only the first two are shared with other users. A timeout or a 500 is this run's problem alone
+ * Only the first three are shared with other users. A timeout or a 500 is this run's problem alone
  * and is skipped locally, so one user's bad minute never stands a model down for everybody.
  */
 function classify(error: any, provider: ModelProvider): Disposition {
@@ -101,7 +106,11 @@ function classify(error: any, provider: ModelProvider): Disposition {
   // Groq, Gemini & NVIDIA separate daily quota exhaustion (RPD/TPD -> 24h provider stand-down) from rolling minute bursts (RPM/TPM -> 90s model cooldown).
   if (statusOf(error) === 429) {
     if (provider === 'openrouter') return 'provider-exhausted';
-    if (provider === 'groq' || provider === 'gemini' || provider === 'nvidia') {
+    if (provider === 'nvidia') {
+      const msg = messageOf(error).toLowerCase();
+      return /per day|\brpd\b|\btpd\b|daily/i.test(msg) ? 'provider-exhausted' : 'provider-throttled';
+    }
+    if (provider === 'groq' || provider === 'gemini') {
       const msg = messageOf(error).toLowerCase();
       if (/per day|\brpd\b|\btpd\b|daily/i.test(msg)) {
         return 'provider-exhausted';
@@ -130,7 +139,7 @@ export async function invokeWithFallback(params: {
   let lastAttempted: string | null = null;
 
   for (const descriptor of MODEL_LADDER) {
-    const { provider, model, rps } = descriptor;
+    const { provider, model } = descriptor;
 
     if (disabledModels.has(model)) continue;
     if (deadProviders.has(provider) || exhaustedProviders.has(provider)) continue;
@@ -144,12 +153,6 @@ export async function invokeWithFallback(params: {
     }
 
     if (await isModelExhausted(model)) continue;
-
-    // Pacing, not queueing: at capacity we move down the ladder rather than wait.
-    if (!(await tryConsume(model, rps))) {
-      log.info(`${model} is at its ${rps}/s allowance — trying the next model`);
-      continue;
-    }
 
     // Announced before the call so `to` is the replacement — the client renders "Falling back to".
     if (lastAttempted) {
@@ -188,6 +191,10 @@ export async function invokeWithFallback(params: {
         exhaustedProviders.add(provider);
         await markProviderExhausted(provider);
         log.warn(`${provider} rate limited — standing the whole provider down for 24h`);
+      } else if (disposition === 'provider-throttled') {
+        exhaustedProviders.add(provider);
+        await markProviderExhausted(provider);
+        log.warn(`${provider} account RPM limited — cooling down provider for 60s`);
       } else if (disposition === 'model-exhausted') {
         const cooldown = modelCooldownFor(provider);
         await markModelExhausted(model, retryAfter, cooldown);

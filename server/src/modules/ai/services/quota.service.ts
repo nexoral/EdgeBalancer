@@ -6,8 +6,8 @@ import type { ModelProvider } from '../types/ai.types';
 export const PROVIDER_COOLDOWN_SECONDS = 24 * 60 * 60;
 
 // Per-model rate limits (e.g. Groq RPM/TPM bursts) clear within ~a minute, so a 429 cools that
-// model for 90s by default. A Retry-After header on the response always wins over this default.
-export const MODEL_COOLDOWN_SECONDS = 90;
+// model for 60s by default. A Retry-After header on the response always wins over this default.
+export const MODEL_COOLDOWN_SECONDS = 60;
 
 export function modelCooldownFor(_provider: ModelProvider): number {
   return MODEL_COOLDOWN_SECONDS;
