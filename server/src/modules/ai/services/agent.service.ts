@@ -60,6 +60,62 @@ const textOf = (message: AIMessage): string =>
         .join('')
         .trim();
 
+interface ExtractedCall {
+  name: string;
+  args: Record<string, unknown>;
+  id: string;
+}
+
+/**
+ * Gemini occasionally returns raw `[{"type":"functionCall","functionCall":{...}}]` inside
+ * `content` while leaving `tool_calls` empty. Extract those so the agent executes them as tools.
+ */
+function extractToolCalls(response: AIMessage): { calls: ExtractedCall[]; normalized: AIMessage } {
+  const existing = (response.tool_calls ?? []) as ExtractedCall[];
+  if (existing.length > 0) {
+    return { calls: existing, normalized: response };
+  }
+
+  let parts: any[] = [];
+  if (Array.isArray(response.content)) {
+    parts = response.content;
+  } else if (typeof response.content === 'string') {
+    const trimmed = response.content.trim();
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        parts = Array.isArray(parsed) ? parsed : [parsed];
+      } catch {
+        parts = [];
+      }
+    }
+  }
+
+  const extracted: ExtractedCall[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p?.type === 'functionCall' && typeof p?.functionCall?.name === 'string') {
+      extracted.push({
+        name: p.functionCall.name,
+        args: (p.functionCall.args && typeof p.functionCall.args === 'object' ? p.functionCall.args : {}) as Record<string, unknown>,
+        id: typeof p.functionCall.id === 'string' && p.functionCall.id ? p.functionCall.id : `call_fc_${Date.now()}_${i}`,
+      });
+    }
+  }
+
+  if (extracted.length === 0) {
+    return { calls: [], normalized: response };
+  }
+
+  const normalized = new AIMessage({
+    content: '',
+    tool_calls: extracted as any,
+    additional_kwargs: response.additional_kwargs,
+    response_metadata: response.response_metadata,
+  });
+  return { calls: extracted, normalized };
+}
+
 /** Replays the client-side conversation chain under the system prompt. */
 const buildHistory = (history: ConversationTurn[]): BaseMessage[] =>
   history
@@ -252,9 +308,9 @@ export async function runAgent(params: {
     trace.finalModel = model;
     // The modal shows the working model top-left for every call, not only on fallback.
     emit('model_active', { model });
-    messages.push(response);
 
-    const calls = response.tool_calls ?? [];
+    const { calls, normalized } = extractToolCalls(response);
+    messages.push(normalized);
     if (calls.length === 0) {
       const message = textOf(response);
       if (rcaMode) return finish('failure', message || rcaFallback || rawError());

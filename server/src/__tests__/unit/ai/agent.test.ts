@@ -502,4 +502,31 @@ describe('runAgent failure handling', () => {
       expect.any(Function),
     );
   });
+
+  it('executes raw Gemini functionCall JSON returned in content when tool_calls is empty', async () => {
+    const countTokens = jest.fn(async () => JSON.stringify({ ok: true, data: { tokens: 507, budget: 4000 } }));
+    mockedBuildTools.mockImplementation((ctx: any) => [
+      fakeTool('find_tools', jest.fn(async () => {
+        ctx.unlocked.add('count_tokens');
+        return JSON.stringify({ ok: true, data: 'ready' });
+      })),
+      fakeTool('count_tokens', countTokens),
+    ]);
+
+    mockedInvoke
+      .mockResolvedValueOnce(
+        aiMessage(
+          [],
+          '[{"type":"functionCall","functionCall":{"name":"find_tools","args":{"names":["count_tokens"]},"id":"call_1208947683935105260"}}]',
+        ),
+      )
+      .mockResolvedValueOnce(aiMessage([call('count_tokens')]))
+      .mockResolvedValueOnce(aiMessage([], 'Your chat has used 507 tokens out of 4,000.'));
+
+    const result = await execute('count token');
+
+    expect(result.outcome).toBe('success');
+    expect(result.message).toBe('Your chat has used 507 tokens out of 4,000.');
+    expect(countTokens).toHaveBeenCalledTimes(1);
+  });
 });
