@@ -19,6 +19,7 @@
     "@fastify/helmet": "^13.1.0",
     "@fastify/rate-limit": "^11.0.0",
     "@langchain/core": "^1.2.3",
+    "@langchain/google-genai": "^2.3.7",
     "@langchain/openai": "^1.5.5",
     "@modelcontextprotocol/node": "^2.0.0",
     "@modelcontextprotocol/server": "^2.0.0",

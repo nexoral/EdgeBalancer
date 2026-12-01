@@ -1,10 +1,10 @@
 import { ChatOpenAI } from '@langchain/openai';
+import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import type { ModelDescriptor, ModelProvider } from '../types/ai.types';
 
-const OPENAI_BASE_URLS: Record<ModelProvider, string> = {
+const OPENAI_BASE_URLS: Record<Exclude<ModelProvider, 'gemini'>, string> = {
   openrouter: 'https://openrouter.ai/api/v1',
-  gemini: 'https://generativelanguage.googleapis.com/v1beta/openai',
   nvidia: 'https://integrate.api.nvidia.com/v1',
   groq: 'https://api.groq.com/openai/v1',
 };
@@ -36,8 +36,19 @@ export function createChatModel({ provider, model }: ModelDescriptor): BaseChatM
     throw new Error(`No API key configured for provider ${provider}`);
   }
 
-  const config: Record<string, unknown> = {
+  if (provider === 'gemini') {
+    return new ChatGoogleGenerativeAI({
+      model,
+      apiKey,
+      temperature: 0,
+      maxOutputTokens: 4096,
+      maxRetries: 0,
+    });
+  }
+
+  return new ChatOpenAI({
     model,
+    apiKey,
     temperature: 0,
     maxTokens: 4096,
     maxRetries: 0,
@@ -45,9 +56,5 @@ export function createChatModel({ provider, model }: ModelDescriptor): BaseChatM
     configuration: {
       baseURL: OPENAI_BASE_URLS[provider],
     },
-  };
-
-  if (apiKey) config.apiKey = apiKey;
-
-  return new ChatOpenAI(config);
+  });
 }
