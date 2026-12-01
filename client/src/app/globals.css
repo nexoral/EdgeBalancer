@@ -506,7 +506,7 @@ details[open] > summary svg { transform: rotate(180deg); }
   display: none;
 }
 
-/* Edge Ai Modal — Responsive Shell (Desktop / Tablet / Mobile Bottom Sheet) */
+/* Edge Ai Modal — Centered Responsive Shell (Desktop / Tablet / Mobile) */
 .edge-ai-backdrop {
   position: fixed;
   inset: 0;
@@ -523,7 +523,7 @@ details[open] > summary svg { transform: rotate(180deg); }
 .edge-ai-dialog {
   width: 100%;
   max-width: 760px;
-  max-height: min(86dvh, 840px);
+  max-height: min(88dvh, 840px);
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -532,21 +532,4 @@ details[open] > summary svg { transform: rotate(180deg); }
   box-shadow: var(--shadow-lg), var(--specular-top);
   overflow: hidden;
   position: relative;
-}
-
-@media (max-width: 640px) {
-  .edge-ai-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-  .edge-ai-dialog {
-    max-width: 100%;
-    max-height: 92dvh;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
 }
