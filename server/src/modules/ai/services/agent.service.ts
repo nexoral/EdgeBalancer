@@ -70,11 +70,8 @@ interface ExtractedCall {
  * Gemini occasionally returns raw `[{"type":"functionCall","functionCall":{...}}]` inside
  * `content` while leaving `tool_calls` empty. Extract those so the agent executes them as tools.
  */
-function extractToolCalls(response: AIMessage): { calls: ExtractedCall[]; normalized: AIMessage } {
-  const existing = (response.tool_calls ?? []) as ExtractedCall[];
-  if (existing.length > 0) {
-    return { calls: existing, normalized: response };
-  }
+function extractToolCalls(response: AIMessage): ExtractedCall[] {
+  const existing = [...(response.tool_calls ?? [])] as ExtractedCall[];
 
   const extractFromParts = (parts: any[]): ExtractedCall[] => {
     const out: ExtractedCall[] = [];
@@ -104,17 +101,26 @@ function extractToolCalls(response: AIMessage): { calls: ExtractedCall[]; normal
     }
   }
 
-  if (extracted.length === 0) {
-    return { calls: [], normalized: response };
+  const seenIds = new Set(existing.map((c) => c.id).filter(Boolean));
+  const seenSignatures = new Set(existing.map((c) => `${c.name}:${JSON.stringify(c.args ?? {})}`));
+  const added = extracted.filter((c) => {
+    if (c.id && seenIds.has(c.id)) return false;
+    const sig = `${c.name}:${JSON.stringify(c.args ?? {})}`;
+    if (!c.id && seenSignatures.has(sig)) return false;
+    if (c.id) seenIds.add(c.id);
+    seenSignatures.add(sig);
+    return true;
+  });
+
+  if (added.length > 0) {
+    if (Array.isArray(response.tool_calls)) {
+      response.tool_calls.push(...(added as any));
+    } else {
+      (response as any).tool_calls = [...existing, ...added];
+    }
   }
 
-  const normalized = new AIMessage({
-    content: '',
-    tool_calls: extracted as any,
-    additional_kwargs: response.additional_kwargs,
-    response_metadata: response.response_metadata,
-  });
-  return { calls: extracted, normalized };
+  return [...existing, ...added];
 }
 
 /** Replays the client-side conversation chain under the system prompt. */
@@ -319,8 +325,8 @@ export async function runAgent(params: {
     // The modal shows the working model top-left for every call, not only on fallback.
     emit('model_active', { model });
 
-    const { calls, normalized } = extractToolCalls(response);
-    messages.push(normalized);
+    const calls = extractToolCalls(response);
+    messages.push(response);
     if (calls.length === 0) {
       const message = textOf(response);
       if (rcaMode) return finish('failure', message || rcaFallback || rawError());
