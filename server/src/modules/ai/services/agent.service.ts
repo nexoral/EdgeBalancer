@@ -76,30 +76,31 @@ function extractToolCalls(response: AIMessage): { calls: ExtractedCall[]; normal
     return { calls: existing, normalized: response };
   }
 
-  let parts: any[] = [];
-  if (Array.isArray(response.content)) {
-    parts = response.content;
-  } else if (typeof response.content === 'string') {
-    const trimmed = response.content.trim();
-    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        parts = Array.isArray(parsed) ? parsed : [parsed];
-      } catch {
-        parts = [];
+  const extractFromParts = (parts: any[]): ExtractedCall[] => {
+    const out: ExtractedCall[] = [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p?.type === 'functionCall' && typeof p?.functionCall?.name === 'string') {
+        out.push({
+          name: p.functionCall.name,
+          args: (p.functionCall.args && typeof p.functionCall.args === 'object' ? p.functionCall.args : {}) as Record<string, unknown>,
+          id: typeof p.functionCall.id === 'string' && p.functionCall.id ? p.functionCall.id : `call_fc_${Date.now()}_${i}`,
+        });
       }
     }
-  }
+    return out;
+  };
 
-  const extracted: ExtractedCall[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    const p = parts[i];
-    if (p?.type === 'functionCall' && typeof p?.functionCall?.name === 'string') {
-      extracted.push({
-        name: p.functionCall.name,
-        args: (p.functionCall.args && typeof p.functionCall.args === 'object' ? p.functionCall.args : {}) as Record<string, unknown>,
-        id: typeof p.functionCall.id === 'string' && p.functionCall.id ? p.functionCall.id : `call_fc_${Date.now()}_${i}`,
-      });
+  let extracted: ExtractedCall[] = Array.isArray(response.content) ? extractFromParts(response.content) : [];
+  if (extracted.length === 0) {
+    const raw = textOf(response);
+    if (raw.startsWith('[') || raw.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(raw);
+        extracted = extractFromParts(Array.isArray(parsed) ? parsed : [parsed]);
+      } catch {
+        extracted = [];
+      }
     }
   }
 
