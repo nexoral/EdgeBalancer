@@ -290,4 +290,27 @@ describe('quota handling', () => {
       'All AI models are unavailable right now due to rate limits. Please try again in a moment.',
     );
   });
+
+  it('tries preferredProvider models first and falls back to the normal ladder when exhausted', async () => {
+    mockedCreate.mockImplementation(answers);
+
+    const preferred = await invokeWithFallback({
+      messages: [],
+      tools: [],
+      attempts: [],
+      emit: jest.fn(),
+      preferredProvider: 'gemini',
+    });
+    expect(preferred.model).toBe('gemini-fast');
+
+    mockedProviderExhausted.mockImplementation(async (p: string) => p === 'gemini');
+    const fallback = await invokeWithFallback({
+      messages: [],
+      tools: [],
+      attempts: [],
+      emit: jest.fn(),
+      preferredProvider: 'gemini',
+    });
+    expect(fallback.model).toBe('free-a');
+  });
 });

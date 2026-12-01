@@ -130,15 +130,31 @@ export async function invokeWithFallback(params: {
   emit: AiEmitter;
   log?: RunLogger;
   state?: RouterState;
+  preferredProvider?: ModelProvider;
 }): Promise<InvokeResult> {
-  const { messages, tools, attempts, emit, log = NOOP_LOGGER, state = createRouterState() } = params;
+  const {
+    messages,
+    tools,
+    attempts,
+    emit,
+    log = NOOP_LOGGER,
+    state = createRouterState(),
+    preferredProvider,
+  } = params;
   const { skippedModels, deadProviders, exhaustedProviders } = state;
+
+  const ladder = preferredProvider
+    ? [
+        ...MODEL_LADDER.filter((d) => d.provider === preferredProvider),
+        ...MODEL_LADDER.filter((d) => d.provider !== preferredProvider),
+      ]
+    : MODEL_LADDER;
 
   let lastError: Error | null = null;
   // Only models actually called — one skipped by a cooldown was never a candidate.
   let lastAttempted: string | null = null;
 
-  for (const descriptor of MODEL_LADDER) {
+  for (const descriptor of ladder) {
     const { provider, model } = descriptor;
 
     if (disabledModels.has(model)) continue;
@@ -193,7 +209,7 @@ export async function invokeWithFallback(params: {
         log.warn(`${provider} rate limited — standing the whole provider down for 24h`);
       } else if (disposition === 'provider-throttled') {
         exhaustedProviders.add(provider);
-        await markProviderExhausted(provider);
+        await markProviderExhausted(provider, 60);
         log.warn(`${provider} account RPM limited — cooling down provider for 60s`);
       } else if (disposition === 'model-exhausted') {
         const cooldown = modelCooldownFor(provider);

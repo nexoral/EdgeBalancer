@@ -8,7 +8,7 @@ import { logRun } from './log.service';
 import { compactHistory, estimateTokens, needsCompaction, TOKEN_BUDGET } from './compaction.service';
 import { saveConversation, loadConversation } from './conversation.service';
 import type { RequestCancellation } from '../../../utils/requestCancellation';
-import type { AiEmitter, AiOutcome, ConversationTurn, ModelAttempt, ToolCallRecord } from '../types/ai.types';
+import type { AiEmitter, AiOutcome, ConversationTurn, ModelAttempt, ModelProvider, ToolCallRecord } from '../types/ai.types';
 
 const MAX_ITERATIONS = 12;
 // A model that fails the same tool twice is guessing, not converging. Stop and explain instead
@@ -129,11 +129,12 @@ export async function runAgent(params: {
   userEmail: string | null;
   history: ConversationTurn[];
   conversationKey?: string | null;
+  preferredProvider?: ModelProvider;
   cancellation: RequestCancellation;
   emit: AiEmitter;
   trace: AgentTrace;
 }): Promise<AgentRun> {
-  const { runId, userId, userEmail, history, conversationKey, cancellation, emit, trace } = params;
+  const { runId, userId, userEmail, history, conversationKey, preferredProvider, cancellation, emit, trace } = params;
   const { modelAttempts, toolCalls, loadBalancers } = trace;
   const log = logRun(runId);
 
@@ -297,7 +298,15 @@ export async function runAgent(params: {
     let response;
     let model;
     try {
-      ({ response, model } = await invokeWithFallback({ messages, tools: bound, attempts: modelAttempts, emit, log, state: routerState }));
+      ({ response, model } = await invokeWithFallback({
+        messages,
+        tools: bound,
+        attempts: modelAttempts,
+        emit,
+        log,
+        state: routerState,
+        preferredProvider,
+      }));
     } catch (error: any) {
       // The run has already failed by then, so a dead ladder must not swallow the real error.
       if (!rcaMode) throw error;
