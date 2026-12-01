@@ -1409,8 +1409,10 @@ const AiReplyInput = memo(function AiReplyInput({
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.min(Math.max(el.scrollHeight, 44), 120)}px`;
-  }, [reply]);
+    const nextHeight = Math.min(Math.max(el.scrollHeight, 44), 120);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > 120 ? 'auto' : 'hidden';
+  }, [reply, placeholder]);
 
   const submit = () => {
     if (!canSend) return;
@@ -1466,6 +1468,7 @@ const AiReplyInput = memo(function AiReplyInput({
             flex: 1,
             minWidth: 0,
             resize: 'none',
+            overflowY: 'hidden',
             minHeight: 44,
             maxHeight: 120,
             fontSize: 16,
