@@ -209,7 +209,7 @@ function ProviderSelect({
   value,
   onChange,
   disabled,
-  placement = 'down',
+  placement = 'up',
 }: {
   value: AiProviderPreference;
   onChange: (provider: AiProviderPreference) => void;
@@ -613,6 +613,7 @@ export function AiPromptCard({
           border: '1px solid var(--line-2)',
           boxShadow: 'var(--shadow)',
           justifyContent: 'space-between',
+          overflow: 'visible',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -786,6 +787,7 @@ export function AiPromptCard({
           border: '1px solid var(--line-2)',
           boxShadow: 'var(--shadow)',
           justifyContent: 'space-between',
+          overflow: 'visible',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
