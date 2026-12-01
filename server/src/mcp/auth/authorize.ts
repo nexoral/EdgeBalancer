@@ -80,14 +80,14 @@ const SHARED_STYLES = `
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding: 32px 16px;
+    padding: 24px clamp(16px, 3vw, 48px) 40px;
     line-height: 1.5;
   }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .shell { max-width: 980px; margin: 0 auto; }
+  .shell { width: 100%; max-width: 1520px; margin: 0 auto; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line);
+    padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line);
   }
   .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 16px; }
   .pill {
@@ -97,35 +97,55 @@ const SHARED_STYLES = `
   }
   .pill.green { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.1); color: var(--green); }
   .pill.blue { border-color: rgba(59, 130, 246, 0.35); background: rgba(59, 130, 246, 0.1); color: var(--accent); }
-  .grid { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 20px; align-items: start; }
-  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.9fr); gap: 22px; align-items: start; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
   .card {
     background: var(--surface); border: 1px solid var(--line);
-    border-radius: 16px; padding: 24px;
+    border-radius: 16px; padding: 26px;
   }
   .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
-  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
-  h2 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
+  h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
   .sub { font-size: 14px; color: var(--text-2); }
-  .meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
-  @media (max-width: 520px) { .meta-grid { grid-template-columns: 1fr; } }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  @media (max-width: 1100px) { .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .meta-grid { grid-template-columns: 1fr; } }
   .meta-box {
-    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px;
   }
-  .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 3px; }
-  .meta-val { font-size: 12px; color: var(--text); word-break: break-all; }
-  .section-gap { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
-  .group-list { display: grid; gap: 10px; }
+  .meta-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 4px; }
+  .meta-val { font-size: 12px; color: var(--text); overflow-wrap: anywhere; }
+  .section-gap { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .group-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 720px) { .group-list { grid-template-columns: 1fr; } }
   .group-item {
-    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-  .group-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .group-item.wide { grid-column: 1 / -1; }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .group-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
   .group-count { font-size: 11px; color: var(--accent); }
-  .group-desc { font-size: 12px; color: var(--text-2); }
-  .guard-list { list-style: none; display: grid; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+  .group-desc { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .tool-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .chip {
+    font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--text-2);
+  }
+  .chip.write { border-color: rgba(59, 130, 246, 0.35); color: var(--accent); }
+  .chip.read { border-color: rgba(34, 197, 94, 0.35); color: var(--green); }
+  .spec-list { display: grid; gap: 8px; }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    font-size: 12px; padding: 8px 10px; border-radius: 8px;
+    background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .spec-k { color: var(--text-3); }
+  .spec-v { color: var(--text); text-align: right; font-weight: 500; }
+  .guard-list { list-style: none; display: grid; gap: 9px; font-size: 12.5px; color: var(--text-2); }
   .guard-list li { display: flex; gap: 8px; align-items: flex-start; }
   .check { color: var(--green); font-weight: 700; }
+  .deny-mark { color: var(--amber); font-weight: 700; }
   .btn-primary {
     display: block; width: 100%; padding: 12px 16px; border-radius: 10px; border: none;
     background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
@@ -230,42 +250,83 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
         </div>
 
         <div class="section-gap">
-          <h2>Capabilities Covered (25 Tools)</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h2 style="margin-bottom:0;">Capabilities Covered (25 Tools)</h2>
+            <div style="display:flex;gap:6px;">
+              <span class="chip read mono">green = read (14)</span>
+              <span class="chip write mono">blue = write (11)</span>
+            </div>
+          </div>
           <div class="group-list">
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Traffic Balancers</span>
                 <span class="group-count mono">8 tools</span>
               </div>
-              <div class="group-desc">List, inspect, create, update, delete, pause/resume Workers, and inspect origin DNS IP mappings.</div>
+              <div class="group-desc">Manage Cloudflare Worker load balancers across 7 strategies, pause/resume modes, and raw-IP origin DNS mappings.</div>
+              <div class="tool-chips mono">
+                <span class="chip read">list_load_balancers</span>
+                <span class="chip read">get_load_balancer</span>
+                <span class="chip read">get_origin_ip</span>
+                <span class="chip write">create_load_balancer</span>
+                <span class="chip write">update_load_balancer</span>
+                <span class="chip write">delete_load_balancer</span>
+                <span class="chip write">pause_load_balancer</span>
+                <span class="chip write">resume_load_balancer</span>
+              </div>
             </div>
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Edge API Gateways</span>
                 <span class="group-count mono">7 tools</span>
               </div>
-              <div class="group-desc">List, inspect, deploy, update, pause/resume, and delete API Gateway Workers and route rules.</div>
+              <div class="group-desc">Deploy and manage path routing, JWT/RBAC, rate limits, caching, canary, IP CIDR rules, and mock routes.</div>
+              <div class="tool-chips mono">
+                <span class="chip read">list_gateways</span>
+                <span class="chip read">get_gateway</span>
+                <span class="chip write">create_gateway</span>
+                <span class="chip write">update_gateway</span>
+                <span class="chip write">delete_gateway</span>
+                <span class="chip write">pause_gateway</span>
+                <span class="chip write">resume_gateway</span>
+              </div>
             </div>
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Diagnostics &amp; Health</span>
                 <span class="group-count mono">3 tools</span>
               </div>
-              <div class="group-desc">Read Cloudflare analytics, inspect origin health states, and reset failing health checks.</div>
+              <div class="group-desc">Read Cloudflare Worker analytics, inspect live origin health checks, and re-probe failing origins.</div>
+              <div class="tool-chips mono">
+                <span class="chip read">get_analytics</span>
+                <span class="chip read">get_health_status</span>
+                <span class="chip write">restart_origin_health</span>
+              </div>
             </div>
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Account, Sessions &amp; Billing</span>
                 <span class="group-count mono">4 tools</span>
               </div>
-              <div class="group-desc">Read current plan quotas, deployment history snapshots, generated Worker scripts, and payment records.</div>
+              <div class="group-desc">Inspect active plan limits, immutable deployment Session snapshots, Worker JS code, and past Cashfree orders.</div>
+              <div class="tool-chips mono">
+                <span class="chip read">get_current_plan</span>
+                <span class="chip read">list_sessions</span>
+                <span class="chip read">get_session_script</span>
+                <span class="chip read">list_payments</span>
+              </div>
             </div>
-            <div class="group-item">
+            <div class="group-item wide">
               <div class="group-head">
-                <span class="group-title">Cloudflare Zones &amp; Docs</span>
+                <span class="group-title">Cloudflare Zones, Preflight &amp; Documentation</span>
                 <span class="group-count mono">3 tools</span>
               </div>
-              <div class="group-desc">List connected Cloudflare zones, preflight-check hostnames for conflicts, and query platform docs.</div>
+              <div class="group-desc">List connected Cloudflare zones, preflight-check hostnames for route conflicts before deploying, and search the EdgeBalancer knowledge base.</div>
+              <div class="tool-chips mono">
+                <span class="chip read">list_zones</span>
+                <span class="chip read">validate_hostname</span>
+                <span class="chip read">search_knowledge_base</span>
+              </div>
             </div>
           </div>
         </div>
@@ -290,11 +351,33 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
         <a href="${escapeHtml(denyHref)}" class="btn-ghost">Deny &amp; Return</a>
 
         <div class="section-gap">
-          <h2>Server-Side Safeguards</h2>
+          <h2>Token &amp; Transport Details</h2>
+          <div class="spec-list">
+            <div class="spec-row">
+              <span class="spec-k">MCP Endpoint</span>
+              <span class="spec-v mono">https://apiedge.nexoral.in/mcp</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-k">Auth Code TTL</span>
+              <span class="spec-v mono">5 min · single-use</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-k">Access Token</span>
+              <span class="spec-v mono">24h Bearer JWT</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-k">Server State</span>
+              <span class="spec-v mono">Stateless per-request</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <h2>Server-Side Safeguards &amp; Boundaries</h2>
           <ul class="guard-list">
-            <li><span class="check">&#10003;</span><span>Cloudflare API &amp; OAuth tokens remain encrypted (AES-256-GCM) on EdgeBalancer — never sent to the MCP client.</span></li>
-            <li><span class="check">&#10003;</span><span>Every Worker mutation acquires a Redis lock, validates plan quotas, saves an immutable Session snapshot, and rolls back automatically on failure.</span></li>
-            <li><span class="check">&#10003;</span><span>Billing checkout cannot be triggered via MCP — upgrades only happen manually on the web dashboard.</span></li>
+            <li><span class="check">&#10003;</span><span>Cloudflare API &amp; OAuth tokens stay encrypted (AES-256-GCM) on EdgeBalancer — never sent to the MCP client.</span></li>
+            <li><span class="check">&#10003;</span><span>Every Worker mutation acquires a Redis lock, enforces plan quotas, saves an immutable Session snapshot, and rolls back automatically on failure.</span></li>
+            <li><span class="deny-mark">!</span><span>Cannot initiate Cashfree payments, view/modify 2FA Passkeys/TOTP, or read production visitor traffic.</span></li>
           </ul>
         </div>
 
