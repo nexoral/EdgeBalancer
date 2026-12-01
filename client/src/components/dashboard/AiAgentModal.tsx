@@ -193,49 +193,180 @@ interface AiPromptCardProps {
   onProviderChange?: (provider: AiProviderPreference) => void;
 }
 
-const PROVIDER_OPTIONS: Array<{ value: AiProviderPreference; label: string }> = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'openrouter', label: 'OpenRouter' },
-  { value: 'gemini', label: 'Gemini' },
-  { value: 'nvidia', label: 'NVIDIA' },
-  { value: 'groq', label: 'Groq' },
+const PROVIDER_OPTIONS: Array<{
+  value: AiProviderPreference;
+  label: string;
+  hint: string;
+  dot: string;
+}> = [
+  { value: 'auto', label: 'Auto', hint: 'Smart fallback', dot: 'var(--accent)' },
+  { value: 'openrouter', label: 'OpenRouter', hint: 'Free MoE', dot: '#8b5cf6' },
+  { value: 'gemini', label: 'Gemini', hint: 'Flash Lite', dot: '#3b82f6' },
+  { value: 'nvidia', label: 'NVIDIA', hint: 'NIM 40 RPM', dot: '#22c55e' },
+  { value: 'groq', label: 'Groq', hint: 'Ultra-fast', dot: '#f97316' },
 ];
 
 function ProviderSelect({
   value,
   onChange,
   disabled,
+  placement = 'down',
 }: {
   value: AiProviderPreference;
   onChange: (provider: AiProviderPreference) => void;
   disabled?: boolean;
+  placement?: 'up' | 'down';
 }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const active = PROVIDER_OPTIONS.find((o) => o.value === value) ?? PROVIDER_OPTIONS[0];
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
-    <select
-      aria-label="Preferred AI provider"
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value as AiProviderPreference)}
-      style={{
-        height: 28,
-        padding: '0 8px',
-        fontSize: 11.5,
-        fontWeight: 500,
-        borderRadius: 'var(--radius)',
-        background: 'var(--bg-2)',
-        color: 'var(--text-2)',
-        border: '1px solid var(--line)',
-        outline: 'none',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.55 : 1,
-      }}
-    >
-      {PROVIDER_OPTIONS.map((opt) => (
-        <option key={opt.value} value={opt.value}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
+    <div ref={rootRef} style={{ position: 'relative', display: 'inline-block' }}>
+      <motion.button
+        type="button"
+        aria-label="Preferred AI provider"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        whileHover={disabled ? undefined : { scale: 1.02 }}
+        whileTap={disabled ? undefined : { scale: 0.97 }}
+        onClick={() => !disabled && setOpen((prev) => !prev)}
+        style={{
+          height: 30,
+          padding: '0 10px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 7,
+          fontSize: 12,
+          fontWeight: 500,
+          borderRadius: 999,
+          background: open ? 'var(--bg-1)' : 'var(--bg-2)',
+          color: 'var(--text)',
+          border: `1px solid ${open ? 'var(--accent)' : 'var(--line-2)'}`,
+          boxShadow: open ? '0 0 0 3px var(--accent-dim)' : 'none',
+          cursor: disabled ? 'not-allowed' : 'pointer',
+          opacity: disabled ? 0.5 : 1,
+          transition: 'border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease',
+        }}
+      >
+        <span
+          style={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            background: active.dot,
+            boxShadow: `0 0 6px ${active.dot}`,
+            flexShrink: 0,
+          }}
+        />
+        <span>{active.label}</span>
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          style={{ display: 'inline-flex', color: 'var(--text-3)' }}
+        >
+          <Icons.ChevronDown size={13} />
+        </motion.span>
+      </motion.button>
+
+      <AnimatePresence>
+        {open && !disabled && (
+          <motion.div
+            role="listbox"
+            initial={{ opacity: 0, y: placement === 'up' ? 6 : -6, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: placement === 'up' ? 6 : -6, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: 'absolute',
+              right: 0,
+              ...(placement === 'up' ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' }),
+              minWidth: 196,
+              padding: 5,
+              borderRadius: 'var(--radius-lg)',
+              background: 'var(--bg-1)',
+              border: '1px solid var(--line-2)',
+              boxShadow: 'var(--shadow)',
+              backdropFilter: 'blur(14px)',
+              zIndex: 40,
+            }}
+          >
+            {PROVIDER_OPTIONS.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <motion.button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  whileHover={{ x: 2 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    padding: '7px 9px',
+                    borderRadius: 'var(--radius)',
+                    border: 'none',
+                    background: selected ? 'var(--accent-dim)' : 'transparent',
+                    color: selected ? 'var(--text)' : 'var(--text-2)',
+                    fontSize: 12,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <span
+                      style={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: '50%',
+                        background: opt.dot,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ fontWeight: selected ? 600 : 500 }}>{opt.label}</span>
+                    <span style={{ fontSize: 10.5, color: 'var(--text-3)' }}>{opt.hint}</span>
+                  </span>
+                  {selected && (
+                    <span style={{ color: 'var(--accent)', display: 'inline-flex' }}>
+                      <Icons.Check size={13} />
+                    </span>
+                  )}
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -1566,6 +1697,7 @@ const AiReplyInput = memo(function AiReplyInput({
               value={preferredProvider}
               onChange={onProviderChange}
               disabled={inputLocked}
+              placement="up"
             />
           </div>
         )}
