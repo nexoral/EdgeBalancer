@@ -1,4 +1,4 @@
-import { User } from '../models/User';
+import { User, type IUser } from '../models/User';
 import { generateUsername } from '../utils';
 import {
   CHALLENGE_COOKIE,
@@ -27,24 +27,43 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
   }
 };
 
+const USER_ME_SELECT =
+  'name email phoneNumber username cloudflareAccountId cloudflareApiToken cloudflareOAuthConnected totpDevices._id totpDevices.name totpDevices.confirmed totpDevices.createdAt passkeys._id passkeys.name passkeys.createdAt preferredSecondFactor paymentId hasEverSubscribed dpdpConsentAt dpdpConsentVersion';
+
 export const getCurrentUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const startedAt = performance.now();
     const userId = req.user?.userId;
     if (!userId) {
       res.status(401);
       throw new Error('Not authenticated');
     }
 
-    const user = await User.findById(userId).populate('paymentId');
+    const dbStart = performance.now();
+    const user = await User.findById(userId)
+      .select(USER_ME_SELECT)
+      .populate('paymentId', 'plan expiresAt')
+      .lean();
+    const dbMs = performance.now() - dbStart;
     if (!user) {
       res.status(404);
       throw new Error('User not found');
     }
 
+    const serStart = performance.now();
+    const payload = toUserPayload(user as unknown as IUser);
+    const serMs = performance.now() - serStart;
+    const totalMs = performance.now() - startedAt;
+
+    res.header(
+      'Server-Timing',
+      `db;dur=${dbMs.toFixed(1)}, serialize;dur=${serMs.toFixed(1)}, total;dur=${totalMs.toFixed(1)}`,
+    );
+
     res.json({
       success: true,
       message: 'User retrieved successfully',
-      data: { user: toUserPayload(user) },
+      data: { user: payload },
     });
   } catch (error) {
     next(error as Error);
