@@ -3,11 +3,20 @@ import type { BaseMessage } from '@langchain/core/messages';
 import type { RequestCancellation } from '../../../utils/requestCancellation';
 import type { AiEmitter, ToolCallRecord } from '../types/ai.types';
 import type { RunLogger } from './log.service';
+import { MUTATING_TOOL_NAMES } from './tools';
+
+const MUTATING_TOOLS = new Set<string>(MUTATING_TOOL_NAMES);
 
 export interface ToolBatchCall {
   id?: string;
   name: string;
   args?: Record<string, unknown>;
+}
+
+export interface ToolCallSegment {
+  parallel: boolean;
+  calls: ToolBatchCall[];
+  startIndex: number;
 }
 
 export interface RunToolBatchParams {
@@ -30,9 +39,47 @@ interface ToolOutcome {
   terminal?: boolean;
 }
 
+interface ExecutedCall {
+  call: ToolBatchCall;
+  args: Record<string, unknown>;
+  outcome: ToolOutcome;
+  durationMs: number;
+}
+
+/** Returns only non-mutating (read-only / research) tool calls from a batch. */
+export function filterNonMutatingCalls(calls: ToolBatchCall[]): ToolBatchCall[] {
+  return calls.filter((call) => !MUTATING_TOOLS.has(call.name));
+}
+
 /**
- * Executes a batch of model-requested tool calls sequentially, recording results,
- * streaming SSE events, and signalling when failures require entering RCA.
+ * Splits a batch into contiguous segments: consecutive non-mutating calls are grouped
+ * for parallel execution, while mutating calls stay isolated and sequential to preserve
+ * causal order and orchestrator rollback semantics.
+ */
+export function partitionToolCalls(calls: ToolBatchCall[]): ToolCallSegment[] {
+  const segments: ToolCallSegment[] = [];
+
+  for (let i = 0; i < calls.length; i++) {
+    const call = calls[i];
+    if (MUTATING_TOOLS.has(call.name)) {
+      segments.push({ parallel: false, calls: [call], startIndex: i });
+      continue;
+    }
+
+    const last = segments[segments.length - 1];
+    if (last?.parallel) {
+      last.calls.push(call);
+    } else {
+      segments.push({ parallel: true, calls: [call], startIndex: i });
+    }
+  }
+
+  return segments;
+}
+
+/**
+ * Executes a batch of model-requested tool calls: contiguous non-mutating calls run
+ * concurrently via `Promise.allSettled`, while mutating calls run sequentially.
  */
 export async function runToolBatch(params: RunToolBatchParams): Promise<{ shouldEnterRca: boolean }> {
   const {
@@ -48,59 +95,132 @@ export async function runToolBatch(params: RunToolBatchParams): Promise<{ should
     log,
   } = params;
 
-  // Sequential: a create depends on the zone lookup before it, and serialised Cloudflare
-  // writes keep the orchestrators' rollback semantics intact.
-  for (const [index, call] of calls.entries()) {
+  for (const segment of partitionToolCalls(calls)) {
     await cancellation.throwIfCancelled();
 
-    const args = (call.args ?? {}) as Record<string, unknown>;
-    emit('tool_start', { name: call.name, args });
-    log.info(`tool ${call.name} ← ${JSON.stringify(args)}`);
+    if (segment.parallel) {
+      const settled = await Promise.allSettled(
+        segment.calls.map((call) => runSingleCall(call, toolsByName, emit, log)),
+      );
 
-    const startedAt = Date.now();
-    const { result, ok, terminal } = await executeTool(toolsByName, call.name, args);
-    const durationMs = Date.now() - startedAt;
+      let triggerRca = false;
+      for (const [offset, entry] of settled.entries()) {
+        const call = segment.calls[offset];
+        const executed: ExecutedCall = entry.status === 'fulfilled'
+          ? entry.value
+          : toRejectedExecutedCall(call, entry.reason, emit, log);
 
-    log[ok ? 'info' : 'warn'](`tool ${call.name} → ${ok ? 'ok' : 'failed'} in ${durationMs}ms: ${result.slice(0, 300)}`);
+        if (recordExecutedCall(executed, messages, toolCalls, failuresByTool, rcaMode, maxFailuresPerTool, log)) {
+          triggerRca = true;
+        }
+      }
 
-    toolCalls.push({
-      name: call.name,
-      args,
-      result,
-      ok,
-      durationMs,
-    });
-
-    emit('tool_result', { name: call.name, ok, summary: summarize(result) });
-    messages.push(new ToolMessage({ content: result, tool_call_id: call.id ?? call.name }));
-
-    if (ok) {
-      failuresByTool.delete(call.name);
+      if (triggerRca) {
+        skipRemaining(messages, calls, segment.startIndex + segment.calls.length - 1);
+        return { shouldEnterRca: true };
+      }
       continue;
     }
 
-    // A failed search during RCA is not worth a second RCA — the model writes up what it has.
-    if (rcaMode) continue;
-
-    // A conflict is the user's to resolve. Retrying can only "succeed" by silently changing
-    // what they asked for — a different name, a different hostname — so stop and explain.
-    if (terminal) {
-      log.warn(`${call.name} hit a conflict — stopping without retrying`);
-      skipRemaining(messages, calls, index);
-      return { shouldEnterRca: true };
-    }
-
-    const failures = (failuresByTool.get(call.name) ?? 0) + 1;
-    failuresByTool.set(call.name, failures);
-
-    if (failures >= maxFailuresPerTool) {
-      log.warn(`${call.name} failed ${failures}x — stopping and explaining`);
-      skipRemaining(messages, calls, index);
+    const [call] = segment.calls;
+    const executed = await runSingleCall(call, toolsByName, emit, log);
+    if (recordExecutedCall(executed, messages, toolCalls, failuresByTool, rcaMode, maxFailuresPerTool, log)) {
+      skipRemaining(messages, calls, segment.startIndex);
       return { shouldEnterRca: true };
     }
   }
 
   return { shouldEnterRca: false };
+}
+
+async function runSingleCall(
+  call: ToolBatchCall,
+  toolsByName: Map<string, { invoke: (args: any) => Promise<any> }>,
+  emit: AiEmitter,
+  log: RunLogger,
+): Promise<ExecutedCall> {
+  const args = (call.args ?? {}) as Record<string, unknown>;
+  emit('tool_start', { name: call.name, args });
+  log.info(`tool ${call.name} ← ${JSON.stringify(args)}`);
+
+  const startedAt = Date.now();
+  const outcome = await executeTool(toolsByName, call.name, args);
+  const durationMs = Date.now() - startedAt;
+
+  log[outcome.ok ? 'info' : 'warn'](
+    `tool ${call.name} → ${outcome.ok ? 'ok' : 'failed'} in ${durationMs}ms: ${outcome.result.slice(0, 300)}`,
+  );
+  emit('tool_result', { name: call.name, ok: outcome.ok, summary: summarize(outcome.result) });
+
+  return { call, args, outcome, durationMs };
+}
+
+function toRejectedExecutedCall(
+  call: ToolBatchCall,
+  reason: any,
+  emit: AiEmitter,
+  log: RunLogger,
+): ExecutedCall {
+  const args = (call.args ?? {}) as Record<string, unknown>;
+  const statusCode = reason?.statusCode;
+  const result = JSON.stringify({
+    ok: false,
+    error: reason?.message ?? 'Tool failed',
+    ...(statusCode ? { statusCode } : {}),
+  });
+  log.warn(`tool ${call.name} → failed: ${result.slice(0, 300)}`);
+  emit('tool_result', { name: call.name, ok: false, summary: summarize(result) });
+  return {
+    call,
+    args,
+    outcome: { result, ok: false, terminal: statusCode === 409 },
+    durationMs: 0,
+  };
+}
+
+function recordExecutedCall(
+  executed: ExecutedCall,
+  messages: BaseMessage[],
+  toolCalls: ToolCallRecord[],
+  failuresByTool: Map<string, number>,
+  rcaMode: boolean,
+  maxFailuresPerTool: number,
+  log: RunLogger,
+): boolean {
+  const { call, args, outcome, durationMs } = executed;
+  toolCalls.push({
+    name: call.name,
+    args,
+    result: outcome.result,
+    ok: outcome.ok,
+    durationMs,
+  });
+  messages.push(new ToolMessage({ content: outcome.result, tool_call_id: call.id ?? call.name }));
+
+  if (outcome.ok) {
+    failuresByTool.delete(call.name);
+    return false;
+  }
+
+  // A failed search during RCA is not worth a second RCA — the model writes up what it has.
+  if (rcaMode) return false;
+
+  // A conflict is the user's to resolve. Retrying can only "succeed" by silently changing
+  // what they asked for — a different name, a different hostname — so stop and explain.
+  if (outcome.terminal) {
+    log.warn(`${call.name} hit a conflict — stopping without retrying`);
+    return true;
+  }
+
+  const failures = (failuresByTool.get(call.name) ?? 0) + 1;
+  failuresByTool.set(call.name, failures);
+
+  if (failures >= maxFailuresPerTool) {
+    log.warn(`${call.name} failed ${failures}x — stopping and explaining`);
+    return true;
+  }
+
+  return false;
 }
 
 // Providers reject an assistant message whose tool_calls are not all answered, so leaving a batch
