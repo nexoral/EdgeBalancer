@@ -167,6 +167,7 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
     feature: 'Account, Sessions & Billing',
     access: 'Plans, deployment history & Worker scripts',
     tools: [
+      { name: 'get_user_details', scope: 'read', summary: 'Get account profile, Cloudflare link status, 2FA/passkeys, and plan.' },
       { name: 'get_current_plan', scope: 'read', summary: 'Check active subscription plan, expiry date, and quotas.' },
       { name: 'list_sessions', scope: 'read', summary: 'List immutable deployment snapshots and history.' },
       { name: 'get_session_script', scope: 'read', summary: 'Retrieve compiled Cloudflare Worker JS for an active session.' },

@@ -71,6 +71,7 @@ const MCP_READ_TOOLS = [
   'get_gateway',
   'get_analytics',
   'get_health_status',
+  'get_user_details',
   'get_current_plan',
   'list_sessions',
   'get_session_script',

@@ -34,6 +34,7 @@ const TOOL_LABELS: Record<string, string> = {
   get_analytics: 'Crunching your traffic and error numbers',
   get_health_status: 'Checking the pulse of your origins',
   restart_origin_health: 'Giving that origin a fresh health check',
+  get_user_details: 'Reading your account profile details',
   get_current_plan: 'Checking your current plan and limits',
   list_payments: 'Flipping through your payment receipts',
   list_sessions: 'Scrolling through your deployment history',
