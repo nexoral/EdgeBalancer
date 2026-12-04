@@ -79,12 +79,15 @@ const SHARED_STYLES = `
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
     background: var(--bg);
     color: var(--text);
+    width: 100%;
     min-height: 100vh;
-    padding: 24px clamp(16px, 3vw, 48px) 40px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
     line-height: 1.5;
   }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .shell { width: 100%; max-width: 1520px; margin: 0 auto; }
+  .shell { width: 100%; flex: 1; display: flex; flex-direction: column; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line);
@@ -97,7 +100,7 @@ const SHARED_STYLES = `
   }
   .pill.green { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.1); color: var(--green); }
   .pill.blue { border-color: rgba(59, 130, 246, 0.35); background: rgba(59, 130, 246, 0.1); color: var(--accent); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.9fr); gap: 22px; align-items: start; }
+  .grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.9fr); gap: 22px; align-items: stretch; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
   .card {
     background: var(--surface); border: 1px solid var(--line);
