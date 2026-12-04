@@ -34,6 +34,7 @@ const TOOL_LABELS: Record<string, string> = {
   get_analytics: 'Crunching your traffic and error numbers',
   get_health_status: 'Checking the pulse of your origins',
   restart_origin_health: 'Giving that origin a fresh health check',
+  get_user_details: 'Reading your account profile details',
   get_current_plan: 'Checking your current plan and limits',
   list_payments: 'Flipping through your payment receipts',
   list_sessions: 'Scrolling through your deployment history',
@@ -102,7 +103,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
       };
 
     case 'tool_result':
-      return { ...state, steps: closeLastStep(state.steps, event.payload.ok, event.payload.summary) };
+      return { ...state, steps: closeLastStep(state.steps, event.payload.ok, event.payload.summary, labelFor(event.payload.name)) };
 
     case 'compaction_start':
       return {
@@ -173,11 +174,14 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
 }
 
 
-function closeLastStep(steps: AiStep[], ok: boolean, detail: string): AiStep[] {
-  const lastRunning = steps.map((s) => s.state).lastIndexOf('running');
-  if (lastRunning === -1) return steps;
+function closeLastStep(steps: AiStep[], ok: boolean, detail: string, label?: string): AiStep[] {
+  const matchIdx = label
+    ? steps.findIndex((s) => s.state === 'running' && s.label === label)
+    : -1;
+  const target = matchIdx !== -1 ? matchIdx : steps.map((s) => s.state).lastIndexOf('running');
+  if (target === -1) return steps;
   const next = [...steps];
-  next[lastRunning] = { ...next[lastRunning], state: ok ? 'ok' : 'failed', detail };
+  next[target] = { ...next[target], state: ok ? 'ok' : 'failed', detail };
   return next;
 }
 
