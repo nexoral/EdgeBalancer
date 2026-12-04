@@ -276,7 +276,7 @@ export default function DevelopersPage() {
         <section id="mcp" className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 scroll-mt-20">
           <div className="mb-10">
             <div className="kicker mb-2">// model context protocol</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">MCP Server (25 Tools)</h2>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">MCP Server (26 Tools)</h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-3xl leading-relaxed">
               Connect AI coding assistants to <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)] text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>.
               Secured with OAuth 2.0 + PKCE and Dynamic Client Registration.
@@ -304,7 +304,7 @@ export default function DevelopersPage() {
             </div>
           </div>
 
-          {/* 25 Tools Breakdown */}
+          {/* 26 Tools Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">

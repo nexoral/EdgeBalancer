@@ -218,7 +218,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <span class="pill blue mono">OAuth 2.0 + PKCE${codeChallengeMethod ? ` (${escapeHtml(codeChallengeMethod)})` : ''}</span>
-        <span class="pill green mono">25 MCP Tools</span>
+        <span class="pill green mono">26 MCP Tools</span>
       </div>
     </div>
 
@@ -251,9 +251,9 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
 
         <div class="section-gap">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h2 style="margin-bottom:0;">Capabilities Covered (25 Tools)</h2>
+            <h2 style="margin-bottom:0;">Capabilities Covered (26 Tools)</h2>
             <div style="display:flex;gap:6px;">
-              <span class="chip read mono">green = read (14)</span>
+              <span class="chip read mono">green = read (15)</span>
               <span class="chip write mono">blue = write (11)</span>
             </div>
           </div>
@@ -306,10 +306,11 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Account, Sessions &amp; Billing</span>
-                <span class="group-count mono">4 tools</span>
+                <span class="group-count mono">5 tools</span>
               </div>
-              <div class="group-desc">Inspect active plan limits, immutable deployment Session snapshots, Worker JS code, and past Cashfree orders.</div>
+              <div class="group-desc">Inspect account profile &amp; 2FA status, active plan limits, immutable deployment Session snapshots, Worker JS code, and past Cashfree orders.</div>
               <div class="tool-chips mono">
+                <span class="chip read">get_user_details</span>
                 <span class="chip read">get_current_plan</span>
                 <span class="chip read">list_sessions</span>
                 <span class="chip read">get_session_script</span>
@@ -338,7 +339,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
         <p class="sub" style="margin-bottom:16px;">${escapeHtml(ctaSub)}</p>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-          <span class="pill green mono">mcp:read · 14 tools</span>
+          <span class="pill green mono">mcp:read · 15 tools</span>
           <span class="pill blue mono">mcp:write · 11 tools</span>
         </div>
 
