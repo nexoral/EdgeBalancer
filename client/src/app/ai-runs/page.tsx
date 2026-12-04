@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { motion, MotionConfig } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,7 +10,7 @@ import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { FormattedMessage } from '@/components/shared/FormattedMessage';
 import { Modal } from '@/components/ui/Modal';
-import type { AiRunListItem, AiRunDetail, AiOutcome } from '@/types/api';
+import type { AiRunListItem, AiRunDetail, AiRunToolCall, AiOutcome } from '@/types/api';
 import toast from 'react-hot-toast';
 
 function relativeTime(dateStr: string): string {
@@ -205,6 +205,11 @@ function AiRunDetailModal({
                 <span style={{ color: 'var(--text-2)', fontWeight: 500 }}>{formatDuration(run.durationMs)}</span>
               </div>
             </motion.div>
+
+            {/* Expandable Tool Calls Timeline (real tool names) */}
+            {run.toolCalls && run.toolCalls.length > 0 && (
+              <ToolCallsTimeline key={run._id} toolCalls={run.toolCalls} />
+            )}
 
             {/* Fallback Prompt (when turns array is empty) */}
             {(!run.turns || run.turns.length === 0) && (
@@ -462,6 +467,136 @@ function AiRunsEmptyState() {
 }
 
 // ─── Page ──────────────────────────────────────────────────────────
+
+function ToolCallsTimeline({ toolCalls }: { toolCalls: AiRunToolCall[] }) {
+  const [expanded, setExpanded] = useState(false);
+
+  const okCount = toolCalls.filter((tc) => tc.ok).length;
+  const failCount = toolCalls.length - okCount;
+  const summaryText = failCount > 0
+    ? `${okCount} completed · ${failCount} failed`
+    : `${toolCalls.length} ${toolCalls.length === 1 ? 'tool' : 'tools'} executed`;
+
+  return (
+    <div
+      style={{
+        borderRadius: 'var(--radius-lg)',
+        border: '1px solid var(--line)',
+        background: 'var(--bg)',
+        overflow: 'hidden',
+        flexShrink: 0,
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-expanded={expanded}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          padding: '9px 14px',
+          background: expanded ? 'var(--bg-2)' : 'transparent',
+          borderBottom: expanded ? '1px solid var(--line)' : 'none',
+          transition: 'background 0.2s ease',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          {failCount > 0 ? (
+            <Icons.X size={13} style={{ color: 'var(--red)', flexShrink: 0 }} />
+          ) : (
+            <Icons.Check size={13} style={{ color: 'var(--green)', flexShrink: 0 }} />
+          )}
+          <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-2)' }}>
+            {summaryText}
+          </span>
+        </div>
+
+        <motion.span
+          animate={{ rotate: expanded ? 180 : 0 }}
+          transition={{ duration: 0.2 }}
+          style={{ display: 'inline-flex', color: 'var(--text-3)', flexShrink: 0 }}
+        >
+          <Icons.ChevronDown size={15} />
+        </motion.span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="tool-calls-timeline"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            style={{ overflow: 'hidden' }}
+          >
+            <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {toolCalls.map((tc, index) => {
+                const isLast = index === toolCalls.length - 1;
+                return (
+                  <div
+                    key={`${tc.name}-${index}`}
+                    style={{ display: 'flex', alignItems: 'stretch', gap: 10 }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 16, flexShrink: 0 }}>
+                      <div
+                        style={{
+                          marginTop: 4,
+                          width: 16,
+                          height: 16,
+                          borderRadius: '50%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: tc.ok ? 'var(--green-dim)' : 'rgba(255, 59, 48, 0.12)',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {tc.ok ? (
+                          <Icons.Check size={10} style={{ color: 'var(--green)' }} />
+                        ) : (
+                          <Icons.X size={10} style={{ color: 'var(--red)' }} />
+                        )}
+                      </div>
+                      {!isLast && (
+                        <div style={{ width: 1, flex: 1, minHeight: 10, background: 'var(--line)', marginTop: 3 }} />
+                      )}
+                    </div>
+
+                    <div
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        paddingBottom: isLast ? 2 : 10,
+                      }}
+                    >
+                      <span className="mono" style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text)', wordBreak: 'break-word' }}>
+                        {tc.name}
+                      </span>
+                      <span
+                        className="mono"
+                        style={{ fontSize: 11, color: tc.ok ? 'var(--text-3)' : 'var(--red)', flexShrink: 0 }}
+                      >
+                        {formatDuration(tc.durationMs)} · {tc.ok ? 'Completed' : 'Failed'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export default function AiRunsPage() {
   const router = useRouter();
