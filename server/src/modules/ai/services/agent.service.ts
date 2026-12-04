@@ -172,7 +172,17 @@ export async function runAgent(params: {
         const restored: BaseMessage[] = saved.map((s) => {
           if (s.type === 'system') return new SystemMessage(s.content);
           if (s.type === 'human') return new HumanMessage(s.content);
-          if (s.type === 'ai') return new AIMessage({ content: s.content, tool_calls: (s.toolCalls as any) ?? [] });
+          if (s.type === 'ai') {
+            for (const tc of (s.toolCalls as any[]) ?? []) {
+              if (typeof tc?.name === 'string' && toolsByName.has(tc.name)) unlocked.add(tc.name);
+              if (tc?.name === TOOL_FINDER && Array.isArray(tc?.args?.names)) {
+                for (const n of tc.args.names) {
+                  if (typeof n === 'string' && toolsByName.has(n)) unlocked.add(n);
+                }
+              }
+            }
+            return new AIMessage({ content: s.content, tool_calls: (s.toolCalls as any) ?? [] });
+          }
           if (s.type === 'tool') return new ToolMessage({ content: s.content, tool_call_id: s.toolCallId || 'call_default' });
           return new AIMessage({ content: s.content, tool_calls: (s.toolCalls as any) ?? [] });
         });
