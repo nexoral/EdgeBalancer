@@ -76,7 +76,7 @@ export const initialAiRunState: AiRunState = {
   loadBalancers: [],
   tokensSaved: 0,
   contextTokens: 0,
-  tokenBudget: 4000,
+  tokenBudget: 7000,
 };
 
 /** Single place mapping the server's SSE contract onto what the modal renders. */
@@ -1478,7 +1478,7 @@ export function AiAgentModal({
                 inputLocked={inputLocked}
                 placeholder={placeholder}
                 contextTokens={run.contextTokens ?? 0}
-                tokenBudget={run.tokenBudget ?? 4000}
+                tokenBudget={run.tokenBudget ?? 7000}
                 isCompacting={Boolean(run.isCompacting)}
                 preferredProvider={preferredProvider}
                 onProviderChange={onProviderChange}
@@ -1516,7 +1516,7 @@ function ContextRing({
   disabled: boolean;
   onCompact: () => void;
 }) {
-  const safeBudget = budget > 0 ? budget : 4000;
+  const safeBudget = budget > 0 ? budget : 7000;
   const ratio = Math.min(1, Math.max(0, tokens / safeBudget));
   const pct = Math.round(ratio * 100);
   const size = 36;

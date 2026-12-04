@@ -1,5 +1,5 @@
 jest.mock('../../../modules/ai/services/compaction.service', () => ({
-  TOKEN_BUDGET: 4000,
+  TOKEN_BUDGET: 7000,
   estimateTokens: jest.fn(() => 100),
   needsCompaction: jest.fn(() => false),
   compactHistory: jest.fn(async (messages) => ({ messages, summarized: false })),

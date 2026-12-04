@@ -319,9 +319,9 @@ describe('account, history, and compaction tools', () => {
     expect(smallRes.data.messageCount).toBe(1);
     expect(smallRes.data.tokens).toBeGreaterThan(10);
     expect(smallRes.data.tokens).toBeLessThan(100);
-    expect(smallRes.data.tokenBudget).toBe(4000);
+    expect(smallRes.data.tokenBudget).toBe(7000);
     expect(smallRes.data.usagePercent).toBeGreaterThan(0);
-    expect(smallRes.data.remainingTokens).toBe(4000 - smallRes.data.tokens);
+    expect(smallRes.data.remainingTokens).toBe(7000 - smallRes.data.tokens);
     expect(smallRes.data.suitableForCompaction).toBe(false);
 
     const largeMessages = [
