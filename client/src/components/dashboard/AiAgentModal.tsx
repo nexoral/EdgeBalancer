@@ -1382,7 +1382,7 @@ export function AiAgentModal({
               >
                 {/* Previous conversation turns (with preserved per-turn execution history) */}
                 {historyMessages.length > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flexShrink: 0 }}>
                     {historyMessages.map((turn, i) => {
                       const isUser = turn.role === 'user';
                       return (
@@ -1450,6 +1450,7 @@ export function AiAgentModal({
                     style={{
                       alignSelf: 'flex-start',
                       width: '100%',
+                      flexShrink: 0,
                       padding: '14px 16px',
                       borderRadius: 'var(--radius-lg)',
                       fontSize: 13.5,
@@ -1760,6 +1761,7 @@ function StepList({
         border: '1px solid var(--line)',
         background: 'var(--bg)',
         overflow: 'hidden',
+        flexShrink: 0,
       }}
     >
       {/* Interactive Summary Bar */}
