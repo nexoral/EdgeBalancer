@@ -209,10 +209,10 @@ describe('GET /api/ai/runs/:id', () => {
     expect(body.data.run.modelsUsed).toBeUndefined();
     expect(body.data.run.outcome).toBe('success');
     expect(body.data.run.toolCalls).toHaveLength(1);
-    expect(body.data.run.toolCalls[0].args).toEqual({
-      name: 'test',
-      domain: 'example.com',
-      origins: [{ url: 'https://example.com', weight: 1 }],
+    expect(body.data.run.toolCalls[0]).toEqual({
+      name: 'create_load_balancer',
+      ok: true,
+      durationMs: 1200,
     });
   });
 
