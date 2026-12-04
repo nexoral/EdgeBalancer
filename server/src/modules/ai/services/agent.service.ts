@@ -7,6 +7,7 @@ import { RESEARCH_TOOL_NAMES } from './research.service';
 import { logRun } from './log.service';
 import { compactHistory, estimateTokens, needsCompaction, TOKEN_BUDGET } from './compaction.service';
 import { saveConversation, loadConversation } from './conversation.service';
+import { runToolBatch } from './toolCall.service';
 import type { RequestCancellation } from '../../../utils/requestCancellation';
 import type { AiEmitter, AiOutcome, ConversationTurn, ModelAttempt, ModelProvider, ToolCallRecord } from '../types/ai.types';
 
@@ -234,17 +235,6 @@ export async function runAgent(params: {
   let rcaFallback = '';
   const deadline = Date.now() + RUN_DEADLINE_MS;
 
-  // Providers reject an assistant message whose tool_calls are not all answered, so leaving a batch
-  // early means answering what will now never run.
-  const skipRemaining = (calls: { id?: string; name: string }[], from: number) => {
-    for (const pending of calls.slice(from + 1)) {
-      messages.push(new ToolMessage({
-        content: JSON.stringify({ ok: false, error: 'Skipped — the run stopped after an earlier failure.' }),
-        tool_call_id: pending.id ?? pending.name,
-      }));
-    }
-  };
-
   // Everything that forces a run into RCA:
   //   - one tool fails MAX_FAILURES_PER_TOOL times,
   //   - a 409 conflict (terminal — retrying could only succeed by changing what was asked),
@@ -353,126 +343,29 @@ export async function runAgent(params: {
       return finish('success', message || 'Done.');
     }
 
-    // Sequential: a create depends on the zone lookup before it, and serialised Cloudflare
-    // writes keep the orchestrators' rollback semantics intact.
-    for (const [index, call] of calls.entries()) {
-      await cancellation.throwIfCancelled();
-
-      const args = (call.args ?? {}) as Record<string, unknown>;
-      emit('tool_start', { name: call.name, args });
-      log.info(`tool ${call.name} ← ${JSON.stringify(args)}`);
-
-      const startedAt = Date.now();
-      const { result, ok, terminal } = await executeTool(toolsByName, call.name, args);
-      const durationMs = Date.now() - startedAt;
-
-      log[ok ? 'info' : 'warn'](`tool ${call.name} → ${ok ? 'ok' : 'failed'} in ${durationMs}ms: ${result.slice(0, 300)}`);
-
-      toolCalls.push({
-        name: call.name,
-        args,
-        result,
-        ok,
-        durationMs,
-      });
-
-      emit('tool_result', { name: call.name, ok, summary: summarize(result) });
-      messages.push(new ToolMessage({ content: result, tool_call_id: call.id ?? call.name }));
-
-      if (ok) {
-        failuresByTool.delete(call.name);
-        continue;
-      }
-
-      // A failed search during RCA is not worth a second RCA — the model writes up what it has.
-      if (rcaMode) continue;
-
-      // A conflict is the user's to resolve. Retrying can only "succeed" by silently changing
-      // what they asked for — a different name, a different hostname — so stop and explain.
-      if (terminal) {
-        log.warn(`${call.name} hit a conflict — stopping without retrying`);
-        skipRemaining(calls, index);
-        enterRca();
-        break;
-      }
-
-      const failures = (failuresByTool.get(call.name) ?? 0) + 1;
-      failuresByTool.set(call.name, failures);
-
-      if (failures >= MAX_FAILURES_PER_TOOL) {
-        log.warn(`${call.name} failed ${failures}x — stopping and explaining`);
-        skipRemaining(calls, index);
-        enterRca();
-        break;
-      }
-    }
+    const { shouldEnterRca } = await runToolBatch({
+      calls,
+      toolsByName,
+      messages,
+      toolCalls,
+      failuresByTool,
+      rcaMode,
+      maxFailuresPerTool: MAX_FAILURES_PER_TOOL,
+      cancellation,
+      emit,
+      log,
+    });
+    if (shouldEnterRca) enterRca();
   }
 
   return finish('failure', rcaFallback || rawError());
 }
-
-interface ToolOutcome {
-  result: string;
-  ok: boolean;
-  /** Retrying cannot help — stop the run and explain instead. */
-  terminal?: boolean;
-}
-
-async function executeTool(
-  toolsByName: Map<string, { invoke: (args: any) => Promise<any> }>,
-  name: string,
-  args: Record<string, unknown>,
-): Promise<ToolOutcome> {
-  const selected = toolsByName.get(name);
-  if (!selected) {
-    return { result: JSON.stringify({ ok: false, error: `Unknown tool "${name}".` }), ok: false };
-  }
-
-  try {
-    const output = await selected.invoke(args);
-    const result = typeof output === 'string' ? output : JSON.stringify(output);
-    return { result, ok: resultOk(result) };
-  } catch (error: any) {
-    // Surfaced back to the model so it can correct itself rather than killing the run.
-    // `verboseParsingErrors` on every tool makes LangChain name the offending fields here.
-    const statusCode = error?.statusCode;
-    return {
-      result: JSON.stringify({ ok: false, error: error?.message ?? 'Tool failed', ...(statusCode ? { statusCode } : {}) }),
-      ok: false,
-      terminal: statusCode === 409,
-    };
-  }
-}
-
-// Reads the flag rather than searching for it: `"ok":false` also occurs inside successful
-// payloads — a fetched page, a search snippet — and two false failures divert the run into RCA.
-const resultOk = (result: string): boolean => {
-  try {
-    return (JSON.parse(result) as { ok?: unknown })?.ok !== false;
-  } catch {
-    return true;
-  }
-};
 
 const errorTextOf = (result: string): string => {
   try {
     return String(JSON.parse(result)?.error ?? result);
   } catch {
     return result;
-  }
-};
-
-const summarize = (result: string): string => {
-  try {
-    const parsed = JSON.parse(result);
-    if (parsed?.ok === false) return String(parsed.error);
-    if (parsed?.data?.zones) return `${parsed.data.zones.length} zone(s) found`;
-    if (parsed?.data?.loadBalancers) return `${parsed.data.loadBalancers.length} load balancer(s) found`;
-    if (parsed?.data?.fullDomain) return String(parsed.data.fullDomain);
-    if (parsed?.data?.message) return String(parsed.data.message);
-    return 'Completed';
-  } catch {
-    return result.slice(0, 160);
   }
 };
 
