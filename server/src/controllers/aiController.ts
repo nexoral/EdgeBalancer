@@ -212,7 +212,9 @@ export const getAiRun = async (req: Request, res: Response, next: NextFunction) 
       throw new Error('Invalid run ID');
     }
 
-    const run = await AiRun.findOne({ _id: runId, userId }).lean();
+    const run = await AiRun.findOne({ _id: runId, userId })
+      .select('-toolCalls.result -toolCalls.args')
+      .lean();
     if (!run) {
       res.status(404);
       throw new Error('AI run not found');
