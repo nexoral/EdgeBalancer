@@ -86,6 +86,11 @@ export class AppResponse {
     return this;
   }
 
+  header(name: string, value: string) {
+    this.reply.header(name, value);
+    return this;
+  }
+
   json(payload: unknown) {
     if (!this.reply.sent) {
       this.reply.send(payload);
