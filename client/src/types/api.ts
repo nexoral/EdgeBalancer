@@ -288,17 +288,12 @@ export interface AiStep {
   detail?: string;
 }
 
-export interface AiRunToolCallSummary {
-  name: string;
-}
-
 export interface AiRunListItem {
   _id: string;
   prompt: string;
   outcome: AiOutcome;
   durationMs: number;
   finalModel: string | null;
-  toolCalls: AiRunToolCallSummary[];
   createdAt: string;
 }
 
