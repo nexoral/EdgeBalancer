@@ -292,7 +292,7 @@ export default function LandingPage() {
                     Native MCP Server
                   </span>
                   <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--green)]/10 text-[var(--green)] border border-[var(--green)]/30">
-                    25 Tools · OAuth 2.0 + PKCE
+                    26 Tools · OAuth 2.0 + PKCE
                   </span>
                 </div>
                 <h3 className="text-xl font-semibold text-[var(--text)] mb-2">

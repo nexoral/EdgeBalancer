@@ -297,7 +297,7 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
       },
       {
         title: '[PLAN:MATRIX_SUPPORT] MCP & Control Plane Access Matrix (mcp, control-plane, agent-traces, deployments)',
-        description: 'All plans include the Control Plane (/overview), Deployment History (/sessions), and MCP Access (/mcp) with OAuth 2.0 + 25 MCP tools scoped to your plan quotas. Pro and Pro Annual unlock unlimited resources and full Autonomous Edge AI Studio access.',
+        description: 'All plans include the Control Plane (/overview), Deployment History (/sessions), and MCP Access (/mcp) with OAuth 2.0 + 26 MCP tools scoped to your plan quotas. Pro and Pro Annual unlock unlimited resources and full Autonomous Edge AI Studio access.',
       },
     ],
   },

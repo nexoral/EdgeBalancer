@@ -79,12 +79,15 @@ const SHARED_STYLES = `
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
     background: var(--bg);
     color: var(--text);
+    width: 100%;
     min-height: 100vh;
-    padding: 24px clamp(16px, 3vw, 48px) 40px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
     line-height: 1.5;
   }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-  .shell { width: 100%; max-width: 1520px; margin: 0 auto; }
+  .shell { width: 100%; flex: 1; display: flex; flex-direction: column; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
     padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line);
@@ -97,7 +100,7 @@ const SHARED_STYLES = `
   }
   .pill.green { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.1); color: var(--green); }
   .pill.blue { border-color: rgba(59, 130, 246, 0.35); background: rgba(59, 130, 246, 0.1); color: var(--accent); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.9fr); gap: 22px; align-items: start; }
+  .grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.9fr); gap: 22px; align-items: stretch; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
   .card {
     background: var(--surface); border: 1px solid var(--line);
@@ -218,7 +221,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <span class="pill blue mono">OAuth 2.0 + PKCE${codeChallengeMethod ? ` (${escapeHtml(codeChallengeMethod)})` : ''}</span>
-        <span class="pill green mono">25 MCP Tools</span>
+        <span class="pill green mono">26 MCP Tools</span>
       </div>
     </div>
 
@@ -251,9 +254,9 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
 
         <div class="section-gap">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h2 style="margin-bottom:0;">Capabilities Covered (25 Tools)</h2>
+            <h2 style="margin-bottom:0;">Capabilities Covered (26 Tools)</h2>
             <div style="display:flex;gap:6px;">
-              <span class="chip read mono">green = read (14)</span>
+              <span class="chip read mono">green = read (15)</span>
               <span class="chip write mono">blue = write (11)</span>
             </div>
           </div>
@@ -306,10 +309,11 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Account, Sessions &amp; Billing</span>
-                <span class="group-count mono">4 tools</span>
+                <span class="group-count mono">5 tools</span>
               </div>
-              <div class="group-desc">Inspect active plan limits, immutable deployment Session snapshots, Worker JS code, and past Cashfree orders.</div>
+              <div class="group-desc">Inspect account profile &amp; 2FA status, active plan limits, immutable deployment Session snapshots, Worker JS code, and past Cashfree orders.</div>
               <div class="tool-chips mono">
+                <span class="chip read">get_user_details</span>
                 <span class="chip read">get_current_plan</span>
                 <span class="chip read">list_sessions</span>
                 <span class="chip read">get_session_script</span>
@@ -338,7 +342,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
         <p class="sub" style="margin-bottom:16px;">${escapeHtml(ctaSub)}</p>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-          <span class="pill green mono">mcp:read · 14 tools</span>
+          <span class="pill green mono">mcp:read · 15 tools</span>
           <span class="pill blue mono">mcp:write · 11 tools</span>
         </div>
 
