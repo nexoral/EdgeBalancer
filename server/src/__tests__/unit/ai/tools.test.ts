@@ -409,6 +409,37 @@ describe('account, history, and compaction tools', () => {
     expect(parsed.data.limits).toBeDefined();
   });
 
+  it('get_user_details returns sanitized user profile without secrets', async () => {
+    const createdAt = new Date('2026-01-01T00:00:00Z');
+    mockedUserFindById.mockReturnValue({
+      populate: jest.fn().mockResolvedValue({
+        _id: AUTHENTICATED_USER,
+        name: 'Test User',
+        email: 'user@example.com',
+        username: 'testuser',
+        phoneNumber: null,
+        cloudflareAccountId: 'cf-acc-1',
+        cloudflareApiToken: 'secret-token',
+        cloudflareOAuthConnected: false,
+        passkeys: [],
+        totpDevices: [],
+        paymentId: null,
+        createdAt,
+      }),
+    });
+
+    const raw = await toolNamed('get_user_details').invoke({});
+    const parsed = JSON.parse(String(raw));
+
+    expect(mockedUserFindById).toHaveBeenCalledWith(AUTHENTICATED_USER);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.data.email).toBe('user@example.com');
+    expect(parsed.data.username).toBe('testuser');
+    expect(parsed.data.hasCloudflareCredentials).toBe(true);
+    expect(parsed.data.cloudflareApiToken).toBeUndefined();
+    expect(parsed.data.createdAt).toBe(createdAt.toISOString());
+  });
+
   it('list_sessions queries Session excluding worker script content and applies filter', async () => {
     const chain = {
       select: jest.fn().mockReturnThis(),

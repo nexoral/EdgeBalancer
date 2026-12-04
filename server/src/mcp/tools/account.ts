@@ -13,6 +13,20 @@ const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON
 
 export function registerAccountTools(server: McpServer, user: McpUserContext) {
   server.registerTool(
+    'get_user_details',
+    {
+      description:
+        "Get the signed-in user's account profile and security status (name, email, username, phoneNumber, Cloudflare connection status, 2FA/passkeys, subscription plan, and creation date).",
+      inputSchema: {},
+    },
+    async () => {
+      const doc = await User.findById(user.userId).populate('paymentId');
+      if (!doc) return text({ error: 'User account not found.' });
+      return text({ ...toUserPayload(doc), createdAt: doc.createdAt ?? null });
+    },
+  );
+
+  server.registerTool(
     'get_current_plan',
     {
       description: 'Get the current subscription plan, expiry date, and feature limits.',
