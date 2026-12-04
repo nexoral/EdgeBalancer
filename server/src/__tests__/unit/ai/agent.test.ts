@@ -454,6 +454,37 @@ describe('runAgent failure handling', () => {
     expect(mockedSaveConversation).toHaveBeenCalledWith('user-1', 'conv-123', expect.any(Array));
   });
 
+  it('re-unlocks previously used tools when restoring conversation from Redis', async () => {
+    const countTokens = jest.fn(async () => JSON.stringify({ ok: true, tokens: 100 }));
+    mockedBuildTools.mockReturnValue([
+      fakeTool('find_tools', jest.fn(async () => JSON.stringify({ ok: true }))),
+      fakeTool('count_tokens', countTokens),
+    ]);
+    mockedLoadConversation.mockResolvedValueOnce([
+      { type: 'human', content: 'how many tokens?' },
+      { type: 'ai', content: '', toolCalls: [{ id: 'c1', name: 'find_tools', args: { names: ['count_tokens'] } }] },
+      { type: 'tool', content: '{"ok":true}', toolCallId: 'c1' },
+      { type: 'ai', content: '', toolCalls: [{ id: 'c2', name: 'count_tokens', args: {} }] },
+      { type: 'tool', content: '{"ok":true,"tokens":100}', toolCallId: 'c2' },
+      { type: 'ai', content: '100 tokens.' },
+    ]);
+    mockedInvoke.mockResolvedValueOnce(aiMessage([], 'Still 100 tokens.'));
+
+    await runAgent({
+      runId: 'run-2',
+      userId: 'user-1',
+      userEmail: null,
+      history: [{ role: 'user', content: 'count again' }],
+      conversationKey: 'conv-123',
+      cancellation: { isCancelled: () => false, throwIfCancelled: async () => undefined } as any,
+      emit: jest.fn(),
+      trace: createTrace(),
+    });
+
+    const boundNames = mockedInvoke.mock.calls[0][0].tools.map((t: any) => t.name);
+    expect(boundNames).toEqual(['find_tools', 'count_tokens']);
+  });
+
   it('saves conversation state to Redis only once when loop exits in finish', async () => {
     const listZones = jest.fn(async () => JSON.stringify({ ok: true, zones: [] }));
     mockedBuildTools.mockReturnValue([fakeTool('list_zones', listZones)]);
