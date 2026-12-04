@@ -180,7 +180,7 @@ export const listAiRuns = async (req: Request, res: Response, next: NextFunction
     const runs = await AiRun.find(query)
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit + 1)
-      .select('runId prompt outcome durationMs finalModel toolCalls.name createdAt')
+      .select('runId prompt outcome durationMs finalModel createdAt')
       .lean();
 
     const hasMore = runs.length > limit;

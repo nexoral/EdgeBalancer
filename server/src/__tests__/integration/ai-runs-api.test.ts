@@ -161,9 +161,8 @@ describe('GET /api/ai/runs', () => {
 
     const res = await app.inject({ method: 'GET', url: '/api/ai/runs', headers: cookie });
     const body = res.json();
-    expect(body.data.runs[0].toolCalls[0].name).toBe('list_zones');
+    expect(body.data.runs[0].toolCalls).toBeUndefined();
     expect(body.data.runs[0].finalModel).toBe('qwen/qwen3.8-27b');
-    // Args and result should NOT be in the list response (select only includes toolCalls.name)
   });
 });
 
