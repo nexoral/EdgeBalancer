@@ -102,7 +102,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
       };
 
     case 'tool_result':
-      return { ...state, steps: closeLastStep(state.steps, event.payload.ok, event.payload.summary) };
+      return { ...state, steps: closeLastStep(state.steps, event.payload.ok, event.payload.summary, labelFor(event.payload.name)) };
 
     case 'compaction_start':
       return {
@@ -173,11 +173,14 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
 }
 
 
-function closeLastStep(steps: AiStep[], ok: boolean, detail: string): AiStep[] {
-  const lastRunning = steps.map((s) => s.state).lastIndexOf('running');
-  if (lastRunning === -1) return steps;
+function closeLastStep(steps: AiStep[], ok: boolean, detail: string, label?: string): AiStep[] {
+  const matchIdx = label
+    ? steps.findIndex((s) => s.state === 'running' && s.label === label)
+    : -1;
+  const target = matchIdx !== -1 ? matchIdx : steps.map((s) => s.state).lastIndexOf('running');
+  if (target === -1) return steps;
   const next = [...steps];
-  next[lastRunning] = { ...next[lastRunning], state: ok ? 'ok' : 'failed', detail };
+  next[target] = { ...next[target], state: ok ? 'ok' : 'failed', detail };
   return next;
 }
 
