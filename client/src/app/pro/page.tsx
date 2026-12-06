@@ -12,6 +12,7 @@ import { openCashfreeCheckout } from '@/lib/cashfree';
 // All features — one entry per feature, with plan-specific labels
 const ALL_FEATURES: { free: string | null; student: string | null; pro: string | null }[] = [
   { free: 'Up to 5 load balancers', student: 'Up to 10 load balancers', pro: 'Unlimited load balancers' },
+  { free: '1 API Gateway (5 routes)', student: 'Up to 3 API Gateways (20 routes)', pro: 'Unlimited API Gateways & routes' },
   { free: 'All 7 traffic strategies', student: 'All 7 traffic strategies', pro: 'All 7 traffic strategies' },
   { free: 'Health Checks (up to 2 LBs)', student: 'Health Checks (up to 5 LBs)', pro: 'Unlimited Health Checks' },
   { free: 'Smart Placement (auto, locked)', student: 'Custom Smart Placement', pro: 'Custom Smart Placement' },
@@ -19,8 +20,9 @@ const ALL_FEATURES: { free: string | null; student: string | null; pro: string |
   { free: 'Deployment history', student: 'Deployment history', pro: 'Deployment history' },
   { free: null, student: 'Cloudflare analytics per card', pro: 'Cloudflare analytics per card' },
   { free: null, student: 'Download Worker scripts', pro: 'Download Worker scripts' },
-  { free: null, student: null, pro: 'AI Agent' },
-  { free: null, student: null, pro: 'Rate Limiting' },
+  { free: null, student: 'Identity rate limiting & JWT Auth', pro: 'Identity rate limiting & JWT Auth' },
+  { free: null, student: null, pro: 'Canary, Shadowing & BFF Fan-Out' },
+  { free: null, student: null, pro: 'AI Agent (30 tools)' },
 ];
 
 interface FeatureSpec {
@@ -980,7 +982,7 @@ export default function ProPage() {
                       </div>
                     ))}
                     {ALL_FEATURES.filter(f => !f.free).map(f => (
-                      <div key={f.student || f.pro || ''} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: 'var(--text-3)' }}>
+                      <div key={f.student || f.pro || ''} aria-label={`Not included: ${f.student || f.pro}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: 'var(--text-3)', textDecoration: 'line-through', opacity: 0.7 }}>
                         <Icons.X size={15} stroke="var(--text-3)" style={{ marginTop: 2, flexShrink: 0 }} />
                         <span>{f.student || f.pro}</span>
                       </div>
@@ -1020,7 +1022,7 @@ export default function ProPage() {
                       </div>
                     ))}
                     {ALL_FEATURES.filter(f => !f.student).map(f => (
-                      <div key={f.pro || ''} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: 'var(--text-3)' }}>
+                      <div key={f.pro || ''} aria-label={`Not included: ${f.pro}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: 'var(--text-3)', textDecoration: 'line-through', opacity: 0.7 }}>
                         <Icons.X size={15} stroke="var(--text-3)" style={{ marginTop: 2, flexShrink: 0 }} />
                         <span>{f.pro}</span>
                       </div>
