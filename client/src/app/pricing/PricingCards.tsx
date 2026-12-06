@@ -22,7 +22,7 @@ export function PricingCards() {
         'All 7 traffic strategies',
         'Active Health Checks (up to 2 LBs)',
         'Pause / resume & immutable session rollback',
-        'MCP Server access (25 tools, OAuth 2.0 + PKCE)',
+        'MCP Server access (26 tools, OAuth 2.0 + PKCE)',
       ],
     },
     {
@@ -128,7 +128,7 @@ export function PricingCards() {
             </div>
 
             <div className="mt-8 pt-6 border-t border-[var(--line)]">
-              <CTAButton />
+              <CTAButton label={plan.name === 'Pro' ? 'Get started' : undefined} />
             </div>
           </div>
         ))}

@@ -203,7 +203,7 @@ export function StatsClient() {
         />
         <StatCard
           kicker="total load balancers"
-          label="total Load Balancers"
+          label="Total Load Balancers"
           value={data?.loadBalancers ?? null}
           sub="Worker balancers deployed"
           icon={Icons.Layers}
@@ -212,7 +212,7 @@ export function StatsClient() {
         />
         <StatCard
           kicker="total api gateways"
-          label="total API Gateways"
+          label="Total API Gateways"
           value={data?.gateways ?? null}
           sub="Gateway workers"
           icon={Icons.Globe}

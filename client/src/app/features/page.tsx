@@ -163,7 +163,7 @@ export default function FeaturesPage() {
                 Streams live SSE steps across a 4-provider failover ladder (OpenRouter → Gemini → NVIDIA NIM → Groq),
                 tracks the 4,000-token compaction budget, and switches to read-only Root Cause Analysis if any tool fails.
               </p>
-              <Link href="/ai-runs" className="text-xs font-mono text-[var(--accent)] hover:underline">View AI Runs trace format →</Link>
+              <Link href="/developers" className="text-xs font-mono text-[var(--accent)] hover:underline">View API &amp; trace docs →</Link>
             </div>
 
             <div className="feature-card p-8">
