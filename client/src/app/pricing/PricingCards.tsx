@@ -22,17 +22,17 @@ export function PricingCards() {
         'All 7 traffic strategies',
         'Active Health Checks (up to 2 LBs)',
         'Pause / resume & immutable session rollback',
-        'MCP Server access (25 tools, OAuth 2.0 + PKCE)',
+        'MCP Server access (26 tools, OAuth 2.0 + PKCE)',
       ],
     },
     {
       name: "Student's Support",
       price: annual ? '₹470' : '₹49',
       period: annual ? '/year' : '/month',
-      subnote: annual ? '365 days · ₹39/mo effective (save 20%)' : '30 days · 14-day free trial available',
+      subnote: annual ? '365 days · ₹39/mo effective (save 20%)' : '30 days · one-time payment',
       description: 'For students, solo builders, and indie projects.',
       highlighted: true,
-      badge: '14-Day Free Trial',
+      badge: 'Popular',
       features: [
         'Up to 10 load balancers',
         'Up to 3 API Gateways (20 routes each)',
@@ -48,10 +48,10 @@ export function PricingCards() {
       name: 'Pro',
       price: annual ? '₹2,870' : '₹299',
       period: annual ? '/year' : '/month',
-      subnote: annual ? '365 days · ₹239/mo effective (save 20%)' : '30 days · one-time payment',
+      subnote: annual ? '365 days · ₹239/mo effective (save 20%)' : '30 days · 14-day free trial available',
       description: 'For teams, multi-service gateways, and Edge AI automation.',
       highlighted: false,
-      badge: 'Full Access',
+      badge: '14-Day Free Trial',
       features: [
         'Unlimited load balancers & API Gateways',
         'Unlimited health checks, routes & all rule quotas',
@@ -128,7 +128,7 @@ export function PricingCards() {
             </div>
 
             <div className="mt-8 pt-6 border-t border-[var(--line)]">
-              <CTAButton />
+              <CTAButton label={plan.name === 'Pro' ? 'Get started' : undefined} />
             </div>
           </div>
         ))}

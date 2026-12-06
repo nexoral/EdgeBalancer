@@ -145,7 +145,7 @@ export default function DevelopersPage() {
             <a href="/openapi.json" className="btn btn-primary btn-sm">OpenAPI 3.1 Spec (JSON)</a>
             <a href="/llms.txt" className="btn btn-ghost btn-sm">llms.txt</a>
             <a href="/llms-full.txt" className="btn btn-ghost btn-sm">llms-full.txt</a>
-            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (25 tools) ↓</a>
+            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (26 tools) ↓</a>
           </div>
         </section>
 
@@ -308,7 +308,7 @@ export default function DevelopersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--green)]">mcp:read (14 Tools)</h3>
+                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--green)]">mcp:read ({MCP_READ_TOOLS.length} Tools)</h3>
                 <span className="font-mono text-[11px] text-[var(--text-3)]">Read-only inspection</span>
               </div>
               <div className="flex flex-wrap gap-2">

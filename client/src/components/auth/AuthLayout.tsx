@@ -18,7 +18,7 @@ interface AuthLayoutProps {
 export const AuthLayout = ({ children, step, onBack, aside }: AuthLayoutProps) => {
   const steps: AuthStep[] = [
     { n: '01', t: 'Create your account', d: 'One tap with Google or GitHub. No credit card.' },
-    { n: '02', t: 'Connect Cloudflare', d: 'Paste a scoped API token — Workers + DNS edit access.' },
+    { n: '02', t: 'Connect Cloudflare', d: 'Authorize via Cloudflare OAuth 2.0 or paste a scoped API token.' },
     { n: '03', t: 'Deploy your first balancer', d: 'Pick zone, add origins, choose strategy. 60 seconds.' },
   ];
 
@@ -77,7 +77,7 @@ export const AuthLayout = ({ children, step, onBack, aside }: AuthLayoutProps) =
         </div>
 
         <div className="relative z-10 font-mono text-[11px] text-[var(--text-3)] uppercase tracking-wider">
-          &quot;Our p95 dropped 62% in a weekend.&quot; — platform eng, fintech
+          Zero traffic proxying · AES-256-GCM encrypted credentials
         </div>
       </div>
 

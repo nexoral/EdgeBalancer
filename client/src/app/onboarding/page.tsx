@@ -181,6 +181,16 @@ export default function OnboardingPage() {
               {loading ? 'Verifying with Cloudflare...' : 'Connect account'}
               {!loading && <Icons.Arrow size={14} />}
             </button>
+
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setMode('choose')}
+              disabled={loading}
+              style={{ justifyContent: 'center', width: '100%', fontSize: 13, color: 'var(--text-3)' }}
+            >
+              ← Back to Cloudflare OAuth
+            </button>
           </div>
         </form>
 

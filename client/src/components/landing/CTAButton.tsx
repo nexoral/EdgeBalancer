@@ -8,13 +8,14 @@ interface CTAButtonProps {
   className?: string;
   size?: 'sm' | 'lg';
   style?: React.CSSProperties;
+  label?: string;
 }
 
 /**
  * Client component for CTA buttons that change based on auth state.
- * Shows nothing while loading, "Dashboard" when logged in, "Start free" when not.
+ * Shows nothing while loading, "Dashboard" when logged in, "Start free" (or custom label) when not.
  */
-export function CTAButton({ className = 'btn btn-primary', size = 'lg', style }: CTAButtonProps) {
+export function CTAButton({ className = 'btn btn-primary', size = 'lg', style, label }: CTAButtonProps) {
   const router = useRouter();
   const { user, loading } = useAuth();
 
@@ -30,7 +31,7 @@ export function CTAButton({ className = 'btn btn-primary', size = 'lg', style }:
 
   return (
     <button className={`${className} ${size === 'lg' ? 'btn-lg' : 'btn-sm'}`} onClick={() => router.push('/login')} style={style}>
-      {size === 'lg' ? 'Start free' : 'Deploy your first balancer'} <Icons.Arrow size={size === 'lg' ? 16 : 14} />
+      {label ?? (size === 'lg' ? 'Start free' : 'Deploy your first balancer')} <Icons.Arrow size={size === 'lg' ? 16 : 14} />
     </button>
   );
 }

@@ -39,7 +39,7 @@ export default function AboutPage() {
               },
               {
                 title: 'Built for Automation',
-                desc: 'Operate via the Next.js dashboard, REST API, Edge Ai (Pro), or the 25-tool OAuth 2.0 + PKCE MCP server.',
+                desc: 'Operate via the Next.js dashboard, REST API, Edge Ai (Pro), or the 26-tool OAuth 2.0 + PKCE MCP server.',
               },
             ].map((card) => (
               <div key={card.title} className="feature-card p-6 sm:p-7">

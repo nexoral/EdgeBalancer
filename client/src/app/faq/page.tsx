@@ -107,7 +107,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: 'How does the MCP Server work?',
-        a: 'Connect any supported client (Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, Kiro CLI) to https://apiedge.nexoral.in/mcp using OAuth 2.0 + PKCE to access 25 tools (14 mcp:read, 11 mcp:write).',
+        a: 'Connect any supported client (Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, Kiro CLI) to https://apiedge.nexoral.in/mcp using OAuth 2.0 + PKCE to access 26 tools (15 mcp:read, 11 mcp:write).',
       },
     ],
   },

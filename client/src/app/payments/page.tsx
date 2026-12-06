@@ -319,7 +319,7 @@ export default function PaymentsPage() {
                   </div>
                   <h2 style={{ fontSize: 19, margin: 0, letterSpacing: '-0.02em' }}>No payment records yet</h2>
                   <p style={{ color: 'var(--text-3)', fontSize: 13.5, marginTop: 8, lineHeight: 1.6 }}>
-                    Your orders, receipts, and subscription renewals will appear here once you upgrade to Pro.
+                    Your orders, receipts, and plan purchases will appear here once you upgrade to Pro.
                   </p>
                   <button
                     onClick={() => router.push('/pro')}

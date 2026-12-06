@@ -17,6 +17,7 @@ export const BLOG_CATEGORIES = [
   'Deep Dives',
   'Best Practices',
   'Use Cases',
+  'Gateways',
 ];
 
 export const blogPosts: BlogPost[] = [
