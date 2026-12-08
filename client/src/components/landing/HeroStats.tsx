@@ -15,8 +15,7 @@ export function HeroStats() {
   const [stats, setStats] = useState<PublicStats | null>(null);
 
   useEffect(() => {
-    const url = `${process.env.NEXT_PUBLIC_API_URL || 'https://apiedge.nexoral.in'}/api/stats/public`;
-    fetch(url)
+    fetch('/api/stats/public')
       .then((r) => r.json())
       .then((j) => {
         if (j.success && j.data) setStats(j.data);

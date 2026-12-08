@@ -3,15 +3,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-
 export function Footer() {
   const [status, setStatus] = useState<'ok' | 'down' | 'loading'>('loading');
 
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const res = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(5000) });
+        const res = await fetch('/api/health', { signal: AbortSignal.timeout(5000) });
         const data = await res.json();
         setStatus(data.status === 'ok' ? 'ok' : 'down');
       } catch {
