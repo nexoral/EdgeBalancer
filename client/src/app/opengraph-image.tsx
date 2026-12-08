@@ -58,6 +58,8 @@ export default async function OGImage() {
         {/* Title */}
         <div
           style={{
+            display: 'flex',
+            flexDirection: 'column',
             fontSize: 64,
             fontWeight: 700,
             color: '#fff',
@@ -66,8 +68,7 @@ export default async function OGImage() {
             marginBottom: 24,
           }}
         >
-          Cloudflare Worker
-          <br />
+          <span>Cloudflare Worker</span>
           <span style={{ color: '#6366f1' }}>Load Balancer</span>
         </div>
 
