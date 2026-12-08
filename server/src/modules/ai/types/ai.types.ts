@@ -15,6 +15,7 @@ export type AiEventName =
   | 'compaction_start'
   | 'compaction_result'
   | 'context_usage'
+  | 'token'
   | 'done'
   | 'error';
 

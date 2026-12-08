@@ -95,7 +95,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
       return { ...state, activeModel: event.payload.model, isChangingModel: false };
 
     case 'model_switch':
-      return { ...state, modelNote: `Falling back to ${event.payload.to}`, activeModel: event.payload.to, isChangingModel: true };
+      return { ...state, modelNote: `Falling back to ${event.payload.to}`, activeModel: event.payload.to, isChangingModel: true, message: '' };
 
     case 'status':
       return { ...state, statusMessage: event.payload.message, progress: event.payload.progress };
@@ -103,6 +103,7 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
     case 'tool_start':
       return {
         ...state,
+        message: '',
         isCompacting: event.payload.name === 'compact_chat' ? true : state.isCompacting,
         statusMessage: labelFor(event.payload.name),
         steps: [...state.steps, { label: labelFor(event.payload.name), state: 'running' }],
@@ -149,6 +150,12 @@ export function applyAiEvent(state: AiRunState, event: AiEvent): AiRunState {
         ...state,
         contextTokens: event.payload.tokens,
         tokenBudget: event.payload.tokenBudget,
+      };
+
+    case 'token':
+      return {
+        ...state,
+        message: `${state.message}${event.payload.text}`,
       };
 
     case 'done':
@@ -1106,7 +1113,7 @@ export function AiAgentModal({
   const lastIsAssistant = messages.length > 0 && messages[messages.length - 1].role === 'assistant';
   const historyMessages = lastIsAssistant ? messages.slice(0, -1) : messages;
   const latestAssistantMessage = lastIsAssistant ? messages[messages.length - 1] : null;
-  const finalMessageText = latestAssistantMessage?.content || (finished && run.message ? run.message : null);
+  const finalMessageText = latestAssistantMessage?.content || (run.message ? run.message : null);
 
   useEffect(() => {
     const el = threadRef.current;
