@@ -128,4 +128,18 @@ export class CloudflareClient {
 
     return response.data?.result ?? [];
   }
+
+  async getDnsRecords(zoneId: string, params?: { name?: string; type?: string }): Promise<any[]> {
+    const query = new URLSearchParams();
+    if (params?.name?.trim()) query.set('name', params.name.trim());
+    if (params?.type?.trim()) query.set('type', params.type.trim().toUpperCase());
+    query.set('per_page', '100');
+
+    const response = await retryWithBackoff(
+      () => this.client.get(`/zones/${zoneId}/dns_records?${query.toString()}`),
+      { maxRetries: 3 }
+    );
+
+    return response.data?.result ?? [];
+  }
 }
