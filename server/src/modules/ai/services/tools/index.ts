@@ -20,6 +20,7 @@ export const MUTATING_TOOL_NAMES = [
   'delete_gateway',
   'pause_gateway',
   'resume_gateway',
+  'rollback_to_session',
 ];
 
 export function collectDomainTools(ctx: ToolContext): StructuredToolInterface[] {

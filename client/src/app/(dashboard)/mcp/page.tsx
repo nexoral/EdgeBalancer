@@ -160,6 +160,8 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
     tools: [
       { name: 'get_analytics', scope: 'read', summary: 'Fetch Worker traffic, request counts, and error metrics (24h/7d).' },
       { name: 'get_health_status', scope: 'read', summary: 'Inspect live origin health-check status for a load balancer.' },
+      { name: 'probe_origin_url', scope: 'read', summary: 'Probe any public origin URL for reachability, status, and latency.' },
+      { name: 'check_cloudflare_status', scope: 'read', summary: 'Verify connected Cloudflare credentials and token permissions.' },
       { name: 'restart_origin_health', scope: 'write', summary: 'Re-enable and immediately probe an origin health check.' },
     ],
   },
@@ -171,6 +173,8 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
       { name: 'get_current_plan', scope: 'read', summary: 'Check active subscription plan, expiry date, and quotas.' },
       { name: 'list_sessions', scope: 'read', summary: 'List immutable deployment snapshots and history.' },
       { name: 'get_session_script', scope: 'read', summary: 'Retrieve compiled Cloudflare Worker JS for an active session.' },
+      { name: 'diff_sessions', scope: 'read', summary: 'Compare metadata and Worker script diffs between two sessions.' },
+      { name: 'rollback_to_session', scope: 'write', summary: 'Roll back a load balancer to a previous Session snapshot.' },
       { name: 'list_payments', scope: 'read', summary: 'List payment history records and purchased plans.' },
     ],
   },
@@ -179,6 +183,7 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
     access: 'Connected DNS zones, hostname checks & KB',
     tools: [
       { name: 'list_zones', scope: 'read', summary: 'List active Cloudflare zones available for deployment.' },
+      { name: 'list_dns_records', scope: 'read', summary: 'Inspect DNS records, Worker custom domains, and routes in a zone.' },
       { name: 'validate_hostname', scope: 'read', summary: 'Pre-check hostname availability before creating an LB or gateway.' },
       { name: 'search_knowledge_base', scope: 'read', summary: 'Search EdgeBalancer docs (strategies, quotas, SSL, error codes).' },
     ],

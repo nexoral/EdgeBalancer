@@ -103,11 +103,11 @@ const FAQ_CATEGORIES = [
     faqs: [
       {
         q: 'What can Edge Ai do?',
-        a: 'Available on Pro, Edge Ai exposes 30 tools over live SSE streams to deploy/manage load balancers, gateways, health checks, zones, and sessions using real REST orchestrators with Redis locks and automatic rollback.',
+        a: 'Available on Pro, Edge Ai exposes 35 tools over live SSE streams to deploy/manage load balancers, gateways, health checks, zones, and sessions using real REST orchestrators with Redis locks and automatic rollback.',
       },
       {
         q: 'How does the MCP Server work?',
-        a: 'Connect any supported client (Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, Kiro CLI) to https://apiedge.nexoral.in/mcp using OAuth 2.0 + PKCE to access 26 tools (15 mcp:read, 11 mcp:write).',
+        a: 'Connect any supported client (Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, Kiro CLI) to https://apiedge.nexoral.in/mcp using OAuth 2.0 + PKCE to access 31 tools (19 mcp:read, 12 mcp:write).',
       },
     ],
   },

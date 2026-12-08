@@ -10,6 +10,7 @@ import { pauseLoadBalancerTool } from './pause-load-balancer.tool';
 import { resumeLoadBalancerTool } from './resume-load-balancer.tool';
 import { getOriginIpTool } from './get-origin-ip.tool';
 import { validateHostnameTool } from './validate-hostname.tool';
+import { listDnsRecordsTool } from './list-dns-records.tool';
 
 export function collectLbTools(ctx: ToolContext): StructuredToolInterface[] {
   return [
@@ -23,5 +24,6 @@ export function collectLbTools(ctx: ToolContext): StructuredToolInterface[] {
     resumeLoadBalancerTool(ctx),
     getOriginIpTool(ctx),
     validateHostnameTool(ctx),
+    listDnsRecordsTool(ctx),
   ];
 }

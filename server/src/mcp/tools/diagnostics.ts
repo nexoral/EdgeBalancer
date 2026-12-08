@@ -1,14 +1,20 @@
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { McpUserContext } from '../types';
+import { User } from '../../models/User';
 import { LoadBalancer } from '../../models/LoadBalancer';
 import { Gateway } from '../../models/Gateway';
 import { PLANS } from '../../config/plans';
 import { getUserPlan } from '../../modules/payment/services/subscription.service';
 import { fetchWorkerAnalytics } from '../../modules/loadbalancer/services/analytics.service';
 import { getCloudflareCredentialsForUser } from '../../modules/loadbalancer/services/credentials.service';
+import { getCloudflareCredentials } from '../../services/credentialsService';
+import { CloudflareClient } from '../../services/cloudflareClient';
 import { buildHealthSummary, getSchedulerForLb } from '../../modules/healthcheck/services/scheduler.service';
 import { enqueueImmediateHealthCheck } from '../../modules/healthcheck/services/queue.service';
+import { isBlockedIp } from '../../modules/ai/services/tools/diagnostics/probe-origin-url.tool';
 
 const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] });
 
@@ -121,6 +127,94 @@ export function registerDiagnosticsTools(server: McpServer, user: McpUserContext
       } catch (err: any) {
         return text({ error: err?.message || 'Failed to restart origin health check.' });
       }
+    },
+  );
+
+  server.registerTool(
+    'probe_origin_url',
+    {
+      description: 'Probe a public origin URL (http/https) to check reachability, HTTP status, redirect target, and response latency in ms.',
+      inputSchema: { url: z.string() },
+    },
+    async ({ url }) => {
+      let parsed: URL;
+      try {
+        parsed = new URL(url.trim());
+      } catch {
+        return text({ error: 'Invalid URL.' });
+      }
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return text({ error: 'Only http:// and https:// URLs are supported.' });
+      }
+      const hostname = parsed.hostname.replace(/^\[|\]$/g, '');
+      if (net.isIP(hostname)) {
+        if (isBlockedIp(hostname)) return text({ error: 'Refusing to probe private, loopback, or reserved IP addresses.' });
+      } else {
+        try {
+          const addresses = await dns.lookup(hostname, { all: true });
+          if (addresses.length === 0 || addresses.some((entry) => isBlockedIp(entry.address))) {
+            return text({ error: 'Hostname resolves to a private, loopback, or reserved IP address.' });
+          }
+        } catch {
+          return text({ error: `DNS lookup failed for ${hostname}.` });
+        }
+      }
+
+      const started = performance.now();
+      try {
+        let res = await fetch(parsed.toString(), { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(5000) });
+        if (res.status === 405) {
+          res = await fetch(parsed.toString(), { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(5000) });
+          await res.body?.cancel();
+        }
+        return text({
+          url: parsed.toString(),
+          reachable: true,
+          status: res.status,
+          statusText: res.statusText,
+          latencyMs: Math.round(performance.now() - started),
+          redirectLocation: res.headers.get('location'),
+        });
+      } catch (err: any) {
+        return text({
+          url: parsed.toString(),
+          reachable: false,
+          latencyMs: Math.round(performance.now() - started),
+          error: err?.message || 'Connection failed',
+        });
+      }
+    },
+  );
+
+  server.registerTool(
+    'check_cloudflare_status',
+    {
+      description: "Verify the user's connected Cloudflare credentials and test Workers Scripts, Zone Read, and DNS Edit permissions.",
+      inputSchema: { zoneId: z.string().optional() },
+    },
+    async ({ zoneId }) => {
+      const credentials = await getCloudflareCredentials(user.userId);
+      if (!credentials) {
+        return text({
+          connected: false,
+          accountId: null,
+          authMethod: null,
+          permissions: { workersScripts: false, zoneRead: false, dnsEdit: false },
+        });
+      }
+      const doc = await User.findById(user.userId).select('cloudflareOAuthConnected').lean();
+      const client = new CloudflareClient(credentials.apiToken);
+      const [workersScripts, zoneRead, dnsEdit] = await Promise.all([
+        client.testWorkerScriptsPermission(credentials.accountId),
+        client.testZoneReadPermission(credentials.accountId),
+        client.testDnsEditPermission(credentials.accountId, zoneId),
+      ]);
+      return text({
+        connected: true,
+        accountId: credentials.accountId,
+        authMethod: doc?.cloudflareOAuthConnected ? 'oauth' : 'api_token',
+        permissions: { workersScripts, zoneRead, dnsEdit },
+      });
     },
   );
 }

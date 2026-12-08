@@ -239,7 +239,7 @@ export default function OverviewPage() {
               >
                 <div style={{ minWidth: 0 }}>
                   <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>MCP SERVER</div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>26 Tools Ready</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>31 Tools Ready</div>
                 </div>
                 <span className="mono" style={{ fontSize: 10.5, color: 'var(--accent)', flexShrink: 0 }}>Connect →</span>
               </div>

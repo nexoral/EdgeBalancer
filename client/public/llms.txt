@@ -21,11 +21,11 @@ Do not use EdgeBalancer if you need DNS-based load balancing (use Cloudflare Loa
   5. For `update_*`, fetch the existing resource with `get_*` / `list_*` first and pass the full merged config (`id`, `domain`, `zoneId`, `origins`/`strategy` or `upstreams`).
 
 ## In-App Edge Ai & REST API
-- `POST https://apiedge.nexoral.in/api/ai/generate` (SSE stream, Pro plan, 30 req / 15 min) — 30 tools, 4-provider model ladder (OpenRouter -> Gemini -> NVIDIA NIM -> Groq), Redis locks + rollback, read-only RCA on failure.
+- `POST https://apiedge.nexoral.in/api/ai/generate` (SSE stream, Pro plan, 30 req / 15 min) — 35 tools, 4-provider model ladder (OpenRouter -> Gemini -> NVIDIA NIM -> Groq), Redis locks + rollback, read-only RCA on failure.
 - Auth: Firebase OAuth (Google + GitHub) -> httpOnly `SameSite=Strict` 24h JWT cookie (+ TOTP / WebAuthn Passkey 2FA when enabled).
 
 ## Developer resources
-- [Developer Portal](https://edge.nexoral.in/developers): Quickstart, REST API reference, MCP setup (7 clients, 25 tools), rate limits
+- [Developer Portal](https://edge.nexoral.in/developers): Quickstart, REST API reference, MCP setup (7 clients, 31 tools), rate limits
 - [API Specification](https://edge.nexoral.in/openapi.json): OpenAPI 3.1 JSON spec
 - [Full Agent Guide](https://edge.nexoral.in/llms-full.txt): Complete MCP tool reference, operational rules, and REST endpoints
 - [Sitemap](https://edge.nexoral.in/sitemap.xml): Indexable URLs

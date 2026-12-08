@@ -71,12 +71,16 @@ const MCP_READ_TOOLS = [
   'get_gateway',
   'get_analytics',
   'get_health_status',
+  'probe_origin_url',
+  'check_cloudflare_status',
   'get_user_details',
   'get_current_plan',
   'list_sessions',
   'get_session_script',
+  'diff_sessions',
   'list_payments',
   'list_zones',
+  'list_dns_records',
   'validate_hostname',
   'search_knowledge_base',
 ];
@@ -88,6 +92,7 @@ const MCP_WRITE_TOOLS = [
   'pause_load_balancer',
   'resume_load_balancer',
   'restart_origin_health',
+  'rollback_to_session',
   'create_gateway',
   'update_gateway',
   'delete_gateway',
@@ -145,7 +150,7 @@ export default function DevelopersPage() {
             <a href="/openapi.json" className="btn btn-primary btn-sm">OpenAPI 3.1 Spec (JSON)</a>
             <a href="/llms.txt" className="btn btn-ghost btn-sm">llms.txt</a>
             <a href="/llms-full.txt" className="btn btn-ghost btn-sm">llms-full.txt</a>
-            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (26 tools) ↓</a>
+            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (31 tools) ↓</a>
           </div>
         </section>
 
@@ -276,7 +281,7 @@ export default function DevelopersPage() {
         <section id="mcp" className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 scroll-mt-20">
           <div className="mb-10">
             <div className="kicker mb-2">// model context protocol</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">MCP Server (26 Tools)</h2>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">MCP Server (31 Tools)</h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-3xl leading-relaxed">
               Connect AI coding assistants to <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)] text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>.
               Secured with OAuth 2.0 + PKCE and Dynamic Client Registration.
@@ -304,7 +309,7 @@ export default function DevelopersPage() {
             </div>
           </div>
 
-          {/* 26 Tools Breakdown */}
+          {/* 31 Tools Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">
@@ -323,7 +328,7 @@ export default function DevelopersPage() {
 
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--accent)]">mcp:write (11 Tools)</h3>
+                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--accent)]">mcp:write ({MCP_WRITE_TOOLS.length} Tools)</h3>
                 <span className="font-mono text-[11px] text-[var(--text-3)]">Redis-locked mutations</span>
               </div>
               <div className="flex flex-wrap gap-2">

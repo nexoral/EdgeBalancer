@@ -38,7 +38,7 @@ const FAQS = [
   {
     question: 'Can I control EdgeBalancer from Claude Code, Cursor, or AI?',
     answer:
-      'Yes. EdgeBalancer exposes a Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp with 26 tools secured by OAuth 2.0 + PKCE, plus an autonomous in-app Edge Ai agent (Pro) with 30 tools, Redis locks, automatic rollback, and read-only Root Cause Analysis.',
+      'Yes. EdgeBalancer exposes a Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp with 31 tools secured by OAuth 2.0 + PKCE, plus an autonomous in-app Edge Ai agent (Pro) with 35 tools, Redis locks, automatic rollback, and read-only Root Cause Analysis.',
   },
   {
     question: 'How do zero-downtime updates and rollbacks work?',
@@ -292,7 +292,7 @@ export default function LandingPage() {
                     Native MCP Server
                   </span>
                   <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--green)]/10 text-[var(--green)] border border-[var(--green)]/30">
-                    26 Tools · OAuth 2.0 + PKCE
+                    31 Tools · OAuth 2.0 + PKCE
                   </span>
                 </div>
                 <h3 className="text-xl font-semibold text-[var(--text)] mb-2">
@@ -395,7 +395,7 @@ export default function LandingPage() {
                   {[
                     'Unlimited load balancers & gateways',
                     'Unlimited health checks & routes',
-                    'Autonomous Edge Ai (30 tools)',
+                    'Autonomous Edge Ai (35 tools)',
                     'Canary, Traffic Shadowing & BFF Fan-Out',
                     'Header injection & full analytics',
                   ].map((f) => (

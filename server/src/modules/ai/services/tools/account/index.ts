@@ -5,6 +5,8 @@ import { getUserDetailsTool } from './get-user-details.tool';
 import { listPaymentsTool } from './list-payments.tool';
 import { listSessionsTool } from './list-sessions.tool';
 import { getSessionScriptTool } from './get-session-script.tool';
+import { diffSessionsTool } from './diff-sessions.tool';
+import { rollbackToSessionTool } from './rollback-to-session.tool';
 
 export function collectAccountTools(ctx: ToolContext): StructuredToolInterface[] {
   return [
@@ -13,5 +15,7 @@ export function collectAccountTools(ctx: ToolContext): StructuredToolInterface[]
     listPaymentsTool(ctx),
     listSessionsTool(ctx),
     getSessionScriptTool(ctx),
+    diffSessionsTool(ctx),
+    rollbackToSessionTool(ctx),
   ];
 }

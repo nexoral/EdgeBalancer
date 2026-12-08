@@ -22,7 +22,7 @@ export function PricingCards() {
         'All 7 traffic strategies',
         'Active Health Checks (up to 2 LBs)',
         'Pause / resume & immutable session rollback',
-        'MCP Server access (26 tools, OAuth 2.0 + PKCE)',
+        'MCP Server access (31 tools, OAuth 2.0 + PKCE)',
       ],
     },
     {
@@ -55,7 +55,7 @@ export function PricingCards() {
       features: [
         'Unlimited load balancers & API Gateways',
         'Unlimited health checks, routes & all rule quotas',
-        'Autonomous Edge Ai (30 tools, SSE + RCA)',
+        'Autonomous Edge Ai (35 tools, SSE + RCA)',
         'BFF Multi-Upstream Fan-Out & Aggregation',
         'Canary Rollouts & Async Traffic Shadowing',
         'Downstream Header Injection & JWT RBAC',

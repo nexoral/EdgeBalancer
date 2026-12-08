@@ -87,4 +87,47 @@ export function registerCloudflareTools(server: McpServer, user: McpUserContext)
       return text({ results });
     },
   );
+
+  server.registerTool(
+    'list_dns_records',
+    {
+      description: 'List DNS records, Worker custom domains, and Worker routes in a Cloudflare zone to debug hostname conflicts.',
+      inputSchema: {
+        zoneId: z.string(),
+        name: z.string().optional(),
+        type: z.string().optional(),
+      },
+    },
+    async ({ zoneId, name, type }) => {
+      const creds = await getCloudflareCredentials(user.userId);
+      if (!creds) return text({ error: 'Cloudflare credentials not configured.' });
+      const client = new CloudflareClient(creds.apiToken);
+      try {
+        const [dnsRecords, workerDomains, workerRoutes] = await Promise.all([
+          client.getDnsRecords(zoneId, { name, type }),
+          client.getWorkerDomains(creds.accountId).catch(() => []),
+          client.getWorkerRoutes(zoneId).catch(() => []),
+        ]);
+        return text({
+          zoneId,
+          records: dnsRecords.map((r: any) => ({
+            id: r.id,
+            type: r.type,
+            name: r.name,
+            content: r.content,
+            proxied: !!r.proxied,
+            ttl: r.ttl,
+          })),
+          customDomains: workerDomains
+            .filter((d: any) => d.zone_id === zoneId && (!name || d.hostname === name))
+            .map((d: any) => ({ id: d.id, hostname: d.hostname, service: d.service, environment: d.environment })),
+          workerRoutes: workerRoutes
+            .filter((r: any) => !name || String(r.pattern ?? '').includes(name))
+            .map((r: any) => ({ id: r.id, pattern: r.pattern, script: r.script ?? null })),
+        });
+      } catch (err: any) {
+        return text({ error: err?.message || 'Failed to list DNS records.' });
+      }
+    },
+  );
 }

@@ -169,7 +169,7 @@ export default function FeaturesPage() {
             <div className="feature-card p-8">
               <div className="flex items-center justify-between mb-4">
                 <span className="font-mono text-xs uppercase tracking-wider text-[var(--green)] font-bold">MCP Server</span>
-                <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--green)]/10 text-[var(--green)]">26 Tools · OAuth 2.0 + PKCE</span>
+                <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--green)]/10 text-[var(--green)]">31 Tools · OAuth 2.0 + PKCE</span>
               </div>
               <h3 className="text-xl font-semibold mb-3">Connect Claude Code, Cursor, Codex &amp; more</h3>
               <p className="text-sm text-[var(--text-2)] leading-relaxed mb-5">
