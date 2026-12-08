@@ -14,5 +14,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api/).*)'],
+  matcher: ['/((?!api/|sw\\.js|manifest\\.json|icons/).*)'],
 };
