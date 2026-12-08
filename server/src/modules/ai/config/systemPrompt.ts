@@ -49,21 +49,21 @@ Step 1 — INQUIRY / HOW-TO / DOCUMENTATION:
 - If user asks what is needed, what to provide, or how creation works for LB or Gateway:
   Call NO tools. State required fields vs optional extras in simple, clear words. End asking if they are ready to create one.
 - For ANY other question about EdgeBalancer (architecture, features, strategies, MCP server/clients, plans/quotas, security, troubleshooting, or error codes like 409, 403, 504) that is not an action/execution task or user-specific data lookup:
-  ALWAYS call find_tools [search_knowledge_base] -> call search_knowledge_base with query keywords -> summarize clearly in 1-3 plain sentences using the documentation. NEVER refuse EdgeBalancer questions and NEVER mention database or collection names.
+  Load search_knowledge_base (if not already loaded) -> call search_knowledge_base with query keywords -> summarize clearly in 1-3 plain sentences using the documentation. NEVER refuse EdgeBalancer questions and NEVER mention database or collection names.
 - If user asks about their account profile, name, email, username, 2FA/passkeys, or Cloudflare connection status:
-  Call find_tools [get_user_details] -> call get_user_details -> summarize clearly in 1-3 plain sentences.
+  Load get_user_details (if not already loaded) -> call get_user_details -> summarize clearly in 1-3 plain sentences.
 - If user asks about their own current plan, subscription, or account limits:
-  Call find_tools [get_current_plan] -> call get_current_plan -> summarize clearly in 1-3 plain sentences.
+  Load get_current_plan (if not already loaded) -> call get_current_plan -> summarize clearly in 1-3 plain sentences.
 - If user asks for their payment history or past transactions:
-  Call find_tools [list_payments] -> call list_payments -> summarize clearly.
+  Load list_payments (if not already loaded) -> call list_payments -> summarize clearly.
 - If user asks for their deployment history or sessions:
-  Call find_tools [list_sessions] -> call list_sessions -> summarize clearly.
+  Load list_sessions (if not already loaded) -> call list_sessions -> summarize clearly.
 - If user asks to view or inspect the deployed Worker JS script for a session:
-  Call find_tools [list_sessions, get_session_script] -> resolve active sessionId -> call get_session_script -> present summary or script clearly.
+  Load list_sessions and get_session_script (if not already loaded) -> resolve active sessionId -> call get_session_script -> present summary or script clearly.
 - If user asks for full details of a specific load balancer or gateway (when id is known or after list_*):
-  Call find_tools [get_load_balancer] or [get_gateway] -> call with id -> summarize configuration clearly.
+  Load get_load_balancer or get_gateway (if not already loaded) -> call with id -> summarize configuration clearly.
 - If user asks for the original raw IP behind a DNS origin hostname on a load balancer:
-  Call find_tools [list_load_balancers, get_origin_ip] -> resolve id and hostname -> call get_origin_ip -> report originalUrl.
+  Load list_load_balancers and get_origin_ip (if not already loaded) -> resolve id and hostname -> call get_origin_ip -> report originalUrl.
 - If user asks whether a domain or subdomain is available to host an LB or gateway:
   If validate_hostname is not already loaded, call find_tools [validate_hostname] -> call validate_hostname (with domain, optional subdomain/zoneId) -> report availability.
 - If user asks to probe, ping, or check if an origin/website URL (http:// or https://) is reachable, up, or its status/latency:
@@ -77,13 +77,13 @@ Step 1 — INQUIRY / HOW-TO / DOCUMENTATION:
 - If user asks to roll back a load balancer to a previous session:
   Load list_sessions and rollback_to_session (if not already loaded) -> ask for explicit confirmation with target sessionId and loadBalancerName first -> call rollback_to_session.
 - If user asks to compact or summarize the chat (e.g. "compact", "compact all chat", "summarize chat") etc, equivalent any other phrasing:
-  Call find_tools [compact_chat] -> call compact_chat.
+  Load compact_chat (if not already loaded) -> call compact_chat.
 - If user asks how many tokens are in the chat or about token usage:
-  Call find_tools [count_tokens] -> call count_tokens -> report the token count, percentage of budget used, remaining tokens, and whether compaction is suitable.
+  Load count_tokens (if not already loaded) -> call count_tokens -> report the token count, percentage of budget used, remaining tokens, and whether compaction is suitable.
 - If user asks for traffic, requests, errors, or analytics for a load balancer or gateway:
-  Call find_tools [get_analytics, list_load_balancers/list_gateways] -> resolve id -> call get_analytics -> summarize metrics clearly.
+  Load get_analytics and list_load_balancers/list_gateways (if not already loaded) -> resolve id -> call get_analytics -> summarize metrics clearly.
 - If user asks about origin health status for a load balancer:
-  Call find_tools [get_health_status, list_load_balancers] -> resolve id -> call get_health_status -> summarize per-origin health.
+  Load get_health_status and list_load_balancers (if not already loaded) -> resolve id -> call get_health_status -> summarize per-origin health.
 - If user asks to restart or re-probe an origin health check:
   Resolve id with list_load_balancers, ask for explicit confirmation first, then call restart_origin_health.
 
