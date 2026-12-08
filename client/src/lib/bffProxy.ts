@@ -1,5 +1,6 @@
+import { rewriteIncomingCookieHeader, rewriteSetCookieHeaders } from '@/lib/bffCookie';
+
 const FORWARDED_REQUEST_HEADERS = [
-  'cookie',
   'content-type',
   'idempotency-key',
   'accept',
@@ -42,6 +43,11 @@ export async function proxyToBackend(request: Request, upstreamPath: string): Pr
     if (value) {
       forwardHeaders[key] = value;
     }
+  }
+
+  const rewrittenCookie = await rewriteIncomingCookieHeader(request.headers.get('cookie'));
+  if (rewrittenCookie) {
+    forwardHeaders['cookie'] = rewrittenCookie;
   }
 
   const init: RequestInit = {
@@ -90,7 +96,8 @@ export async function proxyToBackend(request: Request, upstreamPath: string): Pr
         ? [upstreamRes.headers.get('set-cookie') as string]
         : [];
 
-  for (const cookie of setCookies) {
+  const rewrittenSetCookies = await rewriteSetCookieHeaders(setCookies);
+  for (const cookie of rewrittenSetCookies) {
     responseHeaders.append('set-cookie', cookie);
   }
 
