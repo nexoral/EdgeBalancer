@@ -15,6 +15,7 @@ const TOOL_LABELS: Record<string, string> = {
   find_tools: 'Looking inside the toolbox',
   search_knowledge_base: 'Reading books so you do not have to',
   list_zones: 'Knocking on Cloudflare door',
+  validate_hostname: 'Checking if that domain is free to claim',
   list_load_balancers: 'Counting all your load balancers',
   list_gateways: 'Checking who is guarding your APIs',
   create_load_balancer: 'Cooking up a fresh load balancer',
