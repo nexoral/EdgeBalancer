@@ -55,7 +55,7 @@ export function PricingCards() {
       features: [
         'Unlimited load balancers & API Gateways',
         'Unlimited health checks, routes & all rule quotas',
-        'Autonomous Edge Ai (30 tools, SSE + RCA)',
+        'Autonomous Edge Ai (35 tools, SSE + RCA)',
         'BFF Multi-Upstream Fan-Out & Aggregation',
         'Canary Rollouts & Async Traffic Shadowing',
         'Downstream Header Injection & JWT RBAC',

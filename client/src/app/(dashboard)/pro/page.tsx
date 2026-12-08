@@ -21,7 +21,7 @@ const ALL_FEATURES: { free: string | null; student: string | null; pro: string |
   { free: null, student: 'Download Worker scripts', pro: 'Download Worker scripts' },
   { free: null, student: 'Identity rate limiting & JWT Auth', pro: 'Identity rate limiting & JWT Auth' },
   { free: null, student: null, pro: 'Canary, Shadowing & BFF Fan-Out' },
-  { free: null, student: null, pro: 'AI Agent (30 tools)' },
+  { free: null, student: null, pro: 'AI Agent (35 tools)' },
 ];
 
 interface FeatureSpec {

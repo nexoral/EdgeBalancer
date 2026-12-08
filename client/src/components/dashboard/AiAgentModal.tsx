@@ -38,6 +38,11 @@ const TOOL_LABELS: Record<string, string> = {
   get_current_plan: 'Checking your current plan and limits',
   list_payments: 'Flipping through your payment receipts',
   list_sessions: 'Scrolling through your deployment history',
+  diff_sessions: 'Spotting what changed between deploys',
+  rollback_to_session: 'Rewinding back to an older snapshot',
+  list_dns_records: 'Peeking into your zone DNS records',
+  probe_origin_url: 'Pinging your origin to see if it is awake',
+  check_cloudflare_status: 'Double-checking your Cloudflare passes',
 };
 
 const labelFor = (tool: string) => TOOL_LABELS[tool] ?? tool.replace(/_/g, ' ');

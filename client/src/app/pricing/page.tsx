@@ -22,7 +22,7 @@ const COMPARISON_ROWS = [
   { label: 'Identity Rate Limit (X-API-Key / JWT)', free: '—', student: 'Included', pro: 'Included' },
   { label: 'Analytics, Script Download & Placement', free: '—', student: 'Included', pro: 'Included' },
   { label: 'Canary, Traffic Shadowing & BFF Fan-Out', free: '—', student: '—', pro: 'Included' },
-  { label: 'Autonomous Edge Ai (30 tools)', free: '—', student: '—', pro: 'Included' },
+  { label: 'Autonomous Edge Ai (35 tools)', free: '—', student: '—', pro: 'Included' },
 ];
 
 const FAQS = [

@@ -103,7 +103,7 @@ const FAQ_CATEGORIES = [
     faqs: [
       {
         q: 'What can Edge Ai do?',
-        a: 'Available on Pro, Edge Ai exposes 30 tools over live SSE streams to deploy/manage load balancers, gateways, health checks, zones, and sessions using real REST orchestrators with Redis locks and automatic rollback.',
+        a: 'Available on Pro, Edge Ai exposes 35 tools over live SSE streams to deploy/manage load balancers, gateways, health checks, zones, and sessions using real REST orchestrators with Redis locks and automatic rollback.',
       },
       {
         q: 'How does the MCP Server work?',
