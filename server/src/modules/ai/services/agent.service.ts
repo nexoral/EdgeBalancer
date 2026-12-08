@@ -324,8 +324,6 @@ export async function runAgent(params: {
     }
 
     trace.finalModel = model;
-    // The modal shows the working model top-left for every call, not only on fallback.
-    emit('model_active', { model });
 
     const calls = extractToolCalls(response);
     messages.push(response);
