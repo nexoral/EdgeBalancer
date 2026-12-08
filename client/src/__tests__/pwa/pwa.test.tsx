@@ -12,8 +12,10 @@ describe('PWA configuration', () => {
 
     expect(manifest.name).toBe('EdgeBalancer');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.start_url).toBe('/');
+    expect(manifest.start_url).toBe('/overview');
     expect(manifest.scope).toBe('/');
+    expect(Array.isArray(manifest.shortcuts)).toBe(true);
+    expect(manifest.shortcuts.length).toBeGreaterThanOrEqual(3);
 
     const pngIcons = manifest.icons.filter((i: { type: string }) => i.type === 'image/png');
     const sizes = pngIcons.map((i: { sizes: string }) => i.sizes);
@@ -37,7 +39,9 @@ describe('PWA configuration', () => {
   });
 
   it('registers /sw.js via ServiceWorkerRegister when supported', () => {
-    const registerMock = jest.fn().mockResolvedValue({});
+    const registerMock = jest.fn().mockResolvedValue({
+      addEventListener: jest.fn(),
+    });
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: { register: registerMock },
