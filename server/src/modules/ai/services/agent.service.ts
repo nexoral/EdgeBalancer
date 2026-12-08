@@ -218,9 +218,9 @@ export async function runAgent(params: {
   const failuresByTool = new Map<string, number>();
   const routerState = createRouterState();
 
-  const saveCurrentState = async (): Promise<void> => {
-    if (!conversationKey) return;
-    await saveConversation(userId, conversationKey, messages);
+  const saveCurrentState = (): Promise<void> => {
+    if (!conversationKey) return Promise.resolve();
+    return saveConversation(userId, conversationKey, messages);
   };
 
   const finish = async (outcome: AiOutcome, message: string): Promise<AgentRun> => {
@@ -230,7 +230,8 @@ export async function runAgent(params: {
       messages.push(new AIMessage(message));
     }
     emitContextUsage();
-    await saveCurrentState();
+    // Persist in the background so the SSE `done` frame flushes without waiting on Redis.
+    void saveCurrentState();
     return { outcome, message, loadBalancers };
   };
 

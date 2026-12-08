@@ -150,25 +150,39 @@ export async function invokeWithFallback(params: {
       ]
     : MODEL_LADDER;
 
+  const candidates = ladder.filter(
+    ({ provider, model }) =>
+      !disabledModels.has(model) &&
+      !deadProviders.has(provider) &&
+      !exhaustedProviders.has(provider) &&
+      Boolean(getApiKey(provider)) &&
+      !skippedModels.has(model),
+  );
+
+  // Batch Redis quota lookups in one parallel round-trip instead of sequential awaits per model.
+  const candidateProviders = [...new Set(candidates.map((c) => c.provider))];
+  const [providerFlags, modelFlags] = await Promise.all([
+    Promise.all(candidateProviders.map((p) => isProviderExhausted(p))),
+    Promise.all(candidates.map((c) => isModelExhausted(c.model))),
+  ]);
+  const exhaustedProviderSet = new Set(candidateProviders.filter((_, i) => providerFlags[i]));
+  const exhaustedModelSet = new Set(candidates.filter((_, i) => modelFlags[i]).map((c) => c.model));
+
   let lastError: Error | null = null;
   // Only models actually called — one skipped by a cooldown was never a candidate.
   let lastAttempted: string | null = null;
 
-  for (const descriptor of ladder) {
+  for (const descriptor of candidates) {
     const { provider, model } = descriptor;
 
-    if (disabledModels.has(model)) continue;
     if (deadProviders.has(provider) || exhaustedProviders.has(provider)) continue;
-    if (!getApiKey(provider)) continue;
-    if (skippedModels.has(model)) continue;
-
-    if (await isProviderExhausted(provider)) {
+    if (exhaustedProviderSet.has(provider)) {
       log.info(`${provider} is in quota cooldown — skipping its models`);
       exhaustedProviders.add(provider);
       continue;
     }
 
-    if (await isModelExhausted(model)) continue;
+    if (exhaustedModelSet.has(model)) continue;
 
     // Announced before the call so `to` is the replacement — the client renders "Falling back to".
     if (lastAttempted) {
