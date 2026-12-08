@@ -23,6 +23,8 @@ export const MUTATING_TOOL_NAMES = [
   'rollback_to_session',
 ];
 
+
+// Add tool name here,  so  that  System prompt get's aware about this tool and can load it when needed.  This is used in system prompt generation.
 export const TOOL_GROUPS = [
   {
     category: 'LB',
