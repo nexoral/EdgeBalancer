@@ -151,4 +151,48 @@ describe('bffProxy', () => {
       message: 'Upstream service unavailable',
     });
   });
+
+  it('seals upstream token into eb_sid and unseals incoming eb_sid when BFF_COOKIE_SECRET is set', async () => {
+    process.env.BFF_COOKIE_SECRET =
+      '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+    const jwt = 'eyJhbGciOiJIUzI1NiJ9.payload.sig';
+    const loginHeaders = new Headers({ 'content-type': 'application/json' });
+    loginHeaders.append('set-cookie', `token=${jwt}; Path=/; HttpOnly; SameSite=Strict`);
+
+    global.fetch = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: true }), { status: 200, headers: loginHeaders })
+    ) as typeof fetch;
+
+    const loginRes = await proxyToBackend(
+      new Request('http://localhost:3000/api/auth/google', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ idToken: 'fb' }),
+      }),
+      '/api/auth/google'
+    );
+
+    const setCookies = loginRes.headers.getSetCookie();
+    expect(setCookies).toHaveLength(1);
+    expect(setCookies[0].startsWith('eb_sid=')).toBe(true);
+    expect(setCookies[0]).not.toContain(jwt);
+
+    const ebSidPair = setCookies[0].split(';')[0];
+
+    const meFetchMock = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: true }), { status: 200 })
+    );
+    global.fetch = meFetchMock as typeof fetch;
+
+    await proxyToBackend(
+      new Request('http://localhost:3000/api/auth/me', {
+        headers: { cookie: ebSidPair },
+      }),
+      '/api/auth/me'
+    );
+
+    const forwardedCookie = (meFetchMock.mock.calls[0][1].headers as Record<string, string>)['cookie'];
+    expect(forwardedCookie).toBe(`token=${jwt}`);
+  });
 });
