@@ -60,12 +60,13 @@ describe('bffProxy', () => {
     upstreamHeaders.append('set-cookie', 'token=jwt-val; Path=/; HttpOnly; SameSite=Strict');
     upstreamHeaders.append('set-cookie', 'eb_2fa=challenge-val; Path=/; HttpOnly; SameSite=Strict');
 
-    global.fetch = jest.fn().mockResolvedValue(
+    const fetchMock = jest.fn().mockResolvedValue(
       new Response(JSON.stringify({ success: true }), {
         status: 200,
         headers: upstreamHeaders,
       })
-    ) as typeof fetch;
+    );
+    global.fetch = fetchMock as typeof fetch;
 
     const req = new Request('http://localhost:3000/api/auth/google', {
       method: 'POST',
@@ -78,6 +79,11 @@ describe('bffProxy', () => {
     });
 
     expect(res.status).toBe(200);
+    const [, init] = fetchMock.mock.calls[0];
+    expect((init.headers as Headers).get('content-type')).toBe('application/json');
+    expect(new TextDecoder().decode(init.body as ArrayBuffer)).toBe(
+      JSON.stringify({ idToken: 'firebase-token' })
+    );
     expect(res.headers.getSetCookie()).toEqual([
       'token=jwt-val; Path=/; HttpOnly; SameSite=Strict',
       'eb_2fa=challenge-val; Path=/; HttpOnly; SameSite=Strict',

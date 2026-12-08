@@ -47,15 +47,21 @@ export async function proxyToBackend(request: Request, upstreamPath: string): Pr
     }
   });
 
-  const init: RequestInit & { duplex?: 'half' } = {
+  const init: RequestInit = {
     method: request.method,
     headers: forwardHeaders,
     redirect: 'manual',
   };
 
-  if (request.method !== 'GET' && request.method !== 'HEAD' && request.body !== null) {
-    init.body = request.body;
-    init.duplex = 'half';
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const bodyBuffer = await request.arrayBuffer();
+    if (bodyBuffer.byteLength > 0) {
+      init.body = bodyBuffer;
+    }
+    const contentType = request.headers.get('content-type');
+    if (contentType) {
+      forwardHeaders.set('content-type', contentType);
+    }
   }
 
   let upstreamRes: Response;
