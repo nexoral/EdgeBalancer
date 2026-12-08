@@ -243,6 +243,7 @@ export async function runAgent(params: {
   let rcaStep = 0;
   let rcaMode = false;
   let rcaFallback = '';
+  let leakedToolRetryUsed = false;
   const deadline = Date.now() + RUN_DEADLINE_MS;
 
   // Everything that forces a run into RCA:
@@ -330,6 +331,20 @@ export async function runAgent(params: {
     if (calls.length === 0) {
       const message = textOf(response);
       if (rcaMode) return finish('failure', message || rcaFallback || rawError());
+
+      if (/"type"\s*:\s*"functionCall"|"functionCall"\s*:|<tool_call>|"tool_calls"\s*:/.test(message)) {
+        if (!leakedToolRetryUsed) {
+          leakedToolRetryUsed = true;
+          log.warn('model emitted raw tool-call JSON as text — retrying once');
+          messages.push(
+            new HumanMessage(
+              'Do not output functionCall or tool_call JSON as plain text. Invoke the tool using the structured tool-calling API.'
+            )
+          );
+          continue;
+        }
+        return finish('failure', 'The AI model returned a malformed tool call. Please try again.');
+      }
 
       // A turn that ends without tools is conversational — a question for the user, an answer,
       // or an out-of-scope refusal. ask_user used to mark questions; now the always-visible chat
