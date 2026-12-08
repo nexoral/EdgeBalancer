@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useOptionalAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/shared/Logo';
@@ -49,6 +49,38 @@ export const Sidebar = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [animateWidth, setAnimateWidth] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  } | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as {
+        prompt: () => Promise<void>;
+        userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+      });
+    };
+    const onInstalled = () => setInstallPrompt(null);
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+    setMobileOpen(false);
+  };
 
   useLayoutEffect(() => {
     try {
@@ -407,6 +439,41 @@ export const Sidebar = ({
       {/* Bottom Nav */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {bottom.map((it) => renderNavButton(it, isCollapsed))}
+
+        {installPrompt && (
+          <motion.button
+            type="button"
+            title={isCollapsed ? 'Install App' : undefined}
+            aria-label="Install App"
+            whileHover={{ x: isCollapsed ? 0 : 2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleInstallApp}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              gap: 10,
+              padding: isCollapsed ? '10px 0' : '9px 11px',
+              borderRadius: 'var(--radius)',
+              color: 'var(--accent)',
+              fontSize: 13,
+              width: '100%',
+              textAlign: 'left',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontWeight: 500,
+              transition: 'color 150ms ease',
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span style={{ display: 'inline-flex', flexShrink: 0 }}>
+              <Icons.Download size={15} />
+            </span>
+            {!isCollapsed && <span>Install App</span>}
+          </motion.button>
+        )}
 
         <motion.button
           type="button"
