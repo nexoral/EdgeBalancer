@@ -73,7 +73,7 @@ export function PricingCards() {
           <button
             type="button"
             onClick={() => setAnnual(false)}
-            className={`px-4 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
+            className={`px-4 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors cursor-pointer ${
               !annual ? 'bg-[var(--accent)] text-white shadow-xs' : 'text-[var(--text-3)] hover:text-[var(--text)]'
             }`}
           >
@@ -82,7 +82,7 @@ export function PricingCards() {
           <button
             type="button"
             onClick={() => setAnnual(true)}
-            className={`px-4 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
+            className={`px-4 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors cursor-pointer ${
               annual ? 'bg-[var(--accent)] text-white shadow-xs' : 'text-[var(--text-3)] hover:text-[var(--text)]'
             }`}
           >
@@ -104,14 +104,14 @@ export function PricingCards() {
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="kicker">{plan.name}</span>
                 {plan.badge && (
-                  <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30">
+                  <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30">
                     {plan.badge}
                   </span>
                 )}
               </div>
 
               <div className="flex items-baseline gap-1.5 mt-2">
-                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--text)]">{plan.price}</span>
+                <span className="text-4xl sm:text-5xl font-semibold tabular-nums tracking-tight text-[var(--text)]">{plan.price}</span>
                 <span className="text-sm font-mono text-[var(--text-3)]">{plan.period}</span>
               </div>
               <div className="text-xs font-mono text-[var(--text-3)] mt-1.5">{plan.subnote}</div>

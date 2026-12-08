@@ -157,7 +157,7 @@ export const EmptyState = ({ onCreate }: { onCreate: () => void }) => (
     <div className="w-14 h-14 mx-auto mb-6 rounded-2xl border border-[var(--accent)] bg-[var(--accent-dim)] flex items-center justify-center text-[var(--accent)] shadow-sm">
       <Icons.Layers size={24} />
     </div>
-    <h2 className="text-xl font-bold tracking-tight text-[var(--text)]">No load balancers yet</h2>
+    <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">No load balancers yet</h2>
     <p className="text-sm text-[var(--text-3)] mt-2 leading-relaxed">
       Create your first load balancer to get started distributing traffic across
       your origin servers.
@@ -166,7 +166,7 @@ export const EmptyState = ({ onCreate }: { onCreate: () => void }) => (
       <Icons.Plus size={16} /> <span>Create your first load balancer</span>
     </button>
 
-    <div className="mt-8 grid grid-cols-3 gap-2 font-mono text-[11px] text-[var(--text-3)] uppercase tracking-wider">
+    <div className="mt-8 grid grid-cols-3 gap-2 font-mono text-xs text-[var(--text-3)]">
       <div>1. name</div>
       <div>2. pick zone</div>
       <div>3. add origins</div>

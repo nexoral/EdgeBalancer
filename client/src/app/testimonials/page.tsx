@@ -28,10 +28,10 @@ export default function TestimonialsPage() {
 
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16">
           <div className="feature-card p-8 sm:p-12 max-w-3xl">
-            <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-3">
-              Early Builder Feedback Loop
+            <div className="font-mono text-xs text-[var(--accent)] font-medium mb-3">
+              Early builder feedback loop
             </div>
-            <h2 className="text-2xl font-bold tracking-tight mb-4">
+            <h2 className="text-2xl font-semibold tracking-tight mb-4">
               Tried EdgeBalancer in production or staging?
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-2)] leading-relaxed mb-8">

@@ -57,7 +57,7 @@ export function MultiSelect({ options, value, onChange, placeholder = 'Select...
     <div ref={containerRef} className="relative w-full">
       <div
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`min-h-[42px] px-3 py-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] transition-all duration-150 flex flex-wrap gap-1.5 items-center text-sm ${
+        className={`min-h-[42px] px-3 py-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg-2)] transition-[border-color,background-color,box-shadow] duration-150 flex flex-wrap gap-1.5 items-center text-sm ${
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-[var(--line-2)]'
         } ${isOpen ? 'ring-2 ring-[var(--accent-dim)] border-[var(--accent)] bg-[var(--bg-1)]' : ''}`}
       >

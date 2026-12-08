@@ -83,14 +83,14 @@ export default function PrivacyPage() {
       <Nav />
 
       <main className="max-w-4xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
-        <div className="text-xs font-mono uppercase tracking-widest text-[var(--text-3)] mb-2">Legal &amp; DPDP Act 2023</div>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Privacy Policy</h1>
+        <div className="text-xs font-mono text-[var(--text-3)] mb-2">Legal &amp; DPDP Act 2023</div>
+        <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight">Privacy Policy</h1>
         <p className="mt-3 font-mono text-xs text-[var(--text-3)]">Last updated: December 2026</p>
 
         <div className="mt-10 space-y-6">
           {SECTIONS.map((sec) => (
             <section key={sec.title} className="feature-card p-6 sm:p-7">
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] mb-3">{sec.title}</h2>
+              <h2 className="text-lg sm:text-xl font-semibold text-[var(--text)] mb-3">{sec.title}</h2>
               <ul className="space-y-2 text-sm sm:text-[15px] text-[var(--text-2)] leading-relaxed">
                 {sec.items.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">

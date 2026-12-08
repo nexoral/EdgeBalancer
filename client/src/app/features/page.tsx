@@ -63,7 +63,7 @@ function BentoCard({ feature }: { feature: FeatureCard }) {
             <Ico size={18} stroke="var(--accent)" />
           </div>
           {feature.tag && (
-            <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--bg-2)] border border-[var(--line)] text-[var(--text-3)]">
+            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-2)] border border-[var(--line)] text-[var(--text-3)]">
               {feature.tag}
             </span>
           )}
@@ -84,9 +84,9 @@ export default function FeaturesPage() {
         {/* Header */}
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-2)] font-mono text-[11px] text-[var(--text-2)] mb-5">
-            <span>Load Balancers · Gateways · Edge Ai · MCP</span>
+            <span>Load Balancers · Gateways · Edge AI · MCP</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]">
             Everything at the edge
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
@@ -104,7 +104,7 @@ export default function FeaturesPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 sm:py-20">
           <div className="mb-10">
             <div className="kicker mb-2">// load balancing</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">Seven routing strategies. One Worker.</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">Seven routing strategies, one Worker</h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-2xl leading-relaxed">
               Available on every plan including Free. Switch strategies anytime with Cloudflare Worker Versions and one-click Session rollback.
             </p>
@@ -120,7 +120,7 @@ export default function FeaturesPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 sm:py-20 bg-[var(--surface,var(--bg-1))]/30">
           <div className="mb-10">
             <div className="kicker mb-2">// resilience &amp; lifecycle</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">Built for zero-downtime operations.</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">Built for zero-downtime operations</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {LB_PLATFORM.map((f) => (
@@ -133,7 +133,7 @@ export default function FeaturesPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 sm:py-20">
           <div className="mb-10">
             <div className="kicker mb-2">// edge api gateway</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">Security, caching &amp; traffic control at the edge.</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">Security, caching &amp; traffic control at the edge</h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-2xl leading-relaxed">
               Protect origins and shape requests before they leave Cloudflare&apos;s network.
             </p>
@@ -149,12 +149,12 @@ export default function FeaturesPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 sm:py-20 bg-[var(--surface,var(--bg-1))]/30">
           <div className="mb-10">
             <div className="kicker mb-2">// ai &amp; automation</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">AI-native control plane.</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">AI-native control plane</h2>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="feature-card p-8">
               <div className="flex items-center justify-between mb-4">
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold">Edge Ai</span>
+                <span className="font-mono text-xs text-[var(--accent)] font-medium">Edge AI</span>
                 <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">30 Tools · Pro</span>
               </div>
               <h3 className="text-xl font-semibold mb-3">Autonomous infrastructure orchestration</h3>
@@ -168,7 +168,7 @@ export default function FeaturesPage() {
 
             <div className="feature-card p-8">
               <div className="flex items-center justify-between mb-4">
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--green)] font-bold">MCP Server</span>
+                <span className="font-mono text-xs text-[var(--green)] font-medium">MCP Server</span>
                 <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--green)]/10 text-[var(--green)]">31 Tools · OAuth 2.0 + PKCE</span>
               </div>
               <h3 className="text-xl font-semibold mb-3">Connect Claude Code, Cursor, Codex &amp; more</h3>

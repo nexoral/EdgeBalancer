@@ -51,7 +51,7 @@ export const AuthLayout = ({ children, step, onBack, aside }: AuthLayoutProps) =
                   return (
                     <div
                       key={i}
-                      className={`flex gap-4 p-4 rounded-2xl border transition-all duration-200 ${
+                      className={`flex gap-4 p-4 rounded-2xl border transition-[border-color,background-color] duration-200 ${
                         active
                           ? 'border-[var(--accent)] bg-[var(--accent-dim)] shadow-sm'
                           : 'border-[var(--line)] bg-[var(--surface,var(--bg-1))]'
@@ -76,7 +76,7 @@ export const AuthLayout = ({ children, step, onBack, aside }: AuthLayoutProps) =
           )}
         </div>
 
-        <div className="relative z-10 font-mono text-[11px] text-[var(--text-3)] uppercase tracking-wider">
+        <div className="relative z-10 font-mono text-xs text-[var(--text-3)]">
           Zero traffic proxying · AES-256-GCM encrypted credentials
         </div>
       </div>
@@ -118,7 +118,7 @@ export const GithubMark = () => (
 );
 
 export const Divider = ({ label }: { label: string }) => (
-  <div className="flex items-center gap-3 my-4 font-mono text-[11px] text-[var(--text-3)] uppercase tracking-wider">
+  <div className="flex items-center gap-3 my-4 font-mono text-xs text-[var(--text-3)]">
     <div className="flex-1 h-px bg-[var(--line)]" />
     <span>{label}</span>
     <div className="flex-1 h-px bg-[var(--line)]" />

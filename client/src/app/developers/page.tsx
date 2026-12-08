@@ -158,7 +158,7 @@ export default function DevelopersPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="feature-card p-6">
-              <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">01 · Base URLs</div>
+              <div className="font-mono text-xs text-[var(--accent)] font-medium mb-2">01 · Base URLs</div>
               <div className="space-y-3 text-sm mt-3">
                 <div>
                   <div className="text-xs text-[var(--text-3)] font-mono">Control Plane UI</div>
@@ -179,7 +179,7 @@ export default function DevelopersPage() {
             </div>
 
             <div className="feature-card p-6">
-              <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">02 · Authentication &amp; 2FA</div>
+              <div className="font-mono text-xs text-[var(--accent)] font-medium mb-2">02 · Authentication &amp; 2FA</div>
               <p className="text-sm text-[var(--text-2)] leading-relaxed mt-3">
                 Sign in via Firebase OAuth (<strong>Google or GitHub</strong>) and exchange the ID token at{' '}
                 <code className="font-mono text-xs px-1 py-0.5 rounded bg-[var(--bg-2)]">POST /api/auth/google</code> for a 24h httpOnly{' '}
@@ -192,7 +192,7 @@ export default function DevelopersPage() {
             </div>
 
             <div className="feature-card p-6">
-              <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">03 · Contract &amp; Safety</div>
+              <div className="font-mono text-xs text-[var(--accent)] font-medium mb-2">03 · Contract &amp; Safety</div>
               <ul className="text-sm text-[var(--text-2)] space-y-2 mt-3">
                 <li>
                   • Standard envelope: <code className="font-mono text-xs">{`{ success, data, message }`}</code>
@@ -214,7 +214,7 @@ export default function DevelopersPage() {
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16">
           <div className="mb-10">
             <div className="kicker mb-2">// rest api</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">Endpoints overview</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">Endpoints overview</h2>
             <p className="mt-2 text-sm text-[var(--text-2)]">
               Default rate limit: 100 req/min per IP (60/min on relaxed auth routes, 5 req/15min on strict auth/mutating checks, 30 req/15min on Edge AI).
             </p>
@@ -248,7 +248,7 @@ export default function DevelopersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div>
               <div className="kicker mb-2">// edge ai studio api</div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4">Natural-language orchestration over SSE</h2>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4">Natural-language orchestration over SSE</h2>
               <p className="text-sm sm:text-base text-[var(--text-2)] leading-relaxed mb-4">
                 <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)]">POST /api/ai/generate</code> streams real-time Server-Sent Events
                 as the agent discovers tools, acquires Redis create locks, deploys Workers, or falls back to read-only Root Cause Analysis on failure.
@@ -262,7 +262,7 @@ export default function DevelopersPage() {
 
             <div className="feature-card p-5 overflow-x-auto">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)]">Example Request</span>
+                <span className="font-mono text-xs text-[var(--text-3)]">Example request</span>
                 <CopyButton
                   text={`curl -N -X POST https://apiedge.nexoral.in/api/ai/generate \\\n  -H "Content-Type: application/json" \\\n  -b "token=YOUR_JWT_COOKIE" \\\n  -d '{"prompt": "Create a round-robin load balancer for api.example.com with https://a.example.com and https://b.example.com"}'`}
                 />
@@ -281,7 +281,7 @@ export default function DevelopersPage() {
         <section id="mcp" className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 scroll-mt-20">
           <div className="mb-10">
             <div className="kicker mb-2">// model context protocol</div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">MCP Server (31 Tools)</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">MCP Server (31 Tools)</h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-3xl leading-relaxed">
               Connect AI coding assistants to <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)] text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>.
               Secured with OAuth 2.0 + PKCE and Dynamic Client Registration.
@@ -290,7 +290,7 @@ export default function DevelopersPage() {
 
           {/* OAuth Discovery Strip */}
           <div className="feature-card p-6 mb-8">
-            <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-4">
+            <div className="font-mono text-xs text-[var(--accent)] font-medium mb-4">
               OAuth 2.0 + PKCE Discovery Endpoints
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
@@ -302,7 +302,7 @@ export default function DevelopersPage() {
                 { label: 'Token Exchange', val: 'POST /mcp/auth/token' },
               ].map((item) => (
                 <div key={item.label} className="p-3 rounded-xl bg-[var(--bg-2)] border border-[var(--line)]">
-                  <div className="text-[10px] text-[var(--text-3)] uppercase mb-1">{item.label}</div>
+                  <div className="text-[11px] text-[var(--text-3)] mb-1">{item.label}</div>
                   <div className="text-[var(--text)] break-all">{item.val}</div>
                 </div>
               ))}
@@ -313,7 +313,7 @@ export default function DevelopersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--green)]">mcp:read ({MCP_READ_TOOLS.length} Tools)</h3>
+                <h3 className="text-sm font-mono font-medium text-[var(--green)]">mcp:read ({MCP_READ_TOOLS.length} Tools)</h3>
                 <span className="font-mono text-[11px] text-[var(--text-3)]">Read-only inspection</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -328,7 +328,7 @@ export default function DevelopersPage() {
 
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-mono font-bold uppercase tracking-wider text-[var(--accent)]">mcp:write ({MCP_WRITE_TOOLS.length} Tools)</h3>
+                <h3 className="text-sm font-mono font-medium text-[var(--accent)]">mcp:write ({MCP_WRITE_TOOLS.length} Tools)</h3>
                 <span className="font-mono text-[11px] text-[var(--text-3)]">Redis-locked mutations</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -348,7 +348,7 @@ export default function DevelopersPage() {
             {MCP_CLIENTS.map((client) => (
               <div key={client.name} className="feature-card p-4">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-3)]">
+                  <span className="font-mono text-xs font-medium text-[var(--text-3)]">
                     {client.name}
                   </span>
                   <CopyButton text={client.code} />

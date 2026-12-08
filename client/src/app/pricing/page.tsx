@@ -73,11 +73,11 @@ export default function PricingPage() {
 
         {/* Quota Comparison Matrix */}
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20 bg-[var(--surface,var(--bg-1))]/30">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-8">Plan quota breakdown</h2>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-8">Plan quota breakdown</h2>
           <div className="feature-card overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[var(--line)] font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)]">
+                <tr className="border-b border-[var(--line)] font-mono text-xs text-[var(--text-3)]">
                   <th className="py-3.5 px-4">Capability</th>
                   <th className="py-3.5 px-4">Free (₹0)</th>
                   <th className="py-3.5 px-4">Student (₹49/mo)</th>
