@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { tool } from '@langchain/core/tools';
 import type { StructuredToolInterface } from '@langchain/core/tools';
+import { LoadBalancer } from '../../../../../models/LoadBalancer';
 import { Session } from '../../../../../models/Session';
 import { validateCreateLoadBalancerBody } from '../../../../../middleware/validators/loadBalancerValidators';
 import { PLANS, isStrategyAllowed } from '../../../../../config/plans';
@@ -24,11 +25,10 @@ export function rollbackToSessionTool(ctx: ToolContext): StructuredToolInterface
 
       const session = await Session.findOne({ _id: sessionId, userId: userObjectId }).lean();
       if (!session) return fail('Session not found.');
-      if (!session.loadBalancerId) {
-        return fail('This session is not linked to an active load balancer.');
-      }
 
-      const existing = await findOwnedLoadBalancer(ctx, String(session.loadBalancerId));
+      const existing = session.loadBalancerId
+        ? await findOwnedLoadBalancer(ctx, String(session.loadBalancerId))
+        : await LoadBalancer.findOne({ userId: userObjectId, name: session.loadBalancerName });
       if (!existing) return fail('Target load balancer no longer exists.');
 
       const strategy = session.strategy || existing.strategy;

@@ -70,13 +70,17 @@ export function diffSessionsTool(ctx: ToolContext): StructuredToolInterface {
         };
       }
 
-      const scriptDiff = computeLineDiff(fromDoc.content || '', toDoc.content || '');
-      ctx.log.info(`diff_sessions ${fromSessionId}..${toSessionId} → +${scriptDiff.addedCount}/-${scriptDiff.removedCount}`);
+      const scriptDiffAvailable = Boolean(fromDoc.content && toDoc.content);
+      const scriptDiff = scriptDiffAvailable
+        ? computeLineDiff(fromDoc.content, toDoc.content)
+        : null;
+      ctx.log.info(`diff_sessions ${fromSessionId}..${toSessionId} → scriptDiffAvailable=${scriptDiffAvailable}`);
 
       return ok({
         from: { id: String(fromDoc._id), createdAt: fromDoc.createdAt, actionType: fromDoc.actionType },
         to: { id: String(toDoc._id), createdAt: toDoc.createdAt, actionType: toDoc.actionType },
         metadataChanges,
+        scriptDiffAvailable,
         scriptDiff,
       });
     },

@@ -9,6 +9,7 @@ import { getCloudflareCredentials } from '../../../services/credentialsService';
 import { CloudflareClient } from '../../../services/cloudflareClient';
 import { User } from '../../../models/User';
 import { Session } from '../../../models/Session';
+import { LoadBalancer } from '../../../models/LoadBalancer';
 import { findOwnedLoadBalancer } from '../../../modules/ai/services/tools/lb/find-owned';
 import { updateLoadBalancerOrchestrator } from '../../../modules/loadbalancer/orchestrators/update.orchestrator';
 import { getUserPlan } from '../../../modules/payment/services/subscription.service';
@@ -17,6 +18,7 @@ jest.mock('../../../services/credentialsService');
 jest.mock('../../../services/cloudflareClient');
 jest.mock('../../../models/User');
 jest.mock('../../../models/Session');
+jest.mock('../../../models/LoadBalancer');
 jest.mock('../../../modules/ai/services/tools/lb/find-owned');
 jest.mock('../../../modules/loadbalancer/orchestrators/update.orchestrator');
 jest.mock('../../../modules/payment/services/subscription.service');
@@ -187,13 +189,14 @@ describe('new AI agent tools', () => {
     expect(res.data.scriptDiff.removedCount).toBe(1);
   });
 
-  it('rollback_to_session restores session config via updateLoadBalancerOrchestrator', async () => {
+  it('rollback_to_session restores older inactive session by loadBalancerName fallback', async () => {
     const sessionId = new mongoose.Types.ObjectId().toString();
     const lbId = new mongoose.Types.ObjectId().toString();
     (Session.findOne as jest.Mock).mockReturnValue({
       lean: async () => ({
         _id: sessionId,
-        loadBalancerId: lbId,
+        loadBalancerId: null,
+        loadBalancerName: 'api-lb',
         domain: 'example.com',
         subdomain: 'api',
         strategy: 'round-robin',
@@ -201,7 +204,7 @@ describe('new AI agent tools', () => {
         exposeRealOrigin: false,
       }),
     });
-    (findOwnedLoadBalancer as jest.Mock).mockResolvedValue({
+    (LoadBalancer.findOne as jest.Mock).mockResolvedValue({
       _id: lbId,
       name: 'api-lb',
       domain: 'example.com',
