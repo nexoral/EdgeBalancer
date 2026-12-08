@@ -1,16 +1,12 @@
-const HOP_BY_HOP_REQUEST_HEADERS = new Set([
-  'host',
-  'connection',
-  'content-length',
-  'keep-alive',
-  'proxy-authenticate',
-  'proxy-authorization',
-  'te',
-  'trailers',
-  'transfer-encoding',
-  'upgrade',
-  'accept-encoding',
-]);
+const FORWARDED_REQUEST_HEADERS = [
+  'cookie',
+  'content-type',
+  'idempotency-key',
+  'accept',
+  'user-agent',
+  'x-forwarded-for',
+  'cf-connecting-ip',
+] as const;
 
 const HOP_BY_HOP_RESPONSE_HEADERS = new Set([
   'connection',
@@ -40,12 +36,13 @@ export async function proxyToBackend(request: Request, upstreamPath: string): Pr
   const incomingUrl = new URL(request.url);
   const targetUrl = `${getBackendBaseUrl()}${upstreamPath}${incomingUrl.search}`;
 
-  const forwardHeaders = new Headers();
-  request.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP_REQUEST_HEADERS.has(key.toLowerCase())) {
-      forwardHeaders.set(key, value);
+  const forwardHeaders: Record<string, string> = {};
+  for (const key of FORWARDED_REQUEST_HEADERS) {
+    const value = request.headers.get(key);
+    if (value) {
+      forwardHeaders[key] = value;
     }
-  });
+  }
 
   const init: RequestInit = {
     method: request.method,
@@ -57,10 +54,9 @@ export async function proxyToBackend(request: Request, upstreamPath: string): Pr
     const bodyBuffer = await request.arrayBuffer();
     if (bodyBuffer.byteLength > 0) {
       init.body = bodyBuffer;
-    }
-    const contentType = request.headers.get('content-type');
-    if (contentType) {
-      forwardHeaders.set('content-type', contentType);
+      if (!forwardHeaders['content-type']) {
+        forwardHeaders['content-type'] = 'application/json';
+      }
     }
   }
 

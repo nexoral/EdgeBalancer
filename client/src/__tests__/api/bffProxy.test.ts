@@ -49,10 +49,10 @@ describe('bffProxy', () => {
     expect(targetUrl).toBe('http://localhost:8000/api/loadbalancers?status=active&search=edge');
     expect(init.method).toBe('GET');
 
-    const forwardedHeaders = init.headers as Headers;
-    expect(forwardedHeaders.get('cookie')).toBe('token=abc123');
-    expect(forwardedHeaders.get('idempotency-key')).toBe('idem-1');
-    expect(forwardedHeaders.get('host')).toBeNull();
+    const forwardedHeaders = init.headers as Record<string, string>;
+    expect(forwardedHeaders['cookie']).toBe('token=abc123');
+    expect(forwardedHeaders['idempotency-key']).toBe('idem-1');
+    expect(forwardedHeaders['host']).toBeUndefined();
   });
 
   it('preserves multiple Set-Cookie headers from upstream', async () => {
@@ -80,7 +80,7 @@ describe('bffProxy', () => {
 
     expect(res.status).toBe(200);
     const [, init] = fetchMock.mock.calls[0];
-    expect((init.headers as Headers).get('content-type')).toBe('application/json');
+    expect((init.headers as Record<string, string>)['content-type']).toBe('application/json');
     expect(new TextDecoder().decode(init.body as ArrayBuffer)).toBe(
       JSON.stringify({ idToken: 'firebase-token' })
     );
