@@ -83,8 +83,8 @@ describe('new AI agent tools', () => {
     const res = JSON.parse(await t.invoke({ url: 'https://1.1.1.1/health' }));
 
     expect(res.ok).toBe(true);
-    expect(res.reachable).toBe(true);
-    expect(res.status).toBe(200);
+    expect(res.data.reachable).toBe(true);
+    expect(res.data.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -92,7 +92,8 @@ describe('new AI agent tools', () => {
     (getCloudflareCredentials as jest.Mock).mockResolvedValueOnce(null);
     const t = checkCloudflareStatusTool(createCtx());
     const disconnected = JSON.parse(await t.invoke({}));
-    expect(disconnected.connected).toBe(false);
+    expect(disconnected.ok).toBe(true);
+    expect(disconnected.data.connected).toBe(false);
 
     (getCloudflareCredentials as jest.Mock).mockResolvedValueOnce({
       accountId: 'acc-1',
@@ -108,9 +109,10 @@ describe('new AI agent tools', () => {
     }));
 
     const connected = JSON.parse(await t.invoke({ zoneId: 'z-1' }));
-    expect(connected.connected).toBe(true);
-    expect(connected.authMethod).toBe('oauth');
-    expect(connected.permissions).toEqual({
+    expect(connected.ok).toBe(true);
+    expect(connected.data.connected).toBe(true);
+    expect(connected.data.authMethod).toBe('oauth');
+    expect(connected.data.permissions).toEqual({
       workersScripts: true,
       zoneRead: true,
       dnsEdit: false,
@@ -138,9 +140,9 @@ describe('new AI agent tools', () => {
     const res = JSON.parse(await t.invoke({ zoneId: 'z1', name: 'api.example.com' }));
 
     expect(res.ok).toBe(true);
-    expect(res.records).toHaveLength(1);
-    expect(res.customDomains).toHaveLength(1);
-    expect(res.workerRoutes).toHaveLength(1);
+    expect(res.data.records).toHaveLength(1);
+    expect(res.data.customDomains).toHaveLength(1);
+    expect(res.data.workerRoutes).toHaveLength(1);
   });
 
   it('diff_sessions compares metadata and script content', async () => {
@@ -180,9 +182,9 @@ describe('new AI agent tools', () => {
     const res = JSON.parse(await t.invoke({ fromSessionId: id1, toSessionId: id2 }));
 
     expect(res.ok).toBe(true);
-    expect(res.metadataChanges.strategy).toEqual({ from: 'round-robin', to: 'failover' });
-    expect(res.scriptDiff.addedCount).toBe(1);
-    expect(res.scriptDiff.removedCount).toBe(1);
+    expect(res.data.metadataChanges.strategy).toEqual({ from: 'round-robin', to: 'failover' });
+    expect(res.data.scriptDiff.addedCount).toBe(1);
+    expect(res.data.scriptDiff.removedCount).toBe(1);
   });
 
   it('rollback_to_session restores session config via updateLoadBalancerOrchestrator', async () => {
@@ -204,8 +206,11 @@ describe('new AI agent tools', () => {
       name: 'api-lb',
       domain: 'example.com',
       subdomain: 'api',
-      zoneId: 'z1',
-      origins: [{ url: 'https://a.example.com', weight: 1 }],
+      zoneId: '0123456789abcdef0123456789abcdef',
+      origins: [
+        { url: 'https://a.example.com', weight: 1 },
+        { url: 'https://b.example.com', weight: 1 },
+      ],
       strategy: 'failover',
       exposeRealOrigin: false,
       corsEnabled: false,
@@ -228,7 +233,7 @@ describe('new AI agent tools', () => {
     const res = JSON.parse(await t.invoke({ sessionId }));
 
     expect(res.ok).toBe(true);
-    expect(res.rolledBackToSessionId).toBe(sessionId);
+    expect(res.data.rolledBackToSessionId).toBe(sessionId);
     expect(updateLoadBalancerOrchestrator).toHaveBeenCalledWith(
       expect.objectContaining({
         loadBalancerId: lbId,
