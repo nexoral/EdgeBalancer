@@ -1064,34 +1064,27 @@ function CasinoRollText({ text, className, style }: { text: string; className?: 
 /** Smoothly reveals incoming streamed text character-by-character without snapping whole chunks. */
 function useSmoothTyping(targetText: string | null, active: boolean): string {
   const [visibleLen, setVisibleLen] = useState(0);
+  const targetLenRef = useRef(0);
+  targetLenRef.current = active && targetText ? targetText.length : 0;
 
   useEffect(() => {
     if (!active || !targetText) {
       setVisibleLen(0);
       return;
     }
-    if (visibleLen > targetText.length) {
-      setVisibleLen(targetText.length);
-    }
-  }, [active, targetText, visibleLen]);
-
-  useEffect(() => {
-    if (!active || !targetText || visibleLen >= targetText.length) return;
 
     const timer = window.setInterval(() => {
       setVisibleLen((prev) => {
-        if (prev >= targetText.length) {
-          window.clearInterval(timer);
-          return prev;
-        }
-        const remaining = targetText.length - prev;
+        const targetLen = targetLenRef.current;
+        if (prev >= targetLen) return prev;
+        const remaining = targetLen - prev;
         const step = Math.max(1, Math.min(8, Math.ceil(remaining / 18)));
-        return Math.min(targetText.length, prev + step);
+        return Math.min(targetLen, prev + step);
       });
     }, 18);
 
     return () => window.clearInterval(timer);
-  }, [active, targetText, visibleLen]);
+  }, [active, Boolean(targetText)]);
 
   if (!targetText) return '';
   return targetText.slice(0, visibleLen);
