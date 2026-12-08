@@ -1061,6 +1061,35 @@ function CasinoRollText({ text, className, style }: { text: string; className?: 
   );
 }
 
+/** Smoothly reveals incoming streamed text character-by-character without snapping whole chunks. */
+function useSmoothTyping(targetText: string | null, active: boolean): string {
+  const [visibleLen, setVisibleLen] = useState(0);
+  const targetLenRef = useRef(0);
+  targetLenRef.current = active && targetText ? targetText.length : 0;
+
+  useEffect(() => {
+    if (!active || !targetText) {
+      setVisibleLen(0);
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setVisibleLen((prev) => {
+        const targetLen = targetLenRef.current;
+        if (prev >= targetLen) return prev;
+        const remaining = targetLen - prev;
+        const step = Math.max(1, Math.min(8, Math.ceil(remaining / 18)));
+        return Math.min(targetLen, prev + step);
+      });
+    }, 18);
+
+    return () => window.clearInterval(timer);
+  }, [active, Boolean(targetText)]);
+
+  if (!targetText) return '';
+  return targetText.slice(0, visibleLen);
+}
+
 export function AiAgentModal({
   isOpen,
   run,
@@ -1114,12 +1143,13 @@ export function AiAgentModal({
   const historyMessages = lastIsAssistant ? messages.slice(0, -1) : messages;
   const latestAssistantMessage = lastIsAssistant ? messages[messages.length - 1] : null;
   const finalMessageText = latestAssistantMessage?.content || (run.message ? run.message : null);
+  const typedMessage = useSmoothTyping(finalMessageText, isOpen);
 
   useEffect(() => {
     const el = threadRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [run.steps.length, messages.length, finalMessageText]);
+  }, [run.steps.length, messages.length, typedMessage]);
 
   const inputLocked = !finished || followUpUsed;
   const placeholder = !finished
@@ -1452,14 +1482,52 @@ export function AiAgentModal({
                 )}
 
                 {/* Current Turn Execution Timeline */}
-                <StepList steps={run.steps} finished={finished} hasFinalMessage={Boolean(finalMessageText)} />
+                <StepList steps={run.steps} finished={finished} hasFinalMessage={Boolean(typedMessage)} />
+
+                {/* WhatsApp-style typing indicator before first token arrives */}
+                {!finished && !typedMessage && (
+                  <div
+                    aria-label="Edge Ai is typing"
+                    style={{
+                      alignSelf: 'flex-start',
+                      padding: '12px 16px',
+                      borderRadius: 'var(--radius-lg)',
+                      background: 'var(--bg)',
+                      border: '1px solid var(--line-2)',
+                      boxShadow: 'var(--shadow-sm)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                    }}
+                  >
+                    {[0, 1, 2].map((dot) => (
+                      <motion.span
+                        key={dot}
+                        animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
+                        transition={{
+                          duration: 0.9,
+                          repeat: Infinity,
+                          delay: dot * 0.16,
+                          ease: 'easeInOut',
+                        }}
+                        style={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: '50%',
+                          background: 'var(--text-3)',
+                          display: 'inline-block',
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
 
                 {/* Latest Assistant Response */}
-                {finalMessageText && (
+                {typedMessage && (
                   <motion.div
-                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     style={{
                       alignSelf: 'flex-start',
                       width: '100%',
@@ -1476,7 +1544,7 @@ export function AiAgentModal({
                       boxShadow: 'var(--shadow-sm)',
                     }}
                   >
-                    <FormattedMessage content={finalMessageText} />
+                    <FormattedMessage content={typedMessage} />
                   </motion.div>
                 )}
 

@@ -367,7 +367,7 @@ export default function OverviewPage() {
                       }}>
                         <Icons.Shield size={15} />
                       </div>
-                      <span className="kicker" style={{ fontSize: 10 }}>API GATEWAYS</span>
+                      <span className="kicker" style={{ fontSize: 11 }}>API gateways</span>
                     </div>
                     <span style={{
                       display: 'inline-flex', alignItems: 'center', gap: 5,
@@ -410,7 +410,7 @@ export default function OverviewPage() {
                       }}>
                         <Icons.Layers size={15} />
                       </div>
-                      <span className="kicker" style={{ fontSize: 10 }}>UPSTREAMS</span>
+                      <span className="kicker" style={{ fontSize: 11 }}>Upstreams</span>
                     </div>
                     <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--green)' }}>
                       ready
