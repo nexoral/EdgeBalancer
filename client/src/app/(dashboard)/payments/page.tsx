@@ -5,7 +5,7 @@ import { motion, MotionConfig } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { api } from '@/lib/api';
 import type { PaymentHistory as Payment } from '@/types/api';
@@ -147,22 +147,7 @@ export default function PaymentsPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', flexDirection: 'column', overflow: 'hidden' }}>
-        <div className="app-shell" style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
-          <Sidebar
-            current="payments"
-            onNav={handleNav}
-            onLogout={handleLogout}
-            userEmail={user.email}
-            hasCloudflareCredentials={user.hasCloudflareCredentials}
-            cloudflareOAuthConnected={user.cloudflareOAuthConnected}
-            isReady={!!user.hasCloudflareCredentials}
-            isPro={user.isPro}
-            plan={user.plan}
-            planExpiresAt={user.planExpiresAt}
-          />
-
-          <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
             <Topbar
               crumbs={['Control Plane', 'Billing & Payments']}
               title="Billing & Payments"
@@ -485,8 +470,6 @@ export default function PaymentsPage() {
               )}
             </div>
           </main>
-        </div>
-      </div>
     </MotionConfig>
   );
 }

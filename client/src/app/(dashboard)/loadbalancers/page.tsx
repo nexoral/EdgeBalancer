@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { LoadBalancerCard, EmptyState } from '@/components/dashboard/LoadBalancerCard';
 import { Icons } from '@/components/shared/Icons';
 import { ConfirmModal } from '@/components/ui/Modal';
@@ -186,21 +186,6 @@ export default function DashboardPage() {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 48, height: 48, margin: '0 auto 16px',
-            border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-            borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-          }} />
-          <p style={{ color: 'var(--text-3)' }}>Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
   const hasBalancers = loadBalancers.length > 0 || searchValue || statusFilter;
   const filterLabels: Array<{ label: string; value: 'active' | 'paused' | undefined }> = [
     { label: 'All', value: undefined },
@@ -209,41 +194,38 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'column' }}>
-
-      <div className="app-shell">
-        <Sidebar
-          current="balancers"
-          onNav={handleNav}
-          onLogout={handleLogout}
-          userEmail={user?.email}
-          hasCloudflareCredentials={user?.hasCloudflareCredentials}
-          cloudflareOAuthConnected={user?.cloudflareOAuthConnected}
-          isReady={!!user?.hasCloudflareCredentials}
-          isPro={user?.isPro}
-          plan={user?.plan}
-          planExpiresAt={user?.planExpiresAt}
-        />
-        <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <Topbar
-            crumbs={['Overview', 'Load Balancers']}
-            title="Load Balancers"
-            subtitle="Manage your Cloudflare Worker-based load balancers"
-            actions={
-              <>
-                <button className="btn btn-ghost btn-sm" onClick={() => { fetchLoadBalancers(); fetchAnalytics(); }}>
-                  <Icons.Refresh size={14} /> <span className="hide-sm">Refresh</span>
+    <>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Topbar
+          crumbs={['Overview', 'Load Balancers']}
+          title="Load Balancers"
+          subtitle="Manage your Cloudflare Worker-based load balancers"
+          actions={
+            <>
+              <button className="btn btn-ghost btn-sm" onClick={() => { fetchLoadBalancers(); fetchAnalytics(); }}>
+                <Icons.Refresh size={14} /> <span className="hide-sm">Refresh</span>
+              </button>
+              {hasBalancers && (
+                <button className="btn btn-primary btn-sm hide-sm" onClick={() => router.push('/loadbalancers/create')}>
+                  <Icons.Plus size={14} /> <span className="hide-md">Create Load Balancer</span><span className="hide-md-inverse">New</span>
                 </button>
-                {hasBalancers && (
-                  <button className="btn btn-primary btn-sm hide-sm" onClick={() => router.push('/loadbalancers/create')}>
-                    <Icons.Plus size={14} /> <span className="hide-md">Create Load Balancer</span><span className="hide-md-inverse">New</span>
-                  </button>
-                )}
-              </>
-            }
-          />
-          <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
-            {!hasBalancers && !loading ? (
+              )}
+            </>
+          }
+        />
+        <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 260 }}>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{
+                  width: 36, height: 36, margin: '0 auto 12px',
+                  border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
+                  borderRadius: '50%', animation: 'spin 0.9s linear infinite',
+                }} />
+                <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading load balancers...</p>
+              </div>
+            </div>
+          ) : !hasBalancers ? (
               <EmptyState onCreate={() => router.push('/loadbalancers/create')} />
             ) : (
               <>
@@ -316,7 +298,6 @@ export default function DashboardPage() {
             )}
           </div>
         </main>
-      </div>
 
       <PauseModal
         isOpen={pauseModal.isOpen}
@@ -354,6 +335,6 @@ export default function DashboardPage() {
         fullDomain={deleteSuccess?.fullDomain || ''}
         onContinue={() => setDeleteSuccess(null)}
       />
-    </div>
+    </>
   );
 }

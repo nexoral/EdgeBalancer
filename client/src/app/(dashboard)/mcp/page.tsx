@@ -5,7 +5,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 
 const MCP_ENDPOINT = 'https://apiedge.nexoral.in/mcp';
@@ -273,22 +273,7 @@ export default function McpSettingsPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', flexDirection: 'column', overflow: 'hidden' }}>
-        <div className="app-shell" style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
-          <Sidebar
-            current="mcp"
-            onNav={handleNav}
-            onLogout={handleLogout}
-            userEmail={user.email}
-            hasCloudflareCredentials={user.hasCloudflareCredentials}
-            cloudflareOAuthConnected={user.cloudflareOAuthConnected}
-            isReady={cfReady}
-            isPro={user.isPro}
-            plan={user.plan}
-            planExpiresAt={user.planExpiresAt}
-          />
-
-          <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
             <Topbar
               crumbs={['Control Plane', 'MCP Access']}
               title="MCP Access"
@@ -787,8 +772,6 @@ export default function McpSettingsPage() {
               </motion.div>
             </div>
           </main>
-        </div>
-      </div>
     </MotionConfig>
   );
 }

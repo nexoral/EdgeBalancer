@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { SessionCard, SessionsEmptyState } from '@/components/dashboard/SessionCard';
 import type { Session } from '@/types/api';
 import toast from 'react-hot-toast';
@@ -130,21 +130,6 @@ export default function SessionsPage() {
     router.push('/login');
   };
 
-  if (authLoading || loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 48, height: 48, margin: '0 auto 16px',
-            border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-            borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-          }} />
-          <p style={{ color: 'var(--text-3)' }}>Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
   const filterLabels: { key: Filter; label: string }[] = [
     { key: 'all', label: 'All' },
     { key: 'active', label: 'Active' },
@@ -152,37 +137,23 @@ export default function SessionsPage() {
   ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'column' }}>
-      <div className="app-shell">
-        <Sidebar
-          current="sessions"
-          onNav={handleNav}
-          onLogout={handleLogout}
-          userEmail={user?.email}
-          hasCloudflareCredentials={user?.hasCloudflareCredentials}
-          cloudflareOAuthConnected={user?.cloudflareOAuthConnected}
-          isReady={!!user?.hasCloudflareCredentials}
-          isPro={user?.isPro}
-          plan={user?.plan}
-          planExpiresAt={user?.planExpiresAt}
-        />
-        <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <Topbar
-            crumbs={['Overview', 'Deployment History']}
-            title="Deployment History"
-            subtitle="Immutable snapshot logs and Worker script versions for all load balancers and API gateways"
-          />
-          <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
-            {/* Filter row */}
-            <div className="dash-pills" style={{ display: 'flex', gap: 4, marginBottom: 'clamp(16px, 3vw, 24px)', flexWrap: 'wrap' }}>
-              {filterLabels.map(({ key, label }) => (
-                <button
-                  key={key}
-                  onClick={() => setFilter(key)}
-                  className="btn btn-sm"
-                  style={{
-                    background: filter === key ? 'var(--bg-2)' : 'transparent',
-                    color: filter === key ? 'var(--text)' : 'var(--text-3)',
+    <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Topbar
+        crumbs={['Overview', 'Deployment History']}
+        title="Deployment History"
+        subtitle="Immutable snapshot logs and Worker script versions for all load balancers and API gateways"
+      />
+      <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
+        {/* Filter row */}
+        <div className="dash-pills" style={{ display: 'flex', gap: 4, marginBottom: 'clamp(16px, 3vw, 24px)', flexWrap: 'wrap' }}>
+          {filterLabels.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setFilter(key)}
+              className="btn btn-sm"
+              style={{
+                background: filter === key ? 'var(--bg-2)' : 'transparent',
+                color: filter === key ? 'var(--text)' : 'var(--text-3)',
                     border: '1px solid var(--line)',
                     fontSize: 'clamp(12px, 2vw, 13px)',
                     padding: 'clamp(6px, 1vw, 8px) clamp(10px, 2vw, 12px)',
@@ -199,7 +170,18 @@ export default function SessionsPage() {
             </div>
 
             {/* List */}
-            {sessions.length === 0 && !loading ? (
+            {loading ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 260 }}>
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{
+                    width: 36, height: 36, margin: '0 auto 12px',
+                    border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
+                    borderRadius: '50%', animation: 'spin 0.9s linear infinite',
+                  }} />
+                  <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading sessions...</p>
+                </div>
+              </div>
+            ) : sessions.length === 0 ? (
               <SessionsEmptyState />
             ) : (
               <>
@@ -233,7 +215,5 @@ export default function SessionsPage() {
             )}
           </div>
         </main>
-      </div>
-    </div>
   );
 }
