@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { Topbar } from '@/components/dashboard/Sidebar';
+import { DashboardContentSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { Icons } from '@/components/shared/Icons';
 
 const MCP_ENDPOINT = 'https://apiedge.nexoral.in/mcp';
@@ -257,12 +258,8 @@ export default function McpSettingsPage() {
 
   if (authLoading || !user) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
-        <div style={{
-          width: 40, height: 40,
-          border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-          borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-        }} />
+      <div style={{ padding: 'clamp(1rem, 4vw, 2rem)' }}>
+        <DashboardContentSkeleton variant="cards" />
       </div>
     );
   }

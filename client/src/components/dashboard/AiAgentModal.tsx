@@ -251,7 +251,7 @@ function ProviderSelect({
   }, [open]);
 
   return (
-    <div ref={rootRef} style={{ position: 'relative', display: 'inline-block' }}>
+    <div ref={rootRef} className="hide-sm" style={{ position: 'relative', display: 'inline-block' }}>
       <motion.button
         type="button"
         aria-label="Preferred AI provider"
@@ -1703,7 +1703,7 @@ const AiReplyInput = memo(function AiReplyInput({
           }}
         />
         {onProviderChange && (
-          <div style={{ marginBottom: 6, flexShrink: 0 }}>
+          <div className="hide-sm" style={{ marginBottom: 6, flexShrink: 0 }}>
             <ProviderSelect
               value={preferredProvider}
               onChange={onProviderChange}

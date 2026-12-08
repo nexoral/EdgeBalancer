@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Topbar } from '@/components/dashboard/Sidebar';
+import { DashboardContentSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { Icons } from '@/components/shared/Icons';
 import { OtpInput } from '@/components/auth/OtpInput';
 import toast from 'react-hot-toast';
@@ -38,15 +39,8 @@ export default function SettingsPage() {
 
   if (authLoading || !user) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 44, height: 44, margin: '0 auto 14px',
-            border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-            borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-          }} />
-          <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading settings…</p>
-        </div>
+      <div style={{ padding: 'clamp(1rem, 4vw, 2rem)' }}>
+        <DashboardContentSkeleton variant="cards" />
       </div>
     );
   }
