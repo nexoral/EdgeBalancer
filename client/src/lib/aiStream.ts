@@ -1,6 +1,6 @@
 import type { AiEvent, AiProviderPreference, ConversationTurn } from '@/types/api';
 
-const API_BASE = `${process.env.NEXT_PUBLIC_API_URL || 'https://apiedge.nexoral.in'}/api`;
+const API_BASE = '/api';
 
 /**
  * Streams an AI Agent run. Uses fetch rather than the axios singleton in `api.ts`

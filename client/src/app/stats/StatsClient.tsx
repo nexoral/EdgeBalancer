@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react';
 import { Icons } from '@/components/shared/Icons';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://apiedge.nexoral.in';
-
 interface StatsData {
   users: number;
   loadBalancers: number;
@@ -119,7 +117,7 @@ export function StatsClient() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_URL}/api/stats/public`, {
+      const res = await fetch('/api/stats/public', {
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
       });

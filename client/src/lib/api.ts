@@ -10,11 +10,8 @@ class ApiClient {
   private client: AxiosInstance;
 
   constructor() {
-    // Call backend directly (no Next.js proxy)
-    const backendURL = process.env.NEXT_PUBLIC_API_URL || 'https://apiedge.nexoral.in';
-
     this.client = axios.create({
-      baseURL: `${backendURL}/api`,
+      baseURL: '/api',
       withCredentials: true, // Include httpOnly cookies
       headers: {
         'Content-Type': 'application/json',
