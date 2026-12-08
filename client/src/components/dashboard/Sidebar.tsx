@@ -321,10 +321,10 @@ export const Sidebar = ({
               width: '100%',
               textAlign: 'left',
               padding: '11px 12px',
-              border: `1px solid ${cfConnected ? 'rgba(244, 129, 32, 0.28)' : 'rgba(255, 59, 48, 0.28)'}`,
+              border: `1px solid ${cfConnected ? 'var(--line)' : 'rgba(255, 59, 48, 0.28)'}`,
               borderRadius: 'var(--radius-lg)',
               marginBottom: 12,
-              background: cfConnected ? 'rgba(244, 129, 32, 0.07)' : 'rgba(255, 59, 48, 0.06)',
+              background: cfConnected ? 'var(--bg-2)' : 'rgba(255, 59, 48, 0.06)',
               display: 'flex',
               flexDirection: 'column',
               gap: 8,
@@ -334,16 +334,6 @@ export const Sidebar = ({
           >
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
               <div style={{ position: 'relative', width: 8, height: 8, flexShrink: 0 }}>
-                <div
-                  className="animate-ping"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    borderRadius: '50%',
-                    background: cfConnected ? 'var(--green)' : 'var(--red)',
-                    opacity: 0.7,
-                  }}
-                />
                 <div
                   style={{
                     position: 'absolute',

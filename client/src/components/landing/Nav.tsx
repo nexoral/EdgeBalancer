@@ -13,7 +13,7 @@ export function Nav() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-[var(--line)] bg-[var(--glass)] backdrop-blur-2xl transition-all duration-200">
+    <nav className="sticky top-0 z-50 w-full border-b border-[var(--line)] bg-[var(--glass)] backdrop-blur-2xl transition-colors duration-200">
       <div className="w-full flex items-center justify-between px-6 sm:px-10 lg:px-16 py-3.5">
         <Link href="/" className="flex items-center transition-opacity hover:opacity-90">
           <Logo />
@@ -42,12 +42,12 @@ export function Nav() {
               </button>
             ) : (
               <>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => router.push('/login')}
+                <Link
+                  href="/login"
+                  className="px-2.5 py-1.5 text-[13px] font-medium text-[var(--text-2)] hover:text-[var(--text)] transition-colors"
                 >
                   Sign in
-                </button>
+                </Link>
                 <button
                   className="btn btn-primary btn-sm"
                   onClick={() => router.push('/login')}
@@ -62,7 +62,7 @@ export function Nav() {
           {/* Mobile hamburger toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex md:hidden h-8 w-8 items-center justify-center rounded-lg text-[var(--text-2)] hover:bg-[var(--bg-2)] hover:text-[var(--text)] active:scale-95 transition-all"
+            className="flex md:hidden h-8 w-8 items-center justify-center rounded-lg text-[var(--text-2)] hover:bg-[var(--bg-2)] hover:text-[var(--text)] active:scale-95 transition-[color,background-color,transform]"
             aria-label="Toggle navigation"
           >
             {mobileMenuOpen ? <Icons.X size={18} /> : <Icons.Menu size={18} />}

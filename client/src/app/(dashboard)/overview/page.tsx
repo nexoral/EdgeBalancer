@@ -183,7 +183,7 @@ export default function OverviewPage() {
                 style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>ACTIVE PLAN</div>
+                  <div className="kicker" style={{ fontSize: 11, marginBottom: 3 }}>Active plan</div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', textTransform: 'capitalize' }}>
                     {user?.plan ? user.plan.replace('-', ' ') : 'free'}
                   </div>
@@ -199,7 +199,7 @@ export default function OverviewPage() {
                 style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>CLOUDFLARE</div>
+                  <div className="kicker" style={{ fontSize: 11, marginBottom: 3 }}>Cloudflare</div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--green)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
                     {user?.cloudflareOAuthConnected ? 'OAuth Connected' : 'API Token'}
@@ -214,7 +214,7 @@ export default function OverviewPage() {
                 style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>SECURITY</div>
+                  <div className="kicker" style={{ fontSize: 11, marginBottom: 3 }}>Security</div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: (user?.totpEnabled || (user?.passkeys?.length ?? 0) > 0) ? 'var(--text)' : 'var(--orange)' }}>
                     {(user?.totpEnabled || (user?.passkeys?.length ?? 0) > 0) ? '2FA Protected' : '2FA Disabled'}
                   </div>
@@ -230,7 +230,7 @@ export default function OverviewPage() {
                 style={{ padding: '12px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div className="kicker" style={{ fontSize: 9.5, marginBottom: 3 }}>MCP SERVER</div>
+                  <div className="kicker" style={{ fontSize: 11, marginBottom: 3 }}>MCP server</div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>31 Tools Ready</div>
                 </div>
                 <span className="mono" style={{ fontSize: 10.5, color: 'var(--accent)', flexShrink: 0 }}>Connect →</span>
@@ -255,12 +255,12 @@ export default function OverviewPage() {
                 marginBottom: 12, padding: '0 2px',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className="kicker" style={{ fontSize: 11, color: 'var(--text-3)' }}>FLEET TELEMETRY</span>
+                  <span className="kicker" style={{ fontSize: 12, color: 'var(--text-3)' }}>Fleet telemetry</span>
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 4,
+                    fontSize: 11, padding: '1px 6px', borderRadius: 4,
                     background: 'var(--bg-3)', color: 'var(--text-2)', fontFamily: 'var(--mono)',
                   }}>
-                    GLOBAL EDGE
+                    Global edge
                   </span>
                 </div>
               </div>
@@ -288,7 +288,7 @@ export default function OverviewPage() {
                       }}>
                         <Icons.Flow size={15} />
                       </div>
-                      <span className="kicker" style={{ fontSize: 10 }}>BALANCERS</span>
+                      <span className="kicker" style={{ fontSize: 11 }}>Balancers</span>
                     </div>
                     <span style={{
                       display: 'inline-flex', alignItems: 'center', gap: 5,
@@ -302,7 +302,7 @@ export default function OverviewPage() {
                     </span>
                   </div>
 
-                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 600, letterSpacing: '-0.03em', color: 'var(--text)', marginTop: 4 }}>
+                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 500, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.03em', color: 'var(--text)', marginTop: 4 }}>
                     {loadBalancers.filter(b => b.status === 'active').length}
                   </div>
 
@@ -331,14 +331,14 @@ export default function OverviewPage() {
                       }}>
                         <Icons.Server size={15} />
                       </div>
-                      <span className="kicker" style={{ fontSize: 10 }}>ORIGIN NODES</span>
+                      <span className="kicker" style={{ fontSize: 11 }}>Origin nodes</span>
                     </div>
                     <span style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--green)' }}>
                       probed
                     </span>
                   </div>
 
-                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 600, letterSpacing: '-0.03em', color: 'var(--green)', marginTop: 4 }}>
+                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 500, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.03em', color: 'var(--green)', marginTop: 4 }}>
                     {loadBalancers.reduce((a, b) => a + (b.originCount || 0), 0)}
                   </div>
 
@@ -381,7 +381,7 @@ export default function OverviewPage() {
                     </span>
                   </div>
 
-                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 600, letterSpacing: '-0.03em', color: 'var(--text)', marginTop: 4 }}>
+                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 500, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.03em', color: 'var(--text)', marginTop: 4 }}>
                     {gateways.filter(g => g.status === 'active').length}
                   </div>
 
@@ -417,7 +417,7 @@ export default function OverviewPage() {
                     </span>
                   </div>
 
-                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 600, letterSpacing: '-0.03em', color: 'var(--green)', marginTop: 4 }}>
+                  <div className="mono" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)', fontWeight: 500, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.03em', color: 'var(--green)', marginTop: 4 }}>
                     {gateways.reduce((a, g) => a + (g.upstreams?.length || 0), 0)}
                   </div>
 

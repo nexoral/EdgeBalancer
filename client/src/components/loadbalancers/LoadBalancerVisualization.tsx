@@ -1278,7 +1278,7 @@ function FailoverAnimation({ originCount }: { originCount: number }) {
         <g>
           <rect x="80" y="250" width="160" height="30" rx="8" fill="#1e293b" stroke="#334155" strokeWidth="1.5" />
           <text x="160" y="270" textAnchor="middle" fill={failedServer >= 0 ? '#ef4444' : '#10b981'} fontSize="11" fontWeight="600">
-            {failedServer >= 0 ? '⚠️ FAILOVER ACTIVE' : '✓ Primary Online'}
+            {failedServer >= 0 ? '! Failover Active' : '✓ Primary Online'}
           </text>
         </g>
       </svg>

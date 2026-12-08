@@ -45,7 +45,7 @@ export function HeroStats() {
     <div style={{ display: 'flex', gap: 16, marginTop: 20, flexWrap: 'wrap', alignItems: 'center' }}>
       {items.map(([v, l], i) => (
         <div key={i} className="animate-slide-up" style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text-3)', animationDelay: `${0.1 * i}s` }}>
-          <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{v}</span> {l}
+          <span className="tabular-nums" style={{ color: 'var(--accent)', fontWeight: 600 }}>{v}</span> {l}
         </div>
       ))}
       <Link href="/stats" style={{ fontSize: 11, color: 'var(--accent)', textDecoration: 'none' }}>View stats →</Link>

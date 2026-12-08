@@ -38,7 +38,7 @@ export function Footer() {
         </div>
 
         <div>
-          <div className="font-mono text-xs font-semibold text-[var(--text)] uppercase tracking-wider mb-3">Product</div>
+          <div className="font-mono text-xs font-medium text-[var(--text)] mb-3">Product</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
             <Link href="/features" className="hover:text-[var(--text)] transition-colors">Features</Link>
             <Link href="/strategies" className="hover:text-[var(--text)] transition-colors">Strategies</Link>
@@ -48,7 +48,7 @@ export function Footer() {
         </div>
 
         <div>
-          <div className="font-mono text-xs font-semibold text-[var(--text)] uppercase tracking-wider mb-3">Resources</div>
+          <div className="font-mono text-xs font-medium text-[var(--text)] mb-3">Resources</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
             <Link href="/blog" className="hover:text-[var(--text)] transition-colors">Blog</Link>
             <Link href="/testimonials" className="hover:text-[var(--text)] transition-colors">Testimonials</Link>
@@ -61,7 +61,7 @@ export function Footer() {
         </div>
 
         <div>
-          <div className="font-mono text-xs font-semibold text-[var(--text)] uppercase tracking-wider mb-3">Legal</div>
+          <div className="font-mono text-xs font-medium text-[var(--text)] mb-3">Legal</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
             <Link href="/terms" className="hover:text-[var(--text)] transition-colors">Terms</Link>
             <Link href="/privacy" className="hover:text-[var(--text)] transition-colors">Privacy</Link>
@@ -71,7 +71,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="w-full px-6 sm:px-10 lg:px-16 py-4 border-t border-[var(--line)] flex justify-between flex-wrap gap-4 font-mono text-[11px] text-[var(--text-3)] uppercase tracking-wider">
+      <div className="w-full px-6 sm:px-10 lg:px-16 py-4 border-t border-[var(--line)] flex justify-between flex-wrap gap-4 font-mono text-xs text-[var(--text-3)]">
         <div>&copy; 2026 Nexoral — EdgeBalancer</div>
         <div>Built on Cloudflare Workers · 330+ PoPs</div>
       </div>

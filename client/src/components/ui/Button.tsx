@@ -11,7 +11,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all duration-150 select-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100',
+          'inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,transform] duration-150 select-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100',
           {
             'bg-[var(--accent)] text-white hover:brightness-105 shadow-[0_1px_2px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.25)] border border-[var(--accent-2)]': variant === 'default',
             'bg-[var(--bg-2)] text-[var(--text)] hover:bg-[var(--bg-3)] border border-[var(--line)] shadow-sm': variant === 'secondary',
