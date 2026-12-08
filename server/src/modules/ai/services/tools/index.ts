@@ -23,6 +23,42 @@ export const MUTATING_TOOL_NAMES = [
   'rollback_to_session',
 ];
 
+export const TOOL_GROUPS = [
+  {
+    category: 'LB',
+    tools: [
+      'list_zones', 'list_load_balancers', 'get_load_balancer',
+      'create_load_balancer', 'update_load_balancer', 'delete_load_balancer',
+      'pause_load_balancer', 'resume_load_balancer', 'get_origin_ip',
+      'validate_hostname', 'list_dns_records',
+    ],
+  },
+  {
+    category: 'Gateway',
+    tools: [
+      'list_gateways', 'get_gateway', 'create_gateway', 'update_gateway',
+      'delete_gateway', 'pause_gateway', 'resume_gateway',
+    ],
+  },
+  { category: 'Knowledge', tools: ['search_knowledge_base'] },
+  {
+    category: 'Account & History',
+    tools: [
+      'get_user_details', 'get_current_plan', 'list_payments',
+      'list_sessions', 'get_session_script', 'diff_sessions', 'rollback_to_session',
+    ],
+  },
+  {
+    category: 'Diagnostics',
+    tools: [
+      'get_analytics', 'get_health_status', 'restart_origin_health',
+      'probe_origin_url', 'check_cloudflare_status',
+    ],
+  },
+  { category: 'Utility', tools: ['compact_chat', 'count_tokens'] },
+  { category: 'Research — RCA after tool failure ONLY', tools: ['web_search', 'fetch_url'] },
+] as const;
+
 export function collectDomainTools(ctx: ToolContext): StructuredToolInterface[] {
   return [
     ...collectLbTools(ctx),

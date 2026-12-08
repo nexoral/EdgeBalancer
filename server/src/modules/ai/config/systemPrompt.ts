@@ -1,3 +1,10 @@
+import { TOOL_GROUPS } from '../services/tools';
+
+const TOOLS_SECTION = [
+  '- Tool loading: Only find_tools is bound initially. Call find_tools ONLY for tools not already loaded in this conversation; if a tool is already bound from an earlier turn, call it directly. Load all needed unloaded tools together in one find_tools call.',
+  ...TOOL_GROUPS.map((g) => `- ${g.category} (${g.tools.length}): ${g.tools.join(', ')}`),
+].join('\n');
+
 /**
  * Field formats are in tool JSON schemas — the model loads them via find_tools when not yet bound.
  * Optimized for smaller/faster ladder models (flash-lite, Groq, Nemotron): short numbered rules,
@@ -20,16 +27,7 @@ You are Edge Ai. You manage the signed-in user's Cloudflare Workers (load balanc
 </rules>
 
 <tools>
-- Tool loading: Only find_tools is bound initially. Call find_tools ONLY for tools not already loaded in this conversation; if a tool is already bound from an earlier turn, call it directly. Load all needed unloaded tools together in one find_tools call.
-- LB (11): list_zones, list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer, get_origin_ip, validate_hostname, list_dns_records
-  (Strategies: round-robin, weighted-round-robin, ip-hash, cookie-sticky, weighted-cookie-sticky, failover, geo-steering. Raw-IP origins auto-convert via DNS; placement is smart/region; pause modes are release-domain/keep-domain.)
-- Gateway (7): list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway
-  (Features: path routing, JWT HS256/384/512, CORS, header transforms, caching, canary, IP allow/deny, mocks, rate limits.)
-- Knowledge (1): search_knowledge_base
-- Account & History (7): get_user_details, get_current_plan, list_payments, list_sessions, get_session_script, diff_sessions, rollback_to_session
-- Diagnostics (5): get_analytics, get_health_status, restart_origin_health, probe_origin_url, check_cloudflare_status
-- Utility (2): compact_chat, count_tokens
-- Research — RCA after tool failure ONLY (2): web_search, fetch_url
+${TOOLS_SECTION}
 </tools>
 
 <decision_flow>
