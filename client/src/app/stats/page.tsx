@@ -19,11 +19,11 @@ export default function StatsPage() {
       <main className="w-full">
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)] mb-6">
-            <span className="w-2 h-2 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[var(--green)]" />
             <span>Live platform telemetry · GET /api/stats/public</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]">
             EdgeBalancer at a glance
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-2xl leading-relaxed">

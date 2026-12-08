@@ -60,14 +60,14 @@ export default function TermsPage() {
       <Nav />
 
       <main className="max-w-4xl mx-auto px-6 sm:px-10 py-14 sm:py-20">
-        <div className="text-xs font-mono uppercase tracking-widest text-[var(--text-3)] mb-2">Legal</div>
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Terms of Service</h1>
+        <div className="text-xs font-mono text-[var(--text-3)] mb-2">Legal</div>
+        <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight">Terms of Service</h1>
         <p className="mt-3 font-mono text-xs text-[var(--text-3)]">Last updated: December 2026</p>
 
         <div className="mt-10 space-y-6">
           {SECTIONS.map((sec) => (
             <section key={sec.title} className="feature-card p-6 sm:p-7 space-y-3">
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--text)]">{sec.title}</h2>
+              <h2 className="text-lg sm:text-xl font-semibold text-[var(--text)]">{sec.title}</h2>
               {sec.paragraphs.map((p) => (
                 <p key={p} className="text-sm sm:text-[15px] text-[var(--text-2)] leading-relaxed">
                   {p}

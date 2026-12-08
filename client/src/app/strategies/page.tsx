@@ -128,10 +128,10 @@ export default function StrategiesPage() {
       <main className="w-full">
         {/* Header */}
         <section className="px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20">
-          <div className="text-xs font-mono uppercase tracking-widest text-[var(--accent)] font-semibold mb-3">
-            Routing Algorithms
+          <div className="text-xs font-mono text-[var(--accent)] font-medium mb-3">
+            Routing algorithms
           </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05]">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.05]">
             Seven ways to route traffic
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[var(--text-2)] max-w-3xl leading-relaxed">
@@ -154,11 +154,11 @@ export default function StrategiesPage() {
 
         {/* Quick Comparison Matrix */}
         <section className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-14">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-6">Strategy comparison</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-6">Strategy comparison</h2>
           <div className="feature-card overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[var(--line)] font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)]">
+                <tr className="border-b border-[var(--line)] font-mono text-xs text-[var(--text-3)]">
                   <th className="py-3.5 px-4">Strategy</th>
                   <th className="py-3.5 px-4">Mechanism</th>
                   <th className="py-3.5 px-4">Failover</th>
@@ -198,13 +198,13 @@ export default function StrategiesPage() {
                         <Ico size={18} stroke="var(--accent)" />
                       </div>
                       <div>
-                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight">{s.title}</h3>
+                        <h3 className="text-xl sm:text-2xl font-semibold tracking-tight">{s.title}</h3>
                         <p className="text-xs font-mono text-[var(--accent)]">{s.subtitle}</p>
                       </div>
                     </div>
                     <p className="text-sm sm:text-base text-[var(--text-2)] leading-relaxed mt-3">{s.desc}</p>
                     <div className="mt-4 p-4 rounded-xl bg-[var(--bg-2)]/60 border border-[var(--line)]">
-                      <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)] mb-1">How it works</div>
+                      <div className="font-mono text-xs text-[var(--text-3)] mb-1">How it works</div>
                       <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">{s.how}</p>
                     </div>
                   </div>
@@ -212,7 +212,7 @@ export default function StrategiesPage() {
                   <div className="grid grid-cols-2 gap-3 lg:w-72 shrink-0">
                     {Object.entries(s.technical).map(([k, v]) => (
                       <div key={k} className="p-3 rounded-xl bg-[var(--bg-2)] border border-[var(--line)]">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-3)]">{k}</div>
+                        <div className="font-mono text-[11px] capitalize text-[var(--text-3)]">{k}</div>
                         <div className="text-xs font-semibold text-[var(--text)] mt-1">{v}</div>
                       </div>
                     ))}
@@ -221,7 +221,7 @@ export default function StrategiesPage() {
 
                 <div className="mt-6 pt-6 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--green)] font-semibold mb-2">
+                    <div className="font-mono text-xs text-[var(--green)] font-medium mb-2">
                       When to use
                     </div>
                     <ul className="space-y-1.5 text-sm text-[var(--text-2)]">
@@ -234,7 +234,7 @@ export default function StrategiesPage() {
                     </ul>
                   </div>
                   <div>
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-3)] font-semibold mb-2">
+                    <div className="font-mono text-xs text-[var(--text-3)] font-medium mb-2">
                       When not to use
                     </div>
                     <ul className="space-y-1.5 text-sm text-[var(--text-3)]">

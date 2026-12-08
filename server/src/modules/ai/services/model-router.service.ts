@@ -1,6 +1,7 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import type { AIMessage } from '@langchain/core/messages';
+import type { AIMessage, AIMessageChunk } from '@langchain/core/messages';
 import type { StructuredToolInterface } from '@langchain/core/tools';
+import { concat } from '@langchain/core/utils/stream';
 import { MODEL_LADDER } from '../config/models';
 import { createChatModel, getApiKey } from './model-provider.service';
 import {
@@ -150,25 +151,39 @@ export async function invokeWithFallback(params: {
       ]
     : MODEL_LADDER;
 
+  const candidates = ladder.filter(
+    ({ provider, model }) =>
+      !disabledModels.has(model) &&
+      !deadProviders.has(provider) &&
+      !exhaustedProviders.has(provider) &&
+      Boolean(getApiKey(provider)) &&
+      !skippedModels.has(model),
+  );
+
+  // Batch Redis quota lookups in one parallel round-trip instead of sequential awaits per model.
+  const candidateProviders = [...new Set(candidates.map((c) => c.provider))];
+  const [providerFlags, modelFlags] = await Promise.all([
+    Promise.all(candidateProviders.map((p) => isProviderExhausted(p))),
+    Promise.all(candidates.map((c) => isModelExhausted(c.model))),
+  ]);
+  const exhaustedProviderSet = new Set(candidateProviders.filter((_, i) => providerFlags[i]));
+  const exhaustedModelSet = new Set(candidates.filter((_, i) => modelFlags[i]).map((c) => c.model));
+
   let lastError: Error | null = null;
   // Only models actually called — one skipped by a cooldown was never a candidate.
   let lastAttempted: string | null = null;
 
-  for (const descriptor of ladder) {
+  for (const descriptor of candidates) {
     const { provider, model } = descriptor;
 
-    if (disabledModels.has(model)) continue;
     if (deadProviders.has(provider) || exhaustedProviders.has(provider)) continue;
-    if (!getApiKey(provider)) continue;
-    if (skippedModels.has(model)) continue;
-
-    if (await isProviderExhausted(provider)) {
+    if (exhaustedProviderSet.has(provider)) {
       log.info(`${provider} is in quota cooldown — skipping its models`);
       exhaustedProviders.add(provider);
       continue;
     }
 
-    if (await isModelExhausted(model)) continue;
+    if (exhaustedModelSet.has(model)) continue;
 
     // Announced before the call so `to` is the replacement — the client renders "Falling back to".
     if (lastAttempted) {
@@ -184,7 +199,7 @@ export async function invokeWithFallback(params: {
 
     try {
       log.info(`calling ${provider}/${model}…`);
-      const response = await invokeOne(descriptor, messages, tools);
+      const response = await invokeOne(descriptor, messages, tools, emit);
       attempts.push({ provider, model, ok: true });
       log.info(`${model} replied in ${Date.now() - startedAt}ms`);
       return { response, model };
@@ -236,10 +251,19 @@ function friendlyUnavailableMessage(error: unknown): string {
   return 'All AI models are unavailable. Please try again shortly.';
 }
 
+const chunkTextOf = (chunk: AIMessageChunk): string => {
+  if (typeof chunk.content === 'string') return chunk.content;
+  if (!Array.isArray(chunk.content)) return '';
+  return chunk.content
+    .map((part: any) => (typeof part === 'string' ? part : part?.type === 'text' ? (part.text ?? '') : ''))
+    .join('');
+};
+
 async function invokeOne(
   descriptor: ModelDescriptor,
   messages: BaseMessage[],
   tools: StructuredToolInterface[],
+  emit: AiEmitter,
 ): Promise<AIMessage> {
   const chat = createChatModel(descriptor);
 
@@ -247,5 +271,58 @@ async function invokeOne(
     throw new Error(`${descriptor.model} does not support tool calling`);
   }
 
-  return (await chat.bindTools(tools).invoke(messages)) as AIMessage;
+  const bound = chat.bindTools(tools);
+  if (typeof bound.stream !== 'function') {
+    return (await bound.invoke(messages)) as AIMessage;
+  }
+
+  const stream = await bound.stream(messages);
+  let accumulated: AIMessageChunk | undefined;
+  let emittedActive = false;
+  let suppressText = false;
+  let streamingProse = false;
+  let pendingPrefix = '';
+
+  for await (const rawChunk of stream) {
+    const chunk = rawChunk as AIMessageChunk;
+    if (!emittedActive) {
+      emittedActive = true;
+      emit('model_active', { model: descriptor.model });
+    }
+
+    accumulated = accumulated ? concat(accumulated, chunk) : chunk;
+
+    if ((chunk.tool_call_chunks?.length ?? 0) > 0 || (chunk.tool_calls?.length ?? 0) > 0) {
+      suppressText = true;
+      continue;
+    }
+    if (suppressText) continue;
+
+    const text = chunkTextOf(chunk);
+    if (!text) continue;
+
+    if (!streamingProse) {
+      pendingPrefix += text;
+      const trimmed = pendingPrefix.trimStart();
+      if (!trimmed) continue;
+      // Hold back raw JSON / XML tool-call leaks so they never flash in the UI.
+      if (trimmed.startsWith('{') || trimmed.startsWith('[') || trimmed.startsWith('<tool_call')) {
+        suppressText = true;
+        pendingPrefix = '';
+        continue;
+      }
+      streamingProse = true;
+      emit('token', { text: pendingPrefix });
+      pendingPrefix = '';
+      continue;
+    }
+
+    emit('token', { text });
+  }
+
+  if (!accumulated) {
+    throw new Error(`${descriptor.model} returned an empty stream`);
+  }
+
+  return accumulated as unknown as AIMessage;
 }

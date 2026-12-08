@@ -25,6 +25,7 @@ jest.mock('../../../modules/ai/services/quota.service', () => ({
 }));
 
 import { invokeWithFallback, createRouterState } from '../../../modules/ai/services/model-router.service';
+import { AIMessageChunk } from '@langchain/core/messages';
 import { createChatModel, getApiKey } from '../../../modules/ai/services/model-provider.service';
 import {
   isModelExhausted,
@@ -312,5 +313,46 @@ describe('quota handling', () => {
       preferredProvider: 'gemini',
     });
     expect(fallback.model).toBe('free-a');
+  });
+
+  it('streams prose tokens incrementally and emits model_active on first chunk', async () => {
+    mockedCreate.mockImplementation(() => ({
+      bindTools: () => ({
+        stream: async function* () {
+          yield new AIMessageChunk({ content: 'Hello ' });
+          yield new AIMessageChunk({ content: 'world' });
+        },
+      }),
+    }));
+
+    const emit = jest.fn();
+    const res = await invokeWithFallback({ messages: [], tools: [], attempts: [], emit });
+
+    expect(res.response.content).toBe('Hello world');
+    expect(emit).toHaveBeenCalledWith('model_active', { model: 'free-a' });
+    expect(emit).toHaveBeenCalledWith('token', { text: 'Hello ' });
+    expect(emit).toHaveBeenCalledWith('token', { text: 'world' });
+  });
+
+  it('suppresses token events for tool_call_chunks and raw JSON leaks', async () => {
+    mockedCreate.mockImplementation(() => ({
+      bindTools: () => ({
+        stream: async function* () {
+          yield new AIMessageChunk({
+            content: '',
+            tool_call_chunks: [{ name: 'list_zones', args: '{}', id: 'call_1', index: 0 }],
+          });
+          yield new AIMessageChunk({ content: '{"type":"functionCall"}' });
+        },
+      }),
+    }));
+
+    const emit = jest.fn();
+    const res = await invokeWithFallback({ messages: [], tools: [], attempts: [], emit });
+
+    const tokenEvents = emit.mock.calls.filter(([name]) => name === 'token');
+    expect(tokenEvents).toHaveLength(0);
+    expect(res.response.tool_calls).toHaveLength(1);
+    expect(res.response.tool_calls?.[0]?.name).toBe('list_zones');
   });
 });
