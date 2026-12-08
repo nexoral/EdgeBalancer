@@ -39,7 +39,7 @@ export default function SettingsPage() {
 
   if (authLoading || !user) {
     return (
-      <div style={{ padding: 'clamp(16px, 4vw, 32px)' }}>
+      <div style={{ padding: 'clamp(1rem, 4vw, 2rem)' }}>
         <DashboardContentSkeleton variant="cards" />
       </div>
     );

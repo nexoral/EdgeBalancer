@@ -26,31 +26,31 @@ export function DashboardContentSkeleton({
         aria-busy="true"
         aria-label="Loading content"
         style={{
-          padding: 'clamp(16px, 3.5vw, 32px)',
+          padding: 'clamp(1rem, 3.5vw, 2rem)',
           overflowY: 'auto',
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          gap: 'clamp(20px, 3vw, 28px)',
+          gap: 'clamp(1.25rem, 3vw, 1.75rem)',
         }}
       >
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
-            gap: 10,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr))',
+            gap: '0.625rem',
           }}
         >
           {[0, 1, 2].map((i) => (
-            <SkeletonBox key={i} style={{ height: 60, border: '1px solid var(--line)' }} />
+            <SkeletonBox key={i} style={{ height: '3.75rem', border: '0.0625rem solid var(--line)' }} />
           ))}
         </div>
 
         <SkeletonBox
           style={{
-            height: 156,
+            height: '9.75rem',
             borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--line)',
+            border: '0.0625rem solid var(--line)',
           }}
         />
 
@@ -59,9 +59,9 @@ export function DashboardContentSkeleton({
             <SkeletonBox
               key={i}
               style={{
-                height: 132,
+                height: '8.25rem',
                 borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--line)',
+                border: '0.0625rem solid var(--line)',
               }}
             />
           ))}
@@ -81,9 +81,9 @@ export function DashboardContentSkeleton({
         <SkeletonBox
           key={i}
           style={{
-            height: 156,
+            height: '9.75rem',
             borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--line)',
+            border: '0.0625rem solid var(--line)',
           }}
         />
       ))}
@@ -108,33 +108,33 @@ export function DashboardShellSkeleton() {
         <aside
           className="sidebar-desktop no-scrollbar"
           style={{
-            width: 240,
+            width: '15rem',
             flexShrink: 0,
-            borderRight: '1px solid var(--line)',
-            padding: 16,
+            borderRight: '0.0625rem solid var(--line)',
+            padding: '1rem',
             flexDirection: 'column',
-            gap: 12,
+            gap: '0.75rem',
           }}
         >
-          <SkeletonBox style={{ height: 32, width: '70%', marginBottom: 12 }} />
+          <SkeletonBox style={{ height: '2rem', width: '70%', marginBottom: '0.75rem' }} />
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <SkeletonBox key={i} style={{ height: 36, width: '100%' }} />
+            <SkeletonBox key={i} style={{ height: '2.25rem', width: '100%' }} />
           ))}
         </aside>
 
         <header
           className="sidebar-mobile-header"
           style={{
-            height: 56,
-            padding: '0 16px',
-            borderBottom: '1px solid var(--line)',
+            height: '3.5rem',
+            padding: '0 1rem',
+            borderBottom: '0.0625rem solid var(--line)',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexShrink: 0,
           }}
         >
-          <SkeletonBox style={{ height: 24, width: 132 }} />
-          <SkeletonBox style={{ height: 32, width: 32 }} />
+          <SkeletonBox style={{ height: '1.5rem', width: '8.25rem' }} />
+          <SkeletonBox style={{ height: '2rem', width: '2rem' }} />
         </header>
 
         <div
@@ -149,17 +149,17 @@ export function DashboardShellSkeleton() {
         >
           <div
             style={{
-              height: 64,
-              padding: '0 clamp(16px, 4vw, 32px)',
-              borderBottom: '1px solid var(--line)',
+              height: '4rem',
+              padding: '0 clamp(1rem, 4vw, 2rem)',
+              borderBottom: '0.0625rem solid var(--line)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               flexShrink: 0,
             }}
           >
-            <SkeletonBox style={{ height: 22, width: 160 }} />
-            <SkeletonBox style={{ height: 30, width: 96 }} />
+            <SkeletonBox style={{ height: '1.375rem', width: '10rem' }} />
+            <SkeletonBox style={{ height: '1.875rem', width: '6rem' }} />
           </div>
 
           <DashboardContentSkeleton variant="overview" />
