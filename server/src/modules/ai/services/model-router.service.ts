@@ -273,9 +273,7 @@ async function invokeOne(
 
   const bound = chat.bindTools(tools);
   if (typeof bound.stream !== 'function') {
-    const res = (await bound.invoke(messages)) as AIMessage;
-    emit('model_active', { model: descriptor.model });
-    return res;
+    return (await bound.invoke(messages)) as AIMessage;
   }
 
   const stream = await bound.stream(messages);
