@@ -254,10 +254,10 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
 
         <div class="section-gap">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h2 style="margin-bottom:0;">Capabilities Covered (26 Tools)</h2>
+            <h2 style="margin-bottom:0;">Capabilities Covered (31 Tools)</h2>
             <div style="display:flex;gap:6px;">
-              <span class="chip read mono">green = read (15)</span>
-              <span class="chip write mono">blue = write (11)</span>
+              <span class="chip read mono">green = read (19)</span>
+              <span class="chip write mono">blue = write (12)</span>
             </div>
           </div>
           <div class="group-list">
@@ -297,37 +297,42 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Diagnostics &amp; Health</span>
-                <span class="group-count mono">3 tools</span>
+                <span class="group-count mono">5 tools</span>
               </div>
-              <div class="group-desc">Read Cloudflare Worker analytics, inspect live origin health checks, and re-probe failing origins.</div>
+              <div class="group-desc">Read Cloudflare Worker analytics, inspect live origin health checks, probe origins, verify CF token scopes, and re-probe failing origins.</div>
               <div class="tool-chips mono">
                 <span class="chip read">get_analytics</span>
                 <span class="chip read">get_health_status</span>
+                <span class="chip read">probe_origin_url</span>
+                <span class="chip read">check_cloudflare_status</span>
                 <span class="chip write">restart_origin_health</span>
               </div>
             </div>
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Account, Sessions &amp; Billing</span>
-                <span class="group-count mono">5 tools</span>
+                <span class="group-count mono">7 tools</span>
               </div>
-              <div class="group-desc">Inspect account profile &amp; 2FA status, active plan limits, immutable deployment Session snapshots, Worker JS code, and past Cashfree orders.</div>
+              <div class="group-desc">Inspect account profile &amp; 2FA status, active plan limits, deployment Session snapshots, diff or roll back deploys, Worker JS code, and past Cashfree orders.</div>
               <div class="tool-chips mono">
                 <span class="chip read">get_user_details</span>
                 <span class="chip read">get_current_plan</span>
                 <span class="chip read">list_sessions</span>
                 <span class="chip read">get_session_script</span>
+                <span class="chip read">diff_sessions</span>
+                <span class="chip write">rollback_to_session</span>
                 <span class="chip read">list_payments</span>
               </div>
             </div>
             <div class="group-item wide">
               <div class="group-head">
                 <span class="group-title">Cloudflare Zones, Preflight &amp; Documentation</span>
-                <span class="group-count mono">3 tools</span>
+                <span class="group-count mono">4 tools</span>
               </div>
-              <div class="group-desc">List connected Cloudflare zones, preflight-check hostnames for route conflicts before deploying, and search the EdgeBalancer knowledge base.</div>
+              <div class="group-desc">List connected Cloudflare zones, inspect DNS records/Worker routes, preflight-check hostnames for route conflicts, and search the EdgeBalancer knowledge base.</div>
               <div class="tool-chips mono">
                 <span class="chip read">list_zones</span>
+                <span class="chip read">list_dns_records</span>
                 <span class="chip read">validate_hostname</span>
                 <span class="chip read">search_knowledge_base</span>
               </div>
@@ -342,8 +347,8 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
         <p class="sub" style="margin-bottom:16px;">${escapeHtml(ctaSub)}</p>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-          <span class="pill green mono">mcp:read · 15 tools</span>
-          <span class="pill blue mono">mcp:write · 11 tools</span>
+          <span class="pill green mono">mcp:read · 19 tools</span>
+          <span class="pill blue mono">mcp:write · 12 tools</span>
         </div>
 
         <form method="POST">

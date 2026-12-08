@@ -4,10 +4,14 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import type { McpUserContext } from '../types';
 import { User } from '../../models/User';
 import { Session } from '../../models/Session';
+import { LoadBalancer } from '../../models/LoadBalancer';
 import { PaymentHistory } from '../../models/PaymentHistory';
 import { toUserPayload } from '../../utils/authSession';
-import { PLANS } from '../../config/plans';
+import { PLANS, isStrategyAllowed } from '../../config/plans';
 import { getUserPlan } from '../../modules/payment/services/subscription.service';
+import { validateCreateLoadBalancerBody } from '../../middleware/validators/loadBalancerValidators';
+import { updateLoadBalancerOrchestrator } from '../../modules/loadbalancer/orchestrators/update.orchestrator';
+import { isWeightedStrategy } from '../../modules/loadbalancer/services/strategy.service';
 
 const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] });
 
@@ -134,6 +138,120 @@ export function registerAccountTools(server: McpServer, user: McpUserContext) {
         .lean();
 
       return text({ payments: records });
+    },
+  );
+
+  server.registerTool(
+    'diff_sessions',
+    {
+      description: 'Compare two deployment session snapshots (metadata + script diff when available).',
+      inputSchema: { fromSessionId: z.string(), toSessionId: z.string() },
+    },
+    async ({ fromSessionId, toSessionId }) => {
+      if (!mongoose.Types.ObjectId.isValid(fromSessionId) || !mongoose.Types.ObjectId.isValid(toSessionId)) {
+        return text({ error: 'Invalid session ID.' });
+      }
+      const userObjectId = new mongoose.Types.ObjectId(user.userId);
+      const [fromDoc, toDoc] = await Promise.all([
+        Session.findOne({ _id: fromSessionId, userId: userObjectId }).lean() as Promise<any>,
+        Session.findOne({ _id: toSessionId, userId: userObjectId }).lean() as Promise<any>,
+      ]);
+      if (!fromDoc) return text({ error: `Session "${fromSessionId}" not found.` });
+      if (!toDoc) return text({ error: `Session "${toSessionId}" not found.` });
+
+      const fields = ['loadBalancerName', 'domain', 'subdomain', 'strategy', 'exposeRealOrigin', 'actionType', 'isActive'] as const;
+      const metadataChanges: Record<string, { from: unknown; to: unknown }> = {};
+      for (const field of fields) {
+        const a = fromDoc[field] ?? null;
+        const b = toDoc[field] ?? null;
+        if (a !== b) metadataChanges[field] = { from: a, to: b };
+      }
+      if (JSON.stringify(fromDoc.placement ?? null) !== JSON.stringify(toDoc.placement ?? null)) {
+        metadataChanges.placement = { from: fromDoc.placement ?? null, to: toDoc.placement ?? null };
+      }
+
+      const scriptDiffAvailable = Boolean(fromDoc.content && toDoc.content);
+      let scriptDiff: { addedCount: number; removedCount: number } | null = null;
+      if (scriptDiffAvailable) {
+        const oldSet = new Set(String(fromDoc.content).split('\n'));
+        const newSet = new Set(String(toDoc.content).split('\n'));
+        scriptDiff = {
+          addedCount: String(toDoc.content).split('\n').filter((l) => !oldSet.has(l)).length,
+          removedCount: String(fromDoc.content).split('\n').filter((l) => !newSet.has(l)).length,
+        };
+      }
+
+      return text({
+        from: { id: String(fromDoc._id), createdAt: fromDoc.createdAt, actionType: fromDoc.actionType },
+        to: { id: String(toDoc._id), createdAt: toDoc.createdAt, actionType: toDoc.actionType },
+        metadataChanges,
+        scriptDiffAvailable,
+        scriptDiff,
+      });
+    },
+  );
+
+  server.registerTool(
+    'rollback_to_session',
+    {
+      description: 'Roll back a load balancer to the configuration recorded in a previous Session snapshot.',
+      inputSchema: { sessionId: z.string() },
+    },
+    async ({ sessionId }) => {
+      if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+        return text({ error: 'Invalid session ID.' });
+      }
+      const userObjectId = new mongoose.Types.ObjectId(user.userId);
+      const session = await Session.findOne({ _id: sessionId, userId: userObjectId }).lean() as any;
+      if (!session) return text({ error: 'Session not found.' });
+
+      const existing = session.loadBalancerId
+        ? await LoadBalancer.findOne({ _id: session.loadBalancerId, userId: userObjectId })
+        : await LoadBalancer.findOne({ userId: userObjectId, name: session.loadBalancerName });
+      if (!existing) return text({ error: 'Target load balancer no longer exists.' });
+
+      const strategy = session.strategy || existing.strategy;
+      const toPlacement = (p: { smartPlacement?: boolean; region?: string | null } | null | undefined) =>
+        p ? { smartPlacement: Boolean(p.smartPlacement), region: p.region ?? undefined } : { smartPlacement: false };
+      const merged = {
+        name: existing.name,
+        domain: session.domain ?? existing.domain,
+        subdomain: session.subdomain ?? undefined,
+        zoneId: existing.zoneId,
+        origins: existing.origins,
+        strategy,
+        weightedEnabled: isWeightedStrategy(strategy),
+        exposeRealOrigin: session.exposeRealOrigin ?? existing.exposeRealOrigin,
+        corsEnabled: existing.corsEnabled,
+        corsOrigins: existing.corsOrigins,
+        rateLimitEnabled: existing.rateLimitEnabled,
+        rateLimitRequestsPerMinute: existing.rateLimitRequestsPerMinute ?? undefined,
+        pathRoutes: existing.pathRoutes ?? [],
+        pathRateLimits: existing.pathRateLimits ?? [],
+        healthCheckEnabled: existing.healthCheckEnabled,
+        healthCheckIntervalSeconds: existing.healthCheckIntervalSeconds ?? undefined,
+        placement: toPlacement(session.placement ?? existing.placement),
+      };
+
+      const errors = validateCreateLoadBalancerBody(merged);
+      if (errors.length > 0) return text({ error: `Invalid rollback configuration: ${errors.join(', ')}` });
+
+      const { plan } = await getUserPlan(user.userId);
+      const planConfig = PLANS[plan];
+      if (!isStrategyAllowed(plan, merged.strategy)) {
+        return text({ error: `The "${merged.strategy}" strategy requires a higher plan.` });
+      }
+      if (!planConfig.canEditPlacement) merged.placement = toPlacement(existing.placement);
+
+      const result = await updateLoadBalancerOrchestrator({
+        userId: user.userId,
+        userEmail: user.email,
+        loadBalancerId: String(existing._id),
+        input: merged,
+        cancellation: { isCancelled: () => false, throwIfCancelled: async () => {} },
+      });
+
+      return text({ rolledBackToSessionId: sessionId, loadBalancer: result.data.loadBalancer });
     },
   );
 }
