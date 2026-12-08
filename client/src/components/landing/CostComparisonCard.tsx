@@ -33,7 +33,7 @@ export function CostComparisonCard() {
             name: 'Pro Plan',
             monthlyLabel: '₹299',
             period: '/month',
-            subtitle: 'Unlimited load balancers, gateways & 30-tool Edge Ai',
+            subtitle: 'Unlimited load balancers, gateways & 30-tool Edge AI',
             annualNote: '₹2,870/year annual · one-time INR payment',
           };
 
@@ -42,17 +42,17 @@ export function CostComparisonCard() {
       {/* Top Header Strip */}
       <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg-2)]/70 px-4 py-3 backdrop-blur-md">
         <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)] animate-pulse" />
-          <span className="font-mono text-xs font-semibold text-[var(--text)] tracking-tight">INFRASTRUCTURE COST ANALYSIS</span>
+          <div className="w-2 h-2 rounded-full bg-[var(--green)]" />
+          <span className="font-mono text-xs font-medium text-[var(--text)]">Infrastructure cost analysis</span>
         </div>
-        <span className="chip live text-[10px] py-0.5 px-2.5 font-mono">NO IDLE FEES</span>
+        <span className="chip live text-[11px] py-0.5 px-2.5 font-mono">No idle fees</span>
       </div>
 
       <div className="p-5 sm:p-6 space-y-6">
         {/* Interactive Balancer Scale Selector */}
         <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg-2)]/60 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-mono uppercase tracking-wider text-[var(--text-3)] font-semibold">Fleet Size Comparison</div>
+            <div className="text-xs font-mono text-[var(--text-3)] font-medium">Fleet size comparison</div>
             <div className="text-sm font-semibold text-[var(--text)] mt-0.5">How many load balancers?</div>
           </div>
           <div className="flex flex-wrap items-center gap-1 bg-[var(--bg-1)] p-1 rounded-xl border border-[var(--line)]">
@@ -61,7 +61,7 @@ export function CostComparisonCard() {
                 key={count}
                 type="button"
                 onClick={() => setBalancerCount(count)}
-                className={`px-2.5 py-1 text-xs font-mono font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-mono font-medium rounded-lg transition-colors cursor-pointer ${
                   balancerCount === count
                     ? 'bg-[var(--accent)] text-white shadow-xs'
                     : 'text-[var(--text-3)] hover:text-[var(--text)]'
@@ -79,11 +79,11 @@ export function CostComparisonCard() {
           <div className="p-4 sm:p-5 rounded-2xl border border-[rgba(255,59,48,0.25)] bg-[rgba(255,59,48,0.03)] flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--red)] font-semibold">Traditional Cloud LB</span>
+                <span className="font-mono text-xs text-[var(--red)] font-medium">Traditional Cloud LB</span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[rgba(255,59,48,0.12)] text-[var(--red)]">AWS ALB / DNS</span>
               </div>
               <div className="mt-3">
-                <div className="text-2xl sm:text-3xl font-bold font-mono text-[var(--text)]">
+                <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[var(--text)]">
                   ~${traditionalMonthly}<span className="text-xs font-normal text-[var(--text-3)]">/month</span>
                 </div>
                 <div className="text-xs text-[var(--text-3)] mt-1 font-mono">Billed 24/7 even at zero traffic</div>
@@ -116,16 +116,16 @@ export function CostComparisonCard() {
 
           {/* EdgeBalancer */}
           <div className="p-4 sm:p-5 rounded-2xl border-2 border-[var(--accent)] bg-[var(--surface,var(--bg-1))] flex flex-col justify-between space-y-4 shadow-md relative overflow-hidden">
-            <div className="absolute top-0 right-0 bg-gradient-to-l from-[var(--accent)] to-[var(--green)] text-white text-[9px] font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-bl-xl shadow-xs">
+            <div className="absolute top-0 right-0 bg-[var(--accent)] text-white text-[10px] font-mono font-medium px-3 py-1 rounded-bl-xl">
               {ebPlan.name}
             </div>
 
             <div>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)] font-semibold">EdgeBalancer</span>
+                <span className="font-mono text-xs text-[var(--accent)] font-medium">EdgeBalancer</span>
               </div>
               <div className="mt-3">
-                <div className="text-2xl sm:text-3xl font-bold font-mono text-[var(--green)]">
+                <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-[var(--green)]">
                   {ebPlan.monthlyLabel}
                   <span className="text-xs font-normal text-[var(--text-3)]">{ebPlan.period}</span>
                 </div>
@@ -166,7 +166,7 @@ export function CostComparisonCard() {
           <div>
             <div className="text-xs font-semibold text-[var(--text)] tracking-tight">Stop paying $24+/month per idle cloud balancer</div>
             <div className="text-xs text-[var(--text-2)] mt-1 leading-relaxed">
-              Traditional cloud load balancers bill every hour even at zero traffic. EdgeBalancer deploys Workers directly into your Cloudflare account — start at ₹0 for 5 balancers, or unlock unlimited balancers, gateways, and 30-tool Edge Ai at ₹299/month.
+              Traditional cloud load balancers bill every hour even at zero traffic. EdgeBalancer deploys Workers directly into your Cloudflare account — start at ₹0 for 5 balancers, or unlock unlimited balancers, gateways, and 30-tool Edge AI at ₹299/month.
             </div>
           </div>
         </div>

@@ -64,9 +64,8 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 8 }}
           transition={{
-            type: 'spring',
-            damping: 28,
-            stiffness: 350,
+            duration: 0.18,
+            ease: [0.22, 1, 0.36, 1],
           }}
           className={`relative w-full ${sizeMap[size]} rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated,var(--bg-1))] text-[var(--text)] shadow-[0_20px_60px_rgba(0,0,0,0.18)] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)] overflow-hidden`}
         >
@@ -78,7 +77,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
             <button
               onClick={onClose}
               aria-label="Close"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-3)] transition-all duration-150 hover:bg-[var(--bg-2)] hover:text-[var(--text)] active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-3)] transition-[color,background-color,transform] duration-150 hover:bg-[var(--bg-2)] hover:text-[var(--text)] active:scale-95"
             >
               <Icons.X size={16} />
             </button>

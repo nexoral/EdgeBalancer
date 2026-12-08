@@ -9,7 +9,7 @@ export function Badge({ className, variant = 'default', ...props }: BadgeProps) 
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium tracking-wide transition-all border',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium tracking-normal transition-colors border',
         {
           'border-transparent bg-[var(--accent)] text-white shadow-xs': variant === 'default',
           'border-[var(--line)] bg-[var(--bg-2)] text-[var(--text-2)]': variant === 'secondary',

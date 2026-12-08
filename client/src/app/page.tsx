@@ -90,31 +90,23 @@ export default function LandingPage() {
         {/* Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] items-center gap-12 sm:gap-16 w-full px-6 sm:px-10 lg:px-16 xl:px-20 py-14 sm:py-20 lg:py-24">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5 mb-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)] shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-[var(--green)] shadow-[0_0_8px_var(--green)]" />
+            <div className="mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)]">
+                <span className="w-2 h-2 rounded-full bg-[var(--green)]" />
                 <span>330+ Cloudflare Edge PoPs · Zero Traffic Proxying</span>
               </div>
-              <Link
-                href="/privacy"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--green)]/35 bg-[var(--green)]/10 text-xs font-mono text-[var(--green)] hover:bg-[var(--green)]/15 transition-colors shadow-2xs"
-                title="DPDP Act 2023 Compliant — View Privacy Policy"
-              >
-                <Icons.Shield size={12} />
-                <span>DPDP Act 2023 Compliant</span>
-              </Link>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-bold tracking-tight text-[var(--text)] leading-[1.04]">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-semibold tracking-tight text-[var(--text)] leading-[1.04]">
               Load balancers<br />
               &amp; API gateways<br />
-              <span className="text-[var(--accent)]">in 60 seconds.</span>
+              <span className="text-[var(--accent)]">in 60 seconds</span>
             </h1>
 
             <p className="mt-6 text-base sm:text-lg text-[var(--text-2)] leading-relaxed max-w-2xl">
               Connect your Cloudflare account, pick origins and policies, and deploy Workers directly to your own
-              account. Manage everything from the dashboard, our <strong className="text-[var(--text)]">Edge Ai</strong>,
-              or your coding agent via <strong className="text-[var(--text)]">MCP</strong>.
+              account. Manage everything from the dashboard, our <strong className="font-medium text-[var(--text)]">Edge AI</strong>,
+              or your coding agent via <strong className="font-medium text-[var(--text)]">MCP</strong>.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -122,10 +114,6 @@ export default function LandingPage() {
               <Link href="/developers" className="btn btn-ghost btn-sm">
                 <Icons.Server size={14} />
                 <span>API &amp; MCP Docs</span>
-              </Link>
-              <Link href="/stats" className="btn btn-ghost btn-sm">
-                <Icons.Activity size={14} />
-                <span>Live Stats</span>
               </Link>
             </div>
 
@@ -143,12 +131,12 @@ export default function LandingPage() {
             {[
               { value: '330+', label: 'Cloudflare Edge PoPs' },
               { value: '7', label: 'Load Balancing Strategies' },
-              { value: '26 / 30', label: 'MCP & Edge Ai Tools' },
+              { value: '26 / 30', label: 'MCP & Edge AI Tools' },
               { value: '₹0', label: 'Free Tier (5 Balancers)' },
             ].map((stat) => (
               <div key={stat.label} className="p-2">
-                <div className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--accent)]">{stat.value}</div>
-                <div className="mt-1.5 text-xs font-mono uppercase tracking-wider text-[var(--text-3)]">{stat.label}</div>
+                <div className="text-3xl sm:text-4xl font-semibold tabular-nums tracking-tight text-[var(--accent)]">{stat.value}</div>
+                <div className="mt-1.5 text-xs font-mono text-[var(--text-3)]">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -158,8 +146,8 @@ export default function LandingPage() {
         <section className="w-full px-6 sm:px-10 lg:px-16 xl:px-20 py-20 sm:py-24">
           <div className="mb-12">
             <div className="kicker mb-3">// how it works</div>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)]">
-              Three steps. No servers to manage.
+            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text)]">
+              Three steps, no servers to manage
             </h2>
           </div>
 
@@ -182,7 +170,7 @@ export default function LandingPage() {
               },
             ].map((step) => (
               <div key={step.num} className="feature-card feature-card-lift p-8">
-                <div className="font-mono text-xs font-bold text-[var(--accent)] mb-3">{step.num}</div>
+                <div className="font-mono text-xs font-medium text-[var(--accent)] mb-3">{step.num}</div>
                 <h3 className="text-lg font-semibold tracking-tight text-[var(--text)] mb-2">{step.title}</h3>
                 <p className="text-sm text-[var(--text-2)] leading-relaxed m-0">{step.desc}</p>
               </div>
@@ -195,8 +183,8 @@ export default function LandingPage() {
           <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
               <div className="kicker mb-3">// platform capabilities</div>
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)]">
-                Everything at the edge.
+              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text)]">
+                Everything at the edge
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -208,8 +196,8 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
             <div className="feature-card p-8 sm:p-10">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xs font-mono uppercase tracking-widest text-[var(--accent)] font-bold">
-                  Load Balancer Strategies &amp; Resilience
+                <h3 className="text-xs font-mono text-[var(--accent)] font-medium">
+                  Load balancer strategies &amp; resilience
                 </h3>
                 <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-2)] border border-[var(--line)] text-[var(--text-3)]">
                   7 strategies
@@ -234,8 +222,8 @@ export default function LandingPage() {
 
             <div className="feature-card p-8 sm:p-10">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xs font-mono uppercase tracking-widest text-[var(--accent)] font-bold">
-                  Edge API Gateway Policies
+                <h3 className="text-xs font-mono text-[var(--accent)] font-medium">
+                  Edge API gateway policies
                 </h3>
                 <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--bg-2)] border border-[var(--line)] text-[var(--text-3)]">
                   Zero origin overhead
@@ -260,8 +248,8 @@ export default function LandingPage() {
             <div className="feature-card p-8 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
-                    Autonomous Edge Ai
+                  <span className="font-mono text-xs text-[var(--accent)] font-medium">
+                    Autonomous Edge AI
                   </span>
                   <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30">
                     30 Tools · Pro
@@ -288,8 +276,8 @@ export default function LandingPage() {
             <div className="feature-card p-8 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[var(--green)] font-bold">
-                    Native MCP Server
+                  <span className="font-mono text-xs text-[var(--green)] font-medium">
+                    Native MCP server
                   </span>
                   <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--green)]/10 text-[var(--green)] border border-[var(--green)]/30">
                     31 Tools · OAuth 2.0 + PKCE
@@ -325,8 +313,8 @@ export default function LandingPage() {
           <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
               <div className="kicker mb-3">// pricing</div>
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)]">
-                Simple. One-time payments.
+              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text)]">
+                Simple, one-time payments
               </h2>
             </div>
             <Link href="/pricing" className="btn btn-ghost btn-sm self-start md:self-auto">
@@ -395,7 +383,7 @@ export default function LandingPage() {
                   {[
                     'Unlimited load balancers & gateways',
                     'Unlimited health checks & routes',
-                    'Autonomous Edge Ai (35 tools)',
+                    'Autonomous Edge AI (35 tools)',
                     'Canary, Traffic Shadowing & BFF Fan-Out',
                     'Header injection & full analytics',
                   ].map((f) => (
@@ -415,7 +403,7 @@ export default function LandingPage() {
           <div className="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
               <div className="kicker mb-3">// faq</div>
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)]">
+              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text)]">
                 Frequently asked questions
               </h2>
             </div>
@@ -426,7 +414,7 @@ export default function LandingPage() {
 
           <div className="space-y-4 w-full">
             {FAQS.map((faq, i) => (
-              <details key={i} className="feature-card p-6 group cursor-pointer transition-all w-full">
+              <details key={i} className="feature-card p-6 group cursor-pointer transition-colors w-full">
                 <summary className="text-base sm:text-lg font-semibold list-none flex justify-between items-center gap-4 text-[var(--text)]">
                   <span>{faq.question}</span>
                   <Icons.ChevronDown size={18} className="shrink-0 text-[var(--text-3)] transition-transform group-open:rotate-180" />
@@ -441,8 +429,8 @@ export default function LandingPage() {
 
         {/* Final CTA */}
         <section className="w-full border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-20 sm:py-28 text-center bg-[var(--surface,var(--bg-1))]/30">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--text)]">
-            Start free. No credit card required.
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[var(--text)]">
+            Start free, no credit card required
           </h2>
           <p className="mt-5 mb-10 text-base sm:text-lg text-[var(--text-2)] max-w-xl mx-auto leading-relaxed">
             Deploy your first edge load balancer or API gateway in 60 seconds across 330+ Cloudflare PoPs.
