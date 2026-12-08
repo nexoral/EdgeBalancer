@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { OtpInput } from '@/components/auth/OtpInput';
 import toast from 'react-hot-toast';
@@ -68,31 +68,7 @@ export default function SettingsPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', flexDirection: 'column', overflow: 'hidden' }}>
-        <div className="app-shell" style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
-          <Sidebar
-            current="settings"
-            onNav={(id) => {
-              if (id === 'overview') router.push('/overview');
-              else if (id === 'gateways') router.push('/gateways');
-              else if (id === 'balancers') router.push('/loadbalancers');
-              else if (id === 'sessions') router.push('/sessions');
-              else if (id === 'ai-runs') router.push('/ai-runs');
-              else if (id === 'pro') router.push('/pro');
-              else if (id === 'mcp') router.push('/mcp');
-              else if (id === 'payments') router.push('/payments');
-            }}
-            onLogout={handleLogout}
-            userEmail={user.email}
-            hasCloudflareCredentials={user.hasCloudflareCredentials}
-            cloudflareOAuthConnected={user.cloudflareOAuthConnected}
-            isReady={cfReady}
-            isPro={user.isPro}
-            plan={user.plan}
-            planExpiresAt={user.planExpiresAt}
-          />
-
-          <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
             <Topbar
               crumbs={['Control Plane', 'Settings']}
               title="Settings"
@@ -202,8 +178,6 @@ export default function SettingsPage() {
               </div>
             </div>
           </main>
-        </div>
-      </div>
     </MotionConfig>
   );
 }

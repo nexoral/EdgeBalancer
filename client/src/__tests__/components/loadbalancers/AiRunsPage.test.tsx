@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import AiRunsPage from '@/app/ai-runs/page';
+import AiRunsPage from '@/app/(dashboard)/ai-runs/page';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';

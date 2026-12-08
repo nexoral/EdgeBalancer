@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { AiPromptCard, AiAgentModal, applyAiEvent, initialAiRunState, type AiRunState } from '@/components/dashboard/AiAgentModal';
 import { streamAiGeneration } from '@/lib/aiStream';
@@ -12,7 +12,7 @@ import type { AiProviderPreference, AiRunListItem, ConversationTurn, Gateway, Lo
 
 export default function OverviewPage() {
   const router = useRouter();
-  const { user, loading: authLoading, logout } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [loadBalancers, setLoadBalancers] = useState<LoadBalancer[]>([]);
   const [gateways, setGateways] = useState<Gateway[]>([]);
   const [recentSessions, setRecentSessions] = useState<Session[]>([]);
@@ -152,65 +152,33 @@ export default function OverviewPage() {
     fetchLoadBalancers();
   }, [fetchLoadBalancers]);
 
-  const handleNav = (id: string) => {
-    if (id === 'gateways') router.push('/gateways');
-    else if (id === 'balancers') router.push('/loadbalancers');
-    else if (id === 'sessions') router.push('/sessions');
-    else if (id === 'ai-runs') router.push('/ai-runs');
-    else if (id === 'pro') router.push('/pro');
-    else if (id === 'payments') router.push('/payments');
-    else if (id === 'mcp') router.push('/mcp');
-    else if (id === 'settings') router.push('/settings');
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    router.push('/login');
-  };
-
-  if (authLoading || loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 48, height: 48, margin: '0 auto 16px',
-            border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-            borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-          }} />
-          <p style={{ color: 'var(--text-3)' }}>Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'column' }}>
-      <div className="app-shell">
-        <Sidebar
-          current="overview"
-          onNav={handleNav}
-          onLogout={handleLogout}
-          userEmail={user?.email}
-          hasCloudflareCredentials={user?.hasCloudflareCredentials}
-          cloudflareOAuthConnected={user?.cloudflareOAuthConnected}
-          isReady={!!user?.hasCloudflareCredentials}
-          isPro={user?.isPro}
-          plan={user?.plan}
-          planExpiresAt={user?.planExpiresAt}
+    <>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Topbar
+          crumbs={['Overview']}
+          title="Overview"
+          subtitle="Autonomous edge infrastructure orchestration & real-time fleet health"
+          actions={
+            <button className="btn btn-ghost btn-sm" onClick={fetchLoadBalancers} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Icons.Refresh size={13} />
+              <span className="hide-sm">Refresh Fleet</span>
+            </button>
+          }
         />
-        <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <Topbar
-            crumbs={['Overview']}
-            title="Overview"
-            subtitle="Autonomous edge infrastructure orchestration & real-time fleet health"
-            actions={
-              <button className="btn btn-ghost btn-sm" onClick={fetchLoadBalancers} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icons.Refresh size={13} />
-                <span className="hide-sm">Refresh Fleet</span>
-              </button>
-            }
-          />
-          <div style={{ padding: 'clamp(16px, 3.5vw, 32px)', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 3vw, 28px)' }}>
+        {loading ? (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{
+                width: 36, height: 36, margin: '0 auto 12px',
+                border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
+                borderRadius: '50%', animation: 'spin 0.9s linear infinite',
+              }} />
+              <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading overview...</p>
+            </div>
+          </div>
+        ) : (
+        <div style={{ padding: 'clamp(16px, 3.5vw, 32px)', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 3vw, 28px)' }}>
             {/* Control Plane Status Strip */}
             <div style={{
               display: 'grid',
@@ -809,8 +777,8 @@ export default function OverviewPage() {
               </div>
             </div>
           </div>
-        </main>
-      </div>
+        )}
+      </main>
 
       <AiAgentModal
         isOpen={!!aiRun}
@@ -822,6 +790,6 @@ export default function OverviewPage() {
         onClose={closeAiModal}
         onReply={handleAiReply}
       />
-    </div>
+    </>
   );
 }

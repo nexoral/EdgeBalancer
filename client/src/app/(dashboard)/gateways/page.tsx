@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { ConfirmModal } from '@/components/ui/Modal';
 import { PauseModal } from '@/components/loadbalancers/PauseModal';
@@ -166,32 +166,26 @@ export default function GatewaysPage() {
     return true;
   });
 
-  if (authLoading || loading) {
-    return (
-      <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', alignItems: 'center', justifyContent: 'center' }}>
-        <div className="mono" style={{ color: 'var(--text-3)' }}>Loading gateways…</div>
-      </div>
-    );
-  }
-
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg)', flexDirection: 'column' }}>
-      <div className="app-shell">
-        <Sidebar current="gateways" onNav={handleNav} onLogout={handleLogout} userEmail={user?.email} hasCloudflareCredentials={user?.hasCloudflareCredentials} cloudflareOAuthConnected={user?.cloudflareOAuthConnected} isReady={!!user?.hasCloudflareCredentials} isPro={user?.isPro} plan={user?.plan} planExpiresAt={user?.planExpiresAt} />
-        <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <Topbar crumbs={['Gateways']} title="API Gateways" subtitle="Route, authenticate and cache traffic at the edge" actions={
-            <button className="btn btn-primary btn-sm" onClick={() => router.push('/gateways/create')}><Icons.Plus size={14} /> New gateway</button>
-          } />
-          <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
-            <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
-              <input className="input" placeholder="Search gateways…" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} style={{ flex: '1 1 240px', maxWidth: 360 }} />
-              <div style={{ display: 'flex', gap: 8 }}>
-                {(['active', 'paused', undefined] as const).map((s) => (
-                  <button key={String(s)} className={`btn btn-sm ${statusFilter === s ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setStatusFilter(s)}>{s ?? 'all'}</button>
-                ))}
-              </div>
+    <>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Topbar crumbs={['Gateways']} title="API Gateways" subtitle="Route, authenticate and cache traffic at the edge" actions={
+          <button className="btn btn-primary btn-sm" onClick={() => router.push('/gateways/create')}><Icons.Plus size={14} /> New gateway</button>
+        } />
+        <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
+          <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
+            <input className="input" placeholder="Search gateways…" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} style={{ flex: '1 1 240px', maxWidth: 360 }} />
+            <div style={{ display: 'flex', gap: 8 }}>
+              {(['active', 'paused', undefined] as const).map((s) => (
+                <button key={String(s)} className={`btn btn-sm ${statusFilter === s ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setStatusFilter(s)}>{s ?? 'all'}</button>
+              ))}
             </div>
-            {filtered.length === 0 && !loading ? (
+          </div>
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 260 }}>
+              <div className="mono" style={{ color: 'var(--text-3)' }}>Loading gateways…</div>
+            </div>
+          ) : filtered.length === 0 ? (
               <EmptyGateways onCreate={() => router.push('/gateways/create')} />
             ) : (
               <div className="dash-cards">
@@ -209,9 +203,8 @@ export default function GatewaysPage() {
             )}
           </div>
         </main>
-      </div>
       <ConfirmModal isOpen={deleteModal.isOpen} onClose={() => setDeleteModal({ isOpen: false, gw: null })} onConfirm={handleDelete} title="Delete gateway" message={`Delete "${deleteModal.gw?.name}" at ${deleteModal.gw?.fullDomain}? This cannot be undone.`} confirmText="Delete" loading={!!deletingId} />
       <PauseModal isOpen={pauseModal.isOpen} onClose={() => setPauseModal({ isOpen: false, gw: null })} onConfirm={handlePause} lbName={pauseModal.gw?.name ?? ''} />
-    </div>
+    </>
   );
 }

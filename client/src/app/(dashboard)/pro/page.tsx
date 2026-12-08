@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { Modal } from '@/components/ui/Modal';
 import { api } from '@/lib/api';
@@ -402,19 +401,7 @@ export default function ProPage() {
   const canTrial = !user.hasEverSubscribed;
 
   return (
-    <div className="app-shell">
-      <Sidebar
-        current={currentNav}
-        onNav={handleNav}
-        onLogout={() => { }}
-        userEmail={user.email}
-        hasCloudflareCredentials={user.hasCloudflareCredentials}
-        cloudflareOAuthConnected={user.cloudflareOAuthConnected}
-        isReady={!!user.hasCloudflareCredentials}
-        isPro={user.isPro}
-        plan={user.plan}
-        planExpiresAt={user.planExpiresAt}
-      />
+    <>
       <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
 
@@ -1200,6 +1187,6 @@ export default function ProPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

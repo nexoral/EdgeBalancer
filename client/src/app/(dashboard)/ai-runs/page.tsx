@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
-import { Sidebar, Topbar } from '@/components/dashboard/Sidebar';
+import { Topbar } from '@/components/dashboard/Sidebar';
 import { Icons } from '@/components/shared/Icons';
 import { FormattedMessage } from '@/components/shared/FormattedMessage';
 import { Modal } from '@/components/ui/Modal';
@@ -690,21 +690,8 @@ export default function AiRunsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', height: '100vh', background: 'var(--bg)', flexDirection: 'column', overflow: 'hidden' }}>
-      <div className="app-shell" style={{ height: '100%', minHeight: 0, overflow: 'hidden' }}>
-        <Sidebar
-          current="ai-runs"
-          onNav={handleNav}
-          onLogout={handleLogout}
-          userEmail={user?.email}
-          hasCloudflareCredentials={user?.hasCloudflareCredentials}
-          cloudflareOAuthConnected={user?.cloudflareOAuthConnected}
-          isReady={!!user?.hasCloudflareCredentials}
-          isPro={user?.isPro}
-          plan={user?.plan}
-          planExpiresAt={user?.planExpiresAt}
-        />
-        <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
+    <>
+      <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%' }}>
           <Topbar
             crumbs={['Overview', 'AI Runs']}
             title="AI Runs"
@@ -756,7 +743,6 @@ export default function AiRunsPage() {
             )}
           </div>
         </main>
-      </div>
 
       {showDetailUpsell && (
         <Modal isOpen onClose={() => setShowDetailUpsell(false)} title="AI Run Details" size="sm">
@@ -781,6 +767,6 @@ export default function AiRunsPage() {
           onClose={() => setSelectedRunId(null)}
         />
       )}
-    </div>
+    </>
   );
 }
