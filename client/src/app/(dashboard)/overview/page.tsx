@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Topbar } from '@/components/dashboard/Sidebar';
+import { DashboardContentSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { Icons } from '@/components/shared/Icons';
 import { AiPromptCard, AiAgentModal, applyAiEvent, initialAiRunState, type AiRunState } from '@/components/dashboard/AiAgentModal';
 import { streamAiGeneration } from '@/lib/aiStream';
@@ -167,16 +168,7 @@ export default function OverviewPage() {
           }
         />
         {loading ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{
-                width: 36, height: 36, margin: '0 auto 12px',
-                border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-                borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-              }} />
-              <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading overview...</p>
-            </div>
-          </div>
+          <DashboardContentSkeleton variant="overview" />
         ) : (
         <div style={{ padding: 'clamp(16px, 3.5vw, 32px)', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 3vw, 28px)' }}>
             {/* Control Plane Status Strip */}

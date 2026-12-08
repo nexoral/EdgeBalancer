@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Topbar } from '@/components/dashboard/Sidebar';
+import { DashboardContentSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { SessionCard, SessionsEmptyState } from '@/components/dashboard/SessionCard';
 import type { Session } from '@/types/api';
 import toast from 'react-hot-toast';
@@ -171,16 +172,7 @@ export default function SessionsPage() {
 
             {/* List */}
             {loading ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 260 }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{
-                    width: 36, height: 36, margin: '0 auto 12px',
-                    border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-                    borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-                  }} />
-                  <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading sessions...</p>
-                </div>
-              </div>
+              <DashboardContentSkeleton variant="cards" />
             ) : sessions.length === 0 ? (
               <SessionsEmptyState />
             ) : (

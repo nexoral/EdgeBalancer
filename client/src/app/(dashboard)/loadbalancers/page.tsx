@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 import { Topbar } from '@/components/dashboard/Sidebar';
+import { DashboardContentSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { LoadBalancerCard, EmptyState } from '@/components/dashboard/LoadBalancerCard';
 import { Icons } from '@/components/shared/Icons';
 import { ConfirmModal } from '@/components/ui/Modal';
@@ -215,16 +216,7 @@ export default function DashboardPage() {
         />
         <div style={{ padding: 'clamp(16px, 4vw, 32px)', overflow: 'auto', flex: 1 }}>
           {loading ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 260 }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
-                  width: 36, height: 36, margin: '0 auto 12px',
-                  border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-                  borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-                }} />
-                <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Loading load balancers...</p>
-              </div>
-            </div>
+            <DashboardContentSkeleton variant="cards" />
           ) : !hasBalancers ? (
               <EmptyState onCreate={() => router.push('/loadbalancers/create')} />
             ) : (

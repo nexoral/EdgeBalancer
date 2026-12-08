@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { Sidebar } from '@/components/dashboard/Sidebar';
+import { DashboardShellSkeleton } from '@/components/dashboard/DashboardSkeleton';
 
 const NAV_ROUTES: Record<string, string> = {
   overview: '/overview',
@@ -59,18 +60,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   if (authLoading || !user) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 48, height: 48, margin: '0 auto 16px',
-            border: '2px solid var(--line)', borderTopColor: 'var(--accent)',
-            borderRadius: '50%', animation: 'spin 0.9s linear infinite',
-          }} />
-          <p style={{ color: 'var(--text-3)' }}>Loading...</p>
-        </div>
-      </div>
-    );
+    return <DashboardShellSkeleton />;
   }
 
   return (
