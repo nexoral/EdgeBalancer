@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { buildServer } from '../../app';
 import { connectTestDb, clearCollections, closeTestDb } from '../helpers/db';
-import { createTestUser } from '../helpers/auth';
+import { createTestUser, authCookieHeader } from '../helpers/auth';
 import { AiRun } from '../../models/AiRun';
 
 let app: FastifyInstance;
@@ -225,7 +225,7 @@ describe('GET /api/ai/runs/:id', () => {
   it('404 when run belongs to a different user', async () => {
     const { user } = await createTestUser();
     const otherUserId = new (await import('mongoose')).Types.ObjectId().toString();
-    const otherCookieHeader = { cookie: `token=${require('jsonwebtoken').sign({ userId: otherUserId }, process.env.JWT_SECRET!) }` };
+    const otherCookieHeader = authCookieHeader(require('jsonwebtoken').sign({ userId: otherUserId }, process.env.JWT_SECRET!));
 
     await AiRun.create({
       userId: user._id,

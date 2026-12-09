@@ -42,7 +42,7 @@ import { Secret, TOTP } from 'otpauth';
 import { buildServer } from '../../app';
 import { User } from '../../models/User';
 import { connectTestDb, clearCollections, closeTestDb } from '../helpers/db';
-import { createTestUser } from '../helpers/auth';
+import { createTestUser, authCookieHeader } from '../helpers/auth';
 
 let app: FastifyInstance;
 
@@ -224,7 +224,7 @@ describe('POST /api/auth/google with two-factor on', () => {
 
     const cookies = setCookies(res);
     expect(cookies.some((c) => c.startsWith('eb_2fa='))).toBe(true);
-    expect(cookies.some((c) => c.startsWith('token='))).toBe(false);
+    expect(cookies.some((c) => c.startsWith('eb_sid='))).toBe(false);
   });
 
   it('still issues a session directly when no device is enrolled', async () => {
@@ -235,7 +235,7 @@ describe('POST /api/auth/google with two-factor on', () => {
     const res = await app.inject({ method: 'POST', url: '/api/auth/google', payload: { idToken: 'x' } });
 
     expect(res.json().data.user).toBeDefined();
-    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(true);
+    expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
   });
 });
 
@@ -268,7 +268,7 @@ describe('POST /api/auth/2fa/verify', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json().data.user).toBeDefined();
-    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(true);
+    expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
   });
 
   it('preserves subscribed plan and isPro in the returned user payload', async () => {
@@ -338,7 +338,7 @@ describe('POST /api/auth/2fa/verify', () => {
     const res = await app.inject({
       method: 'GET',
       url: '/api/auth/me',
-      headers: { cookie: `token=${challenge}` },
+      headers: authCookieHeader(challenge),
     });
 
     expect(res.statusCode).toBe(401);

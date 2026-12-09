@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import mongoose from 'mongoose';
 import { buildServer } from '../../app';
 import { connectTestDb, clearCollections, closeTestDb } from '../helpers/db';
-import { createTestUser, makeTestJwt } from '../helpers/auth';
+import { createTestUser, makeTestJwt, authCookieHeader } from '../helpers/auth';
 import { LoadBalancer } from '../../models/LoadBalancer';
 import { CloudflareClient } from '../../services/cloudflareClient';
 
@@ -233,7 +233,7 @@ describe('GET /api/loadbalancers/:id', () => {
     const { user: owner } = await createTestUser({ email: 'owner@example.com' });
     // Create a JWT for a second user without inserting into DB (avoids sparse unique index conflict on firebaseUid)
     const otherUserId = new mongoose.Types.ObjectId().toString();
-    const otherCookie = { cookie: `token=${makeTestJwt({ userId: otherUserId, email: 'other@example.com' })}` };
+    const otherCookie = authCookieHeader(makeTestJwt({ userId: otherUserId, email: 'other@example.com' }));
 
     const lb = await LoadBalancer.create({
       userId: owner._id,
@@ -993,7 +993,7 @@ describe('GET /api/loadbalancers/:id/origin-ip', () => {
   it('403 when load balancer belongs to a different user', async () => {
     const { user: owner } = await createTestUser({ email: 'owner3@example.com' });
     const otherUserId = new mongoose.Types.ObjectId().toString();
-    const otherCookie = { cookie: `token=${makeTestJwt({ userId: otherUserId, email: 'other3@example.com' })}` };
+    const otherCookie = authCookieHeader(makeTestJwt({ userId: otherUserId, email: 'other3@example.com' }));
 
     const lb = await LoadBalancer.create({
       userId: owner._id,

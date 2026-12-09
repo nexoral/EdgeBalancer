@@ -3,7 +3,8 @@ import Fastify from 'fastify';
 import mongoose from 'mongoose';
 import { getServerTimer, runWithServerTimer } from './utils/serverTiming';
 import { registerHelmet } from './middleware/config/helmet';
-import { registerCors } from './middleware/config/cors';
+import { registerCors, getAllowedOrigins } from './middleware/config/cors';
+import { registerOpaqueCookie } from './middleware/config/opaqueCookie';
 import { registerRateLimit } from './middleware/config/rateLimit';
 import { registerErrorHandler } from './middleware/config/errorHandler';
 import idempotencyPlugin from './middleware/config/fastifyIdempotency';
@@ -47,14 +48,21 @@ export const buildServer = async () => {
   app.addHook('onRequest', (_request, _reply, done) => {
     runWithServerTimer(done);
   });
-  app.addHook('onSend', async (_request, reply) => {
-    if (reply.raw.headersSent || reply.hasHeader('server-timing')) return;
-    getServerTimer()?.flush(reply);
+  app.addHook('onSend', async (request, reply) => {
+    if (reply.raw.headersSent) return;
+    const origin = request.headers.origin;
+    if (origin && getAllowedOrigins().includes(origin)) {
+      reply.header('Timing-Allow-Origin', origin);
+    }
+    if (!reply.hasHeader('server-timing')) {
+      getServerTimer()?.flush(reply);
+    }
   });
 
-  // Register plugins — security first, then CORS
+  // Register plugins — security first, then CORS, then opaque cookie translation
   await registerHelmet(app);
   await registerCors(app);
+  registerOpaqueCookie(app);
   await registerRateLimit(app);
   await app.register(idempotencyPlugin);
   if (process.env.NODE_ENV !== 'test') {

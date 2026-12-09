@@ -37,6 +37,7 @@ describe('POST /api/auth/logout', () => {
     expect(res.json().success).toBe(true);
     const setCookie = String(res.headers['set-cookie'] ?? '');
     // Clearing the cookie means setting it with an expired date
+    expect(setCookie).toContain('eb_sid=');
     expect(setCookie).toContain('token=');
     expect(setCookie.toLowerCase()).toContain('expires=');
   });

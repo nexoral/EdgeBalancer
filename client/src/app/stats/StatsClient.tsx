@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icons } from '@/components/shared/Icons';
+import { BACKEND_URL } from '@/lib/api';
 
 interface StatsData {
   users: number;
@@ -117,7 +118,7 @@ export function StatsClient() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/stats/public', {
+      const res = await fetch(`${BACKEND_URL}/api/stats/public`, {
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
       });

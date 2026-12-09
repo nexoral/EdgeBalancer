@@ -22,7 +22,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildServer } from '../../app';
 import { User } from '../../models/User';
 import { connectTestDb, clearCollections, closeTestDb } from '../helpers/db';
-import { createTestUser } from '../helpers/auth';
+import { createTestUser, authCookieHeader } from '../helpers/auth';
 
 let app: FastifyInstance;
 
@@ -165,7 +165,7 @@ describe('passkey registration', () => {
 
     const res = await app.inject({
       method: 'GET', url: '/api/auth/me',
-      headers: { cookie: `token=${cookieValue(options, 'eb_pk_reg')}` },
+      headers: authCookieHeader(cookieValue(options, 'eb_pk_reg')!),
     });
 
     expect(res.statusCode).toBe(401);
@@ -187,7 +187,7 @@ describe('POST /api/auth/google with a passkey enrolled', () => {
 
     expect(res.json().data.twoFactorRequired).toBe(true);
     expect(res.json().data.methods).toEqual(['passkey']);
-    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(false);
+    expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(false);
   });
 
   it('reports the stored preference', async () => {
@@ -213,7 +213,7 @@ describe('POST /api/auth/google with a passkey enrolled', () => {
 
     const res = await signIn('uid-gone', user.email!);
     expect(res.json().data.user).toBeDefined();
-    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(true);
+    expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
   });
 });
 
@@ -250,7 +250,7 @@ describe('POST /api/auth/2fa/passkey/auth', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json().data.user).toBeDefined();
-    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(true);
+    expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
   });
 
   it('preserves subscribed plan and isPro in the returned user payload', async () => {
@@ -297,7 +297,7 @@ describe('POST /api/auth/2fa/passkey/auth', () => {
     });
 
     expect(res.statusCode).toBe(401);
-    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(false);
+    expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(false);
   });
 
   it('rejects a credential that belongs to nobody', async () => {

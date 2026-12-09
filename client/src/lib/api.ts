@@ -1,6 +1,8 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import type { ApiResponse } from '@/types/api';
 
+export const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://apiedge.nexoral.in').replace(/\/+$/, '');
+
 interface RequestOptions {
   signal?: AbortSignal;
   headers?: Record<string, string>;
@@ -11,7 +13,7 @@ class ApiClient {
 
   constructor() {
     this.client = axios.create({
-      baseURL: '/api',
+      baseURL: `${BACKEND_URL}/api`,
       withCredentials: true, // Include httpOnly cookies
       headers: {
         'Content-Type': 'application/json',
