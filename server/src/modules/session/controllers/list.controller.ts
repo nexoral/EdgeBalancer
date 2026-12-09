@@ -1,11 +1,10 @@
 import mongoose from 'mongoose';
 import { Session } from '../../../models/Session';
-import { ServerTimer } from '../../../utils/serverTiming';
+import { getServerTimer } from '../../../utils/serverTiming';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../../../types/http';
 
 export async function listSessions(req: Request, res: Response, next: NextFunction) {
   try {
-    const timer = new ServerTimer();
     const userId = req.user?.userId;
     if (!userId) {
       res.status(401);
@@ -28,21 +27,22 @@ export async function listSessions(req: Request, res: Response, next: NextFuncti
       query._id = { $lt: new mongoose.Types.ObjectId(cursor) };
     }
 
-    const sessions = await timer.time('db', () =>
-      Session.find(query)
-        .select('-content')
-        .sort({ _id: -1 })
-        .limit(limit + 1),
-    );
+    const sessions = await Session.find(query)
+      .select('-content')
+      .sort({ _id: -1 })
+      .limit(limit + 1);
 
-    const { hasMore, nextCursor } = timer.timeSync('serialize', () => {
+    const serializeSessions = () => {
       const more = sessions.length > limit;
       if (more) sessions.pop();
       const cursorOut = more ? sessions[sessions.length - 1]._id.toString() : null;
       return { hasMore: more, nextCursor: cursorOut };
-    });
+    };
 
-    timer.flush(res);
+    const timer = getServerTimer();
+    const { hasMore, nextCursor } = timer
+      ? timer.timeSync('serialize', serializeSessions)
+      : serializeSessions();
 
     res.json({
       success: true,

@@ -1,4 +1,5 @@
 import { getRedisClient } from '../../utils/redisClient';
+import { getServerTimer } from '../../utils/serverTiming';
 
 // Sliding window counter: current slot plus the fraction of the previous slot
 // still inside the window, so the count decays instead of resetting at the
@@ -49,6 +50,7 @@ export class RedisSlidingWindowStore {
   }
 
   private async run(key: string, timeWindow: number): Promise<IncrResult> {
+    const start = performance.now();
     const redis = await getRedisClient();
     const args = { keys: [key], arguments: [String(timeWindow)] };
 
@@ -59,6 +61,8 @@ export class RedisSlidingWindowStore {
       if (!(err as Error)?.message?.includes('NOSCRIPT')) throw err;
       this.shaPromise = null;
       return toResult(await redis.evalSha(await this.sha(redis), args));
+    } finally {
+      getServerTimer()?.add('ratelimit', performance.now() - start);
     }
   }
 

@@ -2,12 +2,11 @@ import { LoadBalancer } from '../../../models/LoadBalancer';
 import { HealthCheckScheduler } from '../../../models/HealthCheckScheduler';
 import { formatLoadBalancer } from '../services/formatter.service';
 import { buildHealthSummary } from '../../healthcheck/services/scheduler.service';
-import { ServerTimer } from '../../../utils/serverTiming';
+import { getServerTimer } from '../../../utils/serverTiming';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../../../types/http';
 
 export async function listLoadBalancers(req: Request, res: Response, next: NextFunction) {
   try {
-    const timer = new ServerTimer();
     const userId = req.user?.userId;
     if (!userId) {
       res.status(401);
@@ -27,17 +26,13 @@ export async function listLoadBalancers(req: Request, res: Response, next: NextF
       query.status = status;
     }
 
-    const loadBalancers = await timer.time('db_lb', () =>
-      LoadBalancer.find(query).sort({ createdAt: -1 }),
-    );
+    const loadBalancers = await LoadBalancer.find(query).sort({ createdAt: -1 });
 
-    const schedulers = await timer.time('db_sched', () =>
-      HealthCheckScheduler.find({
-        loadBalancerId: { $in: loadBalancers.map((lb) => lb._id) },
-      }),
-    );
+    const schedulers = await HealthCheckScheduler.find({
+      loadBalancerId: { $in: loadBalancers.map((lb) => lb._id) },
+    });
 
-    const formattedLBs = timer.timeSync('serialize', () => {
+    const serializeLBs = () => {
       const schedulerByLbId = new Map(
         schedulers.map((scheduler) => [scheduler.loadBalancerId.toString(), scheduler])
       );
@@ -53,9 +48,10 @@ export async function listLoadBalancers(req: Request, res: Response, next: NextF
           provisioningOriginCount: summary.provisioningOriginCount,
         };
       });
-    });
+    };
 
-    timer.flush(res);
+    const timer = getServerTimer();
+    const formattedLBs = timer ? timer.timeSync('serialize', serializeLBs) : serializeLBs();
 
     res.json({
       success: true,

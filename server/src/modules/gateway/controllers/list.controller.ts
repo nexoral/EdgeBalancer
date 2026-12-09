@@ -1,17 +1,18 @@
 import { Gateway } from '../../../models/Gateway';
 import { formatGateway } from '../services/formatter.service';
-import { ServerTimer } from '../../../utils/serverTiming';
+import { getServerTimer } from '../../../utils/serverTiming';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../../../types/http';
 
 export async function listGateways(req: Request, res: Response, next: NextFunction) {
   try {
-    const timer = new ServerTimer();
     const userId = req.user?.userId;
     if (!userId) { res.status(401); throw new Error('Not authenticated'); }
 
-    const gateways = await timer.time('db', () => Gateway.find({ userId }).sort({ createdAt: -1 }));
-    const formatted = timer.timeSync('serialize', () => gateways.map(formatGateway));
-    timer.flush(res);
+    const gateways = await Gateway.find({ userId }).sort({ createdAt: -1 });
+    const timer = getServerTimer();
+    const formatted = timer
+      ? timer.timeSync('serialize', () => gateways.map(formatGateway))
+      : gateways.map(formatGateway);
 
     res.json({ success: true, data: { gateways: formatted } });
   } catch (e) {

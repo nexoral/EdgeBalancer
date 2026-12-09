@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
 import { retryWithBackoff } from '../utils/retry';
+import { getServerTimer } from '../utils/serverTiming';
 
 const CLOUDFLARE_API_BASE = 'https://api.cloudflare.com/client/v4';
 
@@ -15,6 +16,20 @@ export class CloudflareClient {
       },
       timeout: 30000, // 30 second timeout
     });
+
+    this.client.interceptors.request.use((config) => {
+      (config as any).__cfStart = performance.now();
+      return config;
+    });
+    const recordCf = (config?: any) => {
+      if (config?.__cfStart !== undefined) {
+        getServerTimer()?.add('cf', performance.now() - config.__cfStart);
+      }
+    };
+    this.client.interceptors.response.use(
+      (res) => { recordCf(res.config); return res; },
+      (err) => { recordCf(err?.config); return Promise.reject(err); },
+    );
   }
 
   async testWorkerScriptsPermission(accountId: string): Promise<boolean> {

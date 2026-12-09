@@ -1,5 +1,7 @@
-import Fastify, { type FastifyRequest } from 'fastify';
+import './utils/mongooseTiming';
+import Fastify from 'fastify';
 import mongoose from 'mongoose';
+import { getServerTimer, runWithServerTimer } from './utils/serverTiming';
 import { registerHelmet } from './middleware/config/helmet';
 import { registerCors } from './middleware/config/cors';
 import { registerRateLimit } from './middleware/config/rateLimit';
@@ -41,6 +43,15 @@ export const buildServer = async () => {
     bodyLimit: 1048576, // 1MB
   });
 
+  // Bind a per-request ServerTimer before rate-limit/auth/route hooks run.
+  app.addHook('onRequest', (_request, _reply, done) => {
+    runWithServerTimer(done);
+  });
+  app.addHook('onSend', async (_request, reply) => {
+    if (reply.raw.headersSent || reply.hasHeader('server-timing')) return;
+    getServerTimer()?.flush(reply);
+  });
+
   // Register plugins — security first, then CORS
   await registerHelmet(app);
   await registerCors(app);
@@ -51,19 +62,6 @@ export const buildServer = async () => {
   }
   registerErrorHandler(app);
   registerContentTypeParser(app);
-
-  // Emit total request duration on every route unless the handler already set granular checkpoints.
-  const requestStartTimes = new WeakMap<FastifyRequest, number>();
-  app.addHook('onRequest', async (request) => {
-    requestStartTimes.set(request, performance.now());
-  });
-  app.addHook('onSend', async (request, reply) => {
-    if (reply.raw.headersSent || reply.hasHeader('server-timing')) return;
-    const startedAt = requestStartTimes.get(request);
-    if (startedAt !== undefined) {
-      reply.header('Server-Timing', `total;dur=${(performance.now() - startedAt).toFixed(1)}`);
-    }
-  });
 
   // Kubelet probes: never rate limited, never logged.
   const probeOpts = { logLevel: 'silent' as const, config: { rateLimit: false } };

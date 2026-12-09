@@ -7,7 +7,7 @@ import { createTrace, runAgent } from '../modules/ai/services/agent.service';
 import { recordAiRun } from '../modules/ai/services/audit.service';
 import { AiRun } from '../models/AiRun';
 import { isUserPro } from '../utils/proCache';
-import { ServerTimer } from '../utils/serverTiming';
+import { getServerTimer } from '../utils/serverTiming';
 import mongoose from 'mongoose';
 import type { ConversationTurn, ModelProvider } from '../modules/ai/types/ai.types';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../types/http';
@@ -157,7 +157,6 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
 
 export const listAiRuns = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const timer = new ServerTimer();
     const userId = req.user?.userId;
     if (!userId) { res.status(401); throw new Error('Not authenticated'); }
 
@@ -170,7 +169,7 @@ export const listAiRuns = async (req: Request, res: Response, next: NextFunction
         res.status(400);
         throw new Error('Invalid cursor');
       }
-      const cursorDoc = await timer.time('db_cursor', () => AiRun.findById(cursor).lean());
+      const cursorDoc = await AiRun.findById(cursor).lean();
       if (cursorDoc) {
         query.$or = [
           { createdAt: { $lt: cursorDoc.createdAt } },
@@ -179,15 +178,13 @@ export const listAiRuns = async (req: Request, res: Response, next: NextFunction
       }
     }
 
-    const runs = await timer.time('db', () =>
-      AiRun.find(query)
-        .sort({ createdAt: -1, _id: -1 })
-        .limit(limit + 1)
-        .select('runId prompt outcome durationMs finalModel createdAt')
-        .lean(),
-    );
+    const runs = await AiRun.find(query)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1)
+      .select('runId prompt outcome durationMs finalModel createdAt')
+      .lean();
 
-    const { items, nextCursor, hasMore } = timer.timeSync('serialize', () => {
+    const serializeRuns = () => {
       const more = runs.length > limit;
       const rawItems = more ? runs.slice(0, limit) : runs;
       const mapped = rawItems.map((r: any) => {
@@ -196,9 +193,12 @@ export const listAiRuns = async (req: Request, res: Response, next: NextFunction
       });
       const cursorOut = more ? mapped[mapped.length - 1]._id.toString() : null;
       return { items: mapped, nextCursor: cursorOut, hasMore: more };
-    });
+    };
 
-    timer.flush(res);
+    const timer = getServerTimer();
+    const { items, nextCursor, hasMore } = timer
+      ? timer.timeSync('serialize', serializeRuns)
+      : serializeRuns();
 
     res.json({
       success: true,
