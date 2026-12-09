@@ -236,6 +236,7 @@ describe('POST /api/auth/google with two-factor on', () => {
 
     expect(res.json().data.user).toBeDefined();
     expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
+    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(false);
   });
 });
 
@@ -269,6 +270,7 @@ describe('POST /api/auth/2fa/verify', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().data.user).toBeDefined();
     expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
+    expect(setCookies(res).some((c) => c.startsWith('token='))).toBe(false);
   });
 
   it('preserves subscribed plan and isPro in the returned user payload', async () => {

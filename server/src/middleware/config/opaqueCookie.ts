@@ -117,6 +117,7 @@ export const registerOpaqueCookie = (app: FastifyInstance): void => {
 
     const list = Array.isArray(existing) ? existing.map(String) : [String(existing)];
     const rewritten = rewriteSetCookieHeaders(list);
+    reply.removeHeader('set-cookie');
     reply.header('set-cookie', rewritten);
   });
 };
