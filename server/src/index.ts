@@ -3,6 +3,7 @@
  * Fastify-based API server with MongoDB, JWT auth, and Firebase integration
  */
 import dotenv from 'dotenv';
+import './utils/mongooseTiming';
 import { connectDatabase, disconnectDatabase } from './utils/database';
 import { getRedisClient, closeRedisClient } from './utils/redisClient';
 import {

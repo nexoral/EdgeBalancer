@@ -1,7 +1,9 @@
 import { verifyToken } from '../utils/jwt';
+import { getServerTimer } from '../utils/serverTiming';
 import type { AppHandler } from '../types/http';
 
 export const authenticate: AppHandler = async (req, res, next): Promise<void> => {
+  const startedAt = performance.now();
   try {
     // Get token from httpOnly cookie
     const token = req.cookies?.token;
@@ -26,6 +28,8 @@ export const authenticate: AppHandler = async (req, res, next): Promise<void> =>
   } catch (error) {
     res.status(401);
     next(error as Error);
+  } finally {
+    getServerTimer()?.add('auth', performance.now() - startedAt);
   }
 };
 

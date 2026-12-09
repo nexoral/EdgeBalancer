@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Session } from '../../../models/Session';
+import { getServerTimer } from '../../../utils/serverTiming';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../../../types/http';
 
 export async function listSessions(req: Request, res: Response, next: NextFunction) {
@@ -31,10 +32,17 @@ export async function listSessions(req: Request, res: Response, next: NextFuncti
       .sort({ _id: -1 })
       .limit(limit + 1);
 
-    const hasMore = sessions.length > limit;
-    if (hasMore) sessions.pop();
+    const serializeSessions = () => {
+      const more = sessions.length > limit;
+      if (more) sessions.pop();
+      const cursorOut = more ? sessions[sessions.length - 1]._id.toString() : null;
+      return { hasMore: more, nextCursor: cursorOut };
+    };
 
-    const nextCursor = hasMore ? sessions[sessions.length - 1]._id.toString() : null;
+    const timer = getServerTimer();
+    const { hasMore, nextCursor } = timer
+      ? timer.timeSync('serialize', serializeSessions)
+      : serializeSessions();
 
     res.json({
       success: true,

@@ -1,5 +1,7 @@
+import './utils/mongooseTiming';
 import Fastify from 'fastify';
 import mongoose from 'mongoose';
+import { getServerTimer, runWithServerTimer } from './utils/serverTiming';
 import { registerHelmet } from './middleware/config/helmet';
 import { registerCors } from './middleware/config/cors';
 import { registerRateLimit } from './middleware/config/rateLimit';
@@ -39,6 +41,15 @@ export const buildServer = async () => {
     trustProxy: 'loopback, linklocal, uniquelocal',
     disableRequestLogging: false,
     bodyLimit: 1048576, // 1MB
+  });
+
+  // Bind a per-request ServerTimer before rate-limit/auth/route hooks run.
+  app.addHook('onRequest', (_request, _reply, done) => {
+    runWithServerTimer(done);
+  });
+  app.addHook('onSend', async (_request, reply) => {
+    if (reply.raw.headersSent || reply.hasHeader('server-timing')) return;
+    getServerTimer()?.flush(reply);
   });
 
   // Register plugins — security first, then CORS
