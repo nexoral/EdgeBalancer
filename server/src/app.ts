@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { type FastifyRequest } from 'fastify';
 import mongoose from 'mongoose';
 import { registerHelmet } from './middleware/config/helmet';
 import { registerCors } from './middleware/config/cors';
@@ -51,6 +51,19 @@ export const buildServer = async () => {
   }
   registerErrorHandler(app);
   registerContentTypeParser(app);
+
+  // Emit total request duration on every route unless the handler already set granular checkpoints.
+  const requestStartTimes = new WeakMap<FastifyRequest, number>();
+  app.addHook('onRequest', async (request) => {
+    requestStartTimes.set(request, performance.now());
+  });
+  app.addHook('onSend', async (request, reply) => {
+    if (reply.raw.headersSent || reply.hasHeader('server-timing')) return;
+    const startedAt = requestStartTimes.get(request);
+    if (startedAt !== undefined) {
+      reply.header('Server-Timing', `total;dur=${(performance.now() - startedAt).toFixed(1)}`);
+    }
+  });
 
   // Kubelet probes: never rate limited, never logged.
   const probeOpts = { logLevel: 'silent' as const, config: { rateLimit: false } };

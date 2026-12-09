@@ -10,6 +10,7 @@ import {
   toUserPayload,
 } from '../utils/authSession';
 import { verifyFirebaseToken, isFirebaseConfigured } from '../config/firebase';
+import { ServerTimer } from '../utils/serverTiming';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../types/http';
 
 export const logout = async (req: Request, res: Response, next: NextFunction) => {
@@ -32,33 +33,26 @@ const USER_ME_SELECT =
 
 export const getCurrentUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const startedAt = performance.now();
+    const timer = new ServerTimer();
     const userId = req.user?.userId;
     if (!userId) {
       res.status(401);
       throw new Error('Not authenticated');
     }
 
-    const dbStart = performance.now();
-    const user = await User.findById(userId)
-      .select(USER_ME_SELECT)
-      .populate('paymentId', 'plan expiresAt')
-      .lean();
-    const dbMs = performance.now() - dbStart;
+    const user = await timer.time('db', () =>
+      User.findById(userId)
+        .select(USER_ME_SELECT)
+        .populate('paymentId', 'plan expiresAt')
+        .lean(),
+    );
     if (!user) {
       res.status(404);
       throw new Error('User not found');
     }
 
-    const serStart = performance.now();
-    const payload = toUserPayload(user as unknown as IUser);
-    const serMs = performance.now() - serStart;
-    const totalMs = performance.now() - startedAt;
-
-    res.header(
-      'Server-Timing',
-      `db;dur=${dbMs.toFixed(1)}, serialize;dur=${serMs.toFixed(1)}, total;dur=${totalMs.toFixed(1)}`,
-    );
+    const payload = timer.timeSync('serialize', () => toUserPayload(user as unknown as IUser));
+    timer.flush(res);
 
     res.json({
       success: true,
