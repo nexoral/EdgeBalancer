@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BACKEND_URL } from '@/lib/api';
 import Link from 'next/link';
 
 interface PublicStats {
@@ -15,7 +16,7 @@ export function HeroStats() {
   const [stats, setStats] = useState<PublicStats | null>(null);
 
   useEffect(() => {
-    fetch('/api/stats/public')
+    fetch(`${BACKEND_URL}/api/stats/public`)
       .then((r) => r.json())
       .then((j) => {
         if (j.success && j.data) setStats(j.data);

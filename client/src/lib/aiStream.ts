@@ -1,6 +1,7 @@
 import type { AiEvent, AiProviderPreference, ConversationTurn } from '@/types/api';
+import { BACKEND_URL } from '@/lib/api';
 
-const API_BASE = '/api';
+const API_BASE = `${BACKEND_URL}/api`;
 
 /**
  * Streams an AI Agent run. Uses fetch rather than the axios singleton in `api.ts`

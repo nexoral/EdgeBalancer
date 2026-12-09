@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { User } from '../../models/User';
 import { PaymentHistory } from '../../models/PaymentHistory';
 import type { JwtPayload } from '../../utils/jwt';
+import { sealCookieValue } from '../../middleware/config/opaqueCookie';
 
 const secret = () => process.env.JWT_SECRET!;
 let seq = 0;
@@ -11,7 +12,7 @@ export function makeTestJwt(payload: JwtPayload): string {
 }
 
 export function authCookieHeader(token: string): Record<string, string> {
-  return { cookie: `token=${token}` };
+  return { cookie: `eb_sid=${sealCookieValue(token)}` };
 }
 
 export async function createTestUser(overrides: {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { BACKEND_URL } from '@/lib/api';
 
 export function Footer() {
   const [status, setStatus] = useState<'ok' | 'down' | 'loading'>('loading');
@@ -9,7 +10,7 @@ export function Footer() {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const res = await fetch('/api/health', { signal: AbortSignal.timeout(5000) });
+        const res = await fetch(`${BACKEND_URL}/health`, { signal: AbortSignal.timeout(5000) });
         const data = await res.json();
         setStatus(data.status === 'ok' ? 'ok' : 'down');
       } catch {
