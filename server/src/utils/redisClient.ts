@@ -42,7 +42,14 @@ export async function getRedisClient(): Promise<RedisClientType> {
       }
     });
     await client.connect();
-    console.log('Redis connected');
+    const redisHost = (() => {
+      try {
+        return new URL(process.env.REDIS_URL || 'redis://localhost:6379').host;
+      } catch {
+        return 'configured';
+      }
+    })();
+    console.log(`Redis connected (${redisHost})`);
   }
   return client;
 }
