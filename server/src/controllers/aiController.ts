@@ -5,6 +5,7 @@ import { hasAnyProviderConfigured } from '../modules/ai/services/model-provider.
 import { openSseChannel } from '../modules/ai/services/sse.service';
 import { createTrace, runAgent } from '../modules/ai/services/agent.service';
 import { recordAiRun } from '../modules/ai/services/audit.service';
+import { getConversationTtl } from '../modules/ai/services/conversation.service';
 import { AiRun } from '../models/AiRun';
 import { isUserPro } from '../utils/proCache';
 import { getServerTimer } from '../utils/serverTiming';
@@ -249,11 +250,14 @@ export const getAiRun = async (req: Request, res: Response, next: NextFunction) 
     }
 
     const { finalModel, modelsUsed, ...sanitizedRun } = run as any;
+    const ttlSeconds = run.runId ? await getConversationTtl(userId, run.runId) : 0;
+    const resumable = ttlSeconds > 0;
+    const resumableUntil = resumable ? new Date(Date.now() + ttlSeconds * 1000).toISOString() : null;
 
     res.json({
       success: true,
       message: 'AI run retrieved',
-      data: { run: sanitizedRun },
+      data: { run: { ...sanitizedRun, resumable, resumableUntil } },
     });
   } catch (error) {
     next(error as Error);

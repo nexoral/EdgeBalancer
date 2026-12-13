@@ -49,6 +49,19 @@ export async function loadConversation(
   }
 }
 
+export async function getConversationTtl(
+  userId: string,
+  conversationKey: string
+): Promise<number> {
+  try {
+    const redis = await getRedisClient();
+    const ttl = await redis.ttl(redisKey(userId, conversationKey));
+    return ttl > 0 ? ttl : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function deleteConversation(
   userId: string,
   conversationKey: string

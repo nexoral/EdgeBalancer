@@ -321,6 +321,7 @@ export interface AiRunTurn {
 export interface AiRunDetail {
   _id: string;
   userId: string;
+  runId?: string;
   prompt: string;
   turns: AiRunTurn[];
   modelsUsed: AiRunModelAttempt[];
@@ -330,6 +331,8 @@ export interface AiRunDetail {
   finalMessage: string | null;
   durationMs: number;
   error: string | null;
+  resumable?: boolean;
+  resumableUntil?: string | null;
   createdAt: string;
   updatedAt: string;
 }
