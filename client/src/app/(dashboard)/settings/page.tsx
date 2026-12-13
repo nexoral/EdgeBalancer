@@ -130,6 +130,14 @@ export default function SettingsPage() {
                           : 'Re-login to show provider'}
                     </span>
                   </div>
+                  {(user.dpdpConsentVersion || user.dpdpConsentAt) && (
+                    <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4 }}>
+                      DPDP {user.dpdpConsentVersion || 'accepted'}
+                      {user.dpdpConsentAt
+                        ? ` · ${new Date(user.dpdpConsentAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
+                        : ''}
+                    </div>
+                  )}
                 </div>
 
                 <div className="feature-card" style={{ padding: '14px 16px' }}>

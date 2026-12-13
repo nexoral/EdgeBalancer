@@ -5,8 +5,25 @@ import toast from 'react-hot-toast';
 
 export function ServiceWorkerRegister() {
   useEffect(() => {
-    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-      return;
+    if (typeof window === 'undefined') return;
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      (window as any).__ebInstallPrompt = e;
+      window.dispatchEvent(new Event('eb-install-prompt-ready'));
+    };
+    const onInstalled = () => {
+      (window as any).__ebInstallPrompt = null;
+      window.dispatchEvent(new Event('eb-install-prompt-ready'));
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+
+    if (!('serviceWorker' in navigator)) {
+      return () => {
+        window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+        window.removeEventListener('appinstalled', onInstalled);
+      };
     }
 
     if (process.env.NODE_ENV === 'development') {
@@ -75,6 +92,8 @@ export function ServiceWorkerRegister() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
 
