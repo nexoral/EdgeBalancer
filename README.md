@@ -30,7 +30,7 @@ If you run 2+ backends — free VMs, Railway, Workers, VPS — you shouldn’t p
 
 **Edge AI assistant (Pro)** — describe in plain English (“create a failover LB for api.example.com with two origins”) and it builds and manages resources with live streaming, automatic rollback, and Root Cause Analysis.
 
-**Native MCP server** — connect Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, or Kiro CLI to `https://apiedge.nexoral.in/mcp` (31 tools, OAuth 2.0 + PKCE).
+**Native MCP server** — connect Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, or Kiro CLI to `https://apiedge.nexoral.in/mcp` (32 tools, OAuth 2.0 + PKCE).
 
 **Visual dashboard** — pause/resume, attach domains, immutable deployment history with rollback, analytics, and cancel in-flight deploys.
 
