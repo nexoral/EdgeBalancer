@@ -139,6 +139,14 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
       ? clientCtx.displayMode
       : undefined;
+  const rawLatencyMs =
+    typeof clientCtx?.sentAt === 'number' && Number.isFinite(clientCtx.sentAt) && clientCtx.sentAt > 0
+      ? Date.now() - clientCtx.sentAt
+      : NaN;
+  const requestLatency =
+    Number.isFinite(rawLatencyMs) && rawLatencyMs >= 0 && rawLatencyMs < 60000
+      ? `${Math.round(rawLatencyMs)} ms`
+      : undefined;
 
   const ua = header('user-agent') || '';
   const vpWidth = viewport ? Number(viewport.split('x')[0]) : NaN;
@@ -192,6 +200,7 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
         ['Device', deviceType],
         ['App mode', displayMode === 'PWA' ? 'Installed app' : displayMode === 'browser' ? 'Web browser' : undefined],
         ['Internet speed', networkLabel],
+        ['Request delay', requestLatency],
         ['Browser', browserName],
         ['Operating system', osName],
         ['Language', language],
