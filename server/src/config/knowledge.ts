@@ -14,6 +14,20 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
   Record<string, KnowledgeItem[]>
 > = {
   general_info: {
+    about: [
+      {
+        title: '[ABOUT:FOUNDER] Who Built EdgeBalancer & Founder Details (founder, creator, author, ankan-saha, nexoral, who-made-this)',
+        description: 'EdgeBalancer is built and founded by Ankan Saha under Nexoral (https://edge.nexoral.in). Based in Daluabari, Nadia, West Bengal, 741504, India. For support, partnerships, feedback, or founder contact, email connect@ankan.in.',
+      },
+      {
+        title: '[ABOUT:MISSION] Why EdgeBalancer Was Built (why-built, mission, vision, no-lock-in, control-plane-not-proxy)',
+        description: 'Ankan Saha built EdgeBalancer because deploying intelligent multi-origin routing on Cloudflare Workers should not require hand-writing boilerplate Worker code, wiring Worker Versions & Deployments APIs, or building rollback safety yourself. It follows three principles: 1) Control plane, not a proxy — Workers deploy straight into your own Cloudflare account so production traffic flows directly from Cloudflare edge PoPs to your origins; 2) Zero lock-in — every Worker script lives in your Cloudflare dashboard and stays running even if you revoke credentials; 3) Accessible pricing — Free forever, Student\'s Support (₹49/mo), and Pro (₹299/mo) as one-time INR payments via Cashfree with zero auto-renewal.',
+      },
+      {
+        title: '[ABOUT:CONTACT] Contact, Support, Security & Grievance Officer (contact, email, support, security-report, dpdp, grievance)',
+        description: 'Primary contact and Grievance Officer (DPDP Act 2023): Ankan Saha (Founder) — email connect@ankan.in. All privacy, data protection, account erasure, and support requests are responded to within 48 hours. Security vulnerability reports can also be sent to connect@ankan.in with subject "Security Vulnerability Report".',
+      },
+    ],
     architecture: [
       {
         title: '[ARCH:OVERVIEW] What is EdgeBalancer (how-it-works, architecture, platform-overview, control-plane)',
