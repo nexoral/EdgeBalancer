@@ -97,17 +97,6 @@ export function buildRequestEnvironment(req: Request): string {
     typeof clientCtx?.network === 'string' && /^(slow-2g|2g|3g|4g)$/.test(clientCtx.network)
       ? clientCtx.network
       : undefined;
-  const downlink =
-    typeof clientCtx?.downlinkMbps === 'number' &&
-    Number.isFinite(clientCtx.downlinkMbps) &&
-    clientCtx.downlinkMbps > 0 &&
-    clientCtx.downlinkMbps <= 10000
-      ? `${clientCtx.downlinkMbps} Mbps`
-      : undefined;
-  const dataSaver =
-    typeof clientCtx?.saveData === 'boolean'
-      ? (clientCtx.saveData ? 'On' : 'Off')
-      : undefined;
   const displayMode =
     clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
       ? clientCtx.displayMode
@@ -136,8 +125,6 @@ export function buildRequestEnvironment(req: Request): string {
     ['Device', detectDeviceType(ua, getHeader(req, 'sec-ch-ua-mobile'), viewport)],
     ['App mode', displayMode === 'PWA' ? 'Installed app' : displayMode === 'browser' ? 'Web browser' : undefined],
     ['Internet speed', formatNetworkSpeed(network)],
-    ['Estimated download speed', downlink],
-    ['Data saver', dataSaver],
     ['Request delay', requestLatency],
     ['Browser', detectBrowser(ua)],
     ['Operating system', detectOs(ua, getHeader(req, 'sec-ch-ua-platform'))],
