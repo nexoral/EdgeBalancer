@@ -1,6 +1,6 @@
 import { AIMessage, HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
 import type { BaseMessage } from '@langchain/core/messages';
-import { SYSTEM_PROMPT, RCA_PROMPT } from '../config/systemPrompt';
+import { ENVIRONMENT_PLACEHOLDER, RCA_PROMPT, SYSTEM_PROMPT } from '../config/systemPrompt';
 import { invokeWithFallback, createRouterState } from './model-router.service';
 import { buildTools, MUTATING_TOOL_NAMES } from './tools.service';
 import { RESEARCH_TOOL_NAMES } from './research.service';
@@ -138,11 +138,12 @@ export async function runAgent(params: {
   history: ConversationTurn[];
   conversationKey?: string | null;
   preferredProvider?: ModelProvider;
+  environment?: string;
   cancellation: RequestCancellation;
   emit: AiEmitter;
   trace: AgentTrace;
 }): Promise<AgentRun> {
-  const { runId, userId, userEmail, history, conversationKey, preferredProvider, cancellation, emit, trace } = params;
+  const { runId, userId, userEmail, history, conversationKey, preferredProvider, environment, cancellation, emit, trace } = params;
   const { modelAttempts, toolCalls, loadBalancers } = trace;
   const log = logRun(runId);
 
@@ -206,7 +207,10 @@ export async function runAgent(params: {
     }
 
     log.info(`initialized from client history (${history.length} turn(s))`);
-    return [new SystemMessage(SYSTEM_PROMPT), ...buildHistory(history)];
+    const prompt = environment
+      ? SYSTEM_PROMPT.replace(ENVIRONMENT_PLACEHOLDER, environment)
+      : SYSTEM_PROMPT;
+    return [new SystemMessage(prompt), ...buildHistory(history)];
   };
 
   let messages: BaseMessage[] = await loadInitialMessages();

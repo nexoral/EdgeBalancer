@@ -103,6 +103,30 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
 
   const conversationKey = conversationId || runId;
 
+  const header = (name: string): string | undefined => {
+    const val = req.headers?.[name];
+    return Array.isArray(val) ? val[0] : typeof val === 'string' ? val : undefined;
+  };
+  const environment = !conversationId
+    ? ([
+        ['timestamp', new Date().toISOString()],
+        ['method', req.method],
+        ['url', req.originalUrl],
+        ['host', header('host')],
+        ['origin', header('origin')],
+        ['referer', header('referer')],
+        ['ip', header('cf-connecting-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
+        ['user_agent', header('user-agent')],
+        ['accept_language', header('accept-language')],
+        ['country', header('cf-ipcountry')],
+        ['cf_ray', header('cf-ray')],
+        ['client_platform', header('sec-ch-ua-platform')],
+      ] as Array<[string, string | undefined]>)
+        .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0)
+        .map(([k, v]) => `- ${k}: ${v.replace(/[\r\n<>]+/g, ' ').trim().slice(0, 240)}`)
+        .join('\n')
+    : undefined;
+
   try {
     const run = await runAgent({
       runId,
@@ -111,6 +135,7 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
       history: conversation,
       conversationKey,
       preferredProvider,
+      environment,
       cancellation,
       emit,
       trace,
