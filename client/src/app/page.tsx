@@ -92,8 +92,8 @@ export default function LandingPage() {
           <div>
             <div className="mb-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--bg-2)] text-xs font-mono text-[var(--text-2)]">
-                <span className="w-2 h-2 rounded-full bg-[var(--green)]" />
-                <span>330+ Cloudflare Edge PoPs · Zero Traffic Proxying</span>
+                <span className="w-2 h-2 shrink-0 rounded-full bg-[var(--green)]" />
+                <span>330+ Edge PoPs · Zero Proxying</span>
               </div>
             </div>
 
