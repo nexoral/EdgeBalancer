@@ -16,7 +16,9 @@ jest.mock('../../../modules/loadbalancer/services/hostname.service');
 jest.mock('../../../modules/payment/services/subscription.service');
 jest.mock('../../../modules/loadbalancer/services/analytics.service');
 jest.mock('../../../models/LoadBalancer');
-jest.mock('../../../utils/redisClient');
+jest.mock('../../../utils/redisClient', () => ({
+  getRedisClient: jest.fn(async () => ({ get: jest.fn(async () => null), set: jest.fn(async () => 'OK') })),
+}));
 
 type Handler = (args: any) => Promise<{ content: Array<{ type: string; text: string }> }>;
 

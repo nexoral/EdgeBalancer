@@ -1,6 +1,6 @@
 # EdgeBalancer
 
-**Deploy production load balancers on Cloudflare Workers in ~90 seconds. No servers. No config files.**
+**Deploy production load balancers and API gateways on Cloudflare Workers in ~60 seconds. No servers. No config files.**
 
 Live: **[edge.nexoral.in](https://edge.nexoral.in)** — connect Cloudflare → add origins → pick strategy → deploy.
 
@@ -24,13 +24,17 @@ If you run 2+ backends — free VMs, Railway, Workers, VPS — you shouldn’t p
 
 **7 routing strategies** — round-robin, weighted, IP hash, cookie-sticky, weighted-sticky, failover, geo-steering.
 
-**Health checks + auto failover** — unhealthy origin is skipped automatically, comes back when healthy.
+**Edge API gateways** — path routing, rate limiting, JWT auth, RBAC, header transforms, IP CIDR rules, micro-caching, mock routes, canary deployments, traffic shadowing, body shaping, and BFF aggregation.
 
-**AI assistant** — describe in plain English (“create a failover LB for api.example.com with two origins”) and it builds it for you.
+**Health checks + auto failover** — unhealthy origins are skipped automatically and restored when healthy.
 
-**Visual dashboard** — pause/resume, attach domains, history, cancel in-flight deploys.
+**Edge AI assistant (Pro)** — describe in plain English (“create a failover LB for api.example.com with two origins”) and it builds and manages resources with live streaming, automatic rollback, and Root Cause Analysis.
 
-**Security by default** — Cloudflare OAuth, encrypted credentials, optional 2FA (authenticator app + passkeys). The Worker lives in your account, you own everything.
+**Native MCP server** — connect Claude Code, Cursor, Codex, OpenCode, Antigravity, Cline, or Kiro CLI to `https://apiedge.nexoral.in/mcp` (31 tools, OAuth 2.0 + PKCE).
+
+**Visual dashboard** — pause/resume, attach domains, immutable deployment history with rollback, analytics, and cancel in-flight deploys.
+
+**Security by default** — Cloudflare OAuth or AES-256-GCM encrypted API tokens, Google + GitHub sign-in, and optional 2FA (authenticator app + passkeys). Workers live in your account — you own everything.
 
 ---
 
@@ -57,14 +61,14 @@ That’s it. No servers to provision.
 
 ## Pricing
 
-| Plan | Price | Load balancers | Health checks | AI |
-|------|-------|----------------|---------------|----|
-| Free | **₹0** | 5 | 2 | — |
-| Trial | **₹0** for 14 days | 10 | 5 | — |
-| Student | **₹49/mo** | 50 | 25 | ✓ |
-| Pro | **₹299/mo** | unlimited | unlimited | ✓ |
+| Plan | Price | Load balancers | Health checks | Gateways | AI |
+|------|-------|----------------|---------------|----------|----|
+| Free | **₹0** | 5 | 2 | 1 | — |
+| Trial | **₹0** for 14 days | 10 | 5 | 3 | — |
+| Student | **₹49/30 days** | 10 | 5 | 3 | — |
+| Pro | **₹299/30 days** | unlimited | unlimited | unlimited | ✓ |
 
-Annual saves 20%: Student **₹470/yr**, Pro **₹2,870/yr**.
+Annual saves 20%: Student **₹470/yr**, Pro **₹2,870/yr**. One-time INR payments via Cashfree — no auto-renewal.
 
 Full comparison → [edge.nexoral.in/pricing](https://edge.nexoral.in/pricing)
 
@@ -82,12 +86,12 @@ Full comparison → [edge.nexoral.in/pricing](https://edge.nexoral.in/pricing)
 
 ---
 
-## Quick start (you, not dev)
+## Quick start
 
-1. Go to [edge.nexoral.in](https://edge.nexoral.in) → Sign in with Google
-2. Onboarding → Connect Cloudflare (allow `Workers Scripts:Edit`, `Zone:Read`, `DNS:Edit`)
-3. Create Load Balancer → pick domain, subdomain, origins, strategy → Deploy
-4. Point your domain’s DNS in Cloudflare to the Worker (we guide you)
+1. Go to [edge.nexoral.in](https://edge.nexoral.in) → Sign in with Google or GitHub
+2. Onboarding → Connect Cloudflare (one-click OAuth or API token with `Workers Scripts:Edit`, `Zone:Read`, `DNS:Edit`)
+3. Create a Load Balancer or API Gateway → pick domain, subdomain, origins, and strategy/policies → Deploy
+4. Traffic routes directly through your Cloudflare Worker — no traffic passes through EdgeBalancer
 
 Docs: strategies, pricing, and FAQ are on the site.
 
@@ -96,11 +100,13 @@ Docs: strategies, pricing, and FAQ are on the site.
 ## Links
 
 - Website: [edge.nexoral.in](https://edge.nexoral.in)
+- API & MCP Docs: [edge.nexoral.in/developers](https://edge.nexoral.in/developers)
 - Pricing: [edge.nexoral.in/pricing](https://edge.nexoral.in/pricing)
+- About: [edge.nexoral.in/about](https://edge.nexoral.in/about)
 - Contact: [connect@ankan.in](mailto:connect@ankan.in)
 
 ---
 
 ## License
 
-Proprietary — [EdgeBalancer](https://edge.nexoral.in)
+Proprietary — Built by Ankan Saha · [EdgeBalancer / Nexoral](https://edge.nexoral.in)
