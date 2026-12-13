@@ -3,7 +3,7 @@ import { invokeWithFallback } from './model-router.service';
 import type { RouterState } from './model-router.service';
 import type { RunLogger } from './log.service';
 import type { StructuredToolInterface } from '@langchain/core/tools';
-import type { AiEmitter } from '../types/ai.types';
+import type { AiEmitter, ModelProvider } from '../types/ai.types';
 
 export const TOKEN_BUDGET = 7000;
 const PER_MESSAGE_OVERHEAD = 4;
@@ -94,6 +94,7 @@ export async function compactHistory(
   log: RunLogger,
   state: RouterState,
   emit?: AiEmitter,
+  preferredProvider?: ModelProvider,
 ): Promise<CompactionResult> {
   if (findOrphanIndex(messages) !== -1) {
     return { messages, summarized: false };
@@ -130,6 +131,7 @@ export async function compactHistory(
       emit: () => undefined,
       log,
       state,
+      preferredProvider,
     });
 
     let pruneTools = new Set<string>();
