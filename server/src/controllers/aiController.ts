@@ -107,10 +107,40 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     const val = req.headers?.[name];
     return Array.isArray(val) ? val[0] : typeof val === 'string' ? val : undefined;
   };
+  const clientCtx = req.body?.clientContext;
+  const tz =
+    header('cf-timezone') ||
+    (typeof clientCtx?.timezone === 'string' ? clientCtx.timezone.trim() : undefined);
+  let localTime: string | undefined;
+  if (tz) {
+    try {
+      localTime = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date());
+    } catch {
+      localTime = undefined;
+    }
+  }
+  const viewport =
+    typeof clientCtx?.viewport === 'string' && /^\d{2,5}x\d{2,5}$/.test(clientCtx.viewport)
+      ? clientCtx.viewport
+      : undefined;
+  const page =
+    typeof clientCtx?.path === 'string' && clientCtx.path.startsWith('/')
+      ? clientCtx.path
+      : undefined;
+
   const environment = !conversationId
     ? ([
         ['timestamp', new Date().toISOString()],
+        ['local_time', localTime],
+        ['timezone', tz],
         ['protocol', header('x-forwarded-proto') || req.protocol],
+        ['http_version', req.raw?.httpVersion],
+        ['page', page],
+        ['viewport', viewport],
         ['origin', header('origin')],
         ['referer', header('referer')],
         ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
@@ -122,7 +152,6 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
         ['postal_code', header('cf-postal-code')],
         ['latitude', header('cf-iplatitude')],
         ['longitude', header('cf-iplongitude')],
-        ['timezone', header('cf-timezone')],
         ['asn', header('cf-connecting-asn') || header('cf-asn')],
         ['user_agent', header('user-agent')],
         ['accept_language', header('accept-language')],
