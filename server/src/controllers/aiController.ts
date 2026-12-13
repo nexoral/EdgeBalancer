@@ -107,20 +107,29 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     const val = req.headers?.[name];
     return Array.isArray(val) ? val[0] : typeof val === 'string' ? val : undefined;
   };
+  const cfRay = header('cf-ray');
   const environment = !conversationId
     ? ([
         ['timestamp', new Date().toISOString()],
         ['method', req.method],
         ['url', req.originalUrl],
+        ['protocol', header('x-forwarded-proto') || req.protocol],
         ['host', header('host')],
         ['origin', header('origin')],
         ['referer', header('referer')],
-        ['ip', header('cf-connecting-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
+        ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
+        ['country', header('cf-ipcountry')],
+        ['region', header('cf-region')],
+        ['city', header('cf-ipcity')],
+        ['timezone', header('cf-timezone')],
+        ['asn', header('cf-connecting-asn') || header('cf-asn')],
+        ['cf_ray', cfRay],
+        ['cf_colo', cfRay?.includes('-') ? cfRay.split('-')[1] : undefined],
         ['user_agent', header('user-agent')],
         ['accept_language', header('accept-language')],
-        ['country', header('cf-ipcountry')],
-        ['cf_ray', header('cf-ray')],
         ['client_platform', header('sec-ch-ua-platform')],
+        ['client_browser', header('sec-ch-ua')],
+        ['client_mobile', header('sec-ch-ua-mobile')],
       ] as Array<[string, string | undefined]>)
         .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0)
         .map(([k, v]) => `- ${k}: ${v.replace(/[\r\n<>]+/g, ' ').trim().slice(0, 240)}`)
