@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { createRequestCancellation } from '../utils/requestCancellation';
+import { buildRequestEnvironment } from '../utils/requestEnvironment';
 import { isCancellationError } from '../modules/loadbalancer/services/operation.service';
 import { hasAnyProviderConfigured } from '../modules/ai/services/model-provider.service';
 import { openSseChannel } from '../modules/ai/services/sse.service';
@@ -103,120 +104,7 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
 
   const conversationKey = conversationId || runId;
 
-  const header = (name: string): string | undefined => {
-    const val = req.headers?.[name];
-    return Array.isArray(val) ? val[0] : typeof val === 'string' ? val : undefined;
-  };
-  const clientCtx = req.body?.clientContext;
-  const tz =
-    header('cf-timezone') ||
-    (typeof clientCtx?.timezone === 'string' ? clientCtx.timezone.trim() : undefined);
-  let localTime: string | undefined;
-  if (tz) {
-    try {
-      localTime = new Intl.DateTimeFormat('en-US', {
-        timeZone: tz,
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date());
-    } catch {
-      localTime = undefined;
-    }
-  }
-  const viewport =
-    typeof clientCtx?.viewport === 'string' && /^\d{2,5}x\d{2,5}$/.test(clientCtx.viewport)
-      ? clientCtx.viewport
-      : undefined;
-  const page =
-    typeof clientCtx?.path === 'string' && clientCtx.path.startsWith('/')
-      ? clientCtx.path
-      : undefined;
-  const network =
-    typeof clientCtx?.network === 'string' && /^(slow-2g|2g|3g|4g)$/.test(clientCtx.network)
-      ? clientCtx.network
-      : undefined;
-  const displayMode =
-    clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
-      ? clientCtx.displayMode
-      : undefined;
-  const rawLatencyMs =
-    typeof clientCtx?.sentAt === 'number' && Number.isFinite(clientCtx.sentAt) && clientCtx.sentAt > 0
-      ? Date.now() - clientCtx.sentAt
-      : NaN;
-  const requestLatency =
-    Number.isFinite(rawLatencyMs) && rawLatencyMs >= 0 && rawLatencyMs < 60000
-      ? `${Math.round(rawLatencyMs)} ms`
-      : undefined;
-
-  const ua = header('user-agent') || '';
-  const vpWidth = viewport ? Number(viewport.split('x')[0]) : NaN;
-  const deviceType =
-    header('sec-ch-ua-mobile') === '?1' || /mobi|iphone|android.*mobile/i.test(ua)
-      ? 'Mobile'
-      : /ipad|tablet|android(?!.*mobile)/i.test(ua)
-        ? 'Tablet'
-        : Number.isFinite(vpWidth)
-          ? vpWidth < 768
-            ? 'Mobile'
-            : vpWidth < 1024
-              ? 'Tablet'
-              : vpWidth <= 1536
-                ? 'Laptop'
-                : 'Desktop'
-          : 'Desktop';
-
-  const browserMatch =
-    ua.match(/(Edg|OPR|Chrome|Firefox|Safari)\/(\d+)/);
-  const browserName = browserMatch
-    ? `${browserMatch[1].replace('Edg', 'Edge').replace('OPR', 'Opera')} ${browserMatch[2]}`
-    : undefined;
-  const osName =
-    header('sec-ch-ua-platform')?.replace(/"/g, '') ||
-    (/Windows/i.test(ua) ? 'Windows'
-      : /Mac OS X/i.test(ua) ? 'macOS'
-      : /Android/i.test(ua) ? 'Android'
-      : /iPhone|iPad|iOS/i.test(ua) ? 'iOS'
-      : /Linux/i.test(ua) ? 'Linux'
-      : undefined);
-  const language = header('accept-language')?.split(',')[0]?.split(';')[0]?.trim();
-  const networkLabel =
-    network === '4g' ? 'Fast (4G / Wi-Fi)'
-      : network === '3g' ? 'Moderate (3G)'
-      : network === '2g' ? 'Slow (2G)'
-      : network === 'slow-2g' ? 'Very slow (2G)'
-      : undefined;
-  const coords =
-    header('cf-iplatitude') && header('cf-iplongitude')
-      ? `${header('cf-iplatitude')}, ${header('cf-iplongitude')}`
-      : undefined;
-
-  const environment = !conversationId
-    ? ([
-        ['Local time', localTime ?? new Date().toUTCString()],
-        ['Timezone', tz],
-        ['Connection', (header('x-forwarded-proto') || req.protocol)?.toUpperCase()],
-        ['Current page', page],
-        ['Screen size', viewport],
-        ['Device', deviceType],
-        ['App mode', displayMode === 'PWA' ? 'Installed app' : displayMode === 'browser' ? 'Web browser' : undefined],
-        ['Internet speed', networkLabel],
-        ['Request delay', requestLatency],
-        ['Browser', browserName],
-        ['Operating system', osName],
-        ['Language', language],
-        ['IP address', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
-        ['Country', header('cf-ipcountry')],
-        ['Continent', header('cf-ipcontinent')],
-        ['State', header('cf-region')],
-        ['City', header('cf-ipcity')],
-        ['Postal code', header('cf-postal-code')],
-        ['Coordinates', coords],
-        ['Network ID (ASN)', header('cf-connecting-asn') || header('cf-asn')],
-      ] as Array<[string, string | undefined]>)
-        .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0)
-        .map(([k, v]) => `- ${k}: ${v.replace(/[\r\n<>]+/g, ' ').trim().slice(0, 240)}`)
-        .join('\n')
-    : undefined;
+  const environment = !conversationId ? buildRequestEnvironment(req) : undefined;
 
   try {
     const run = await runAgent({
