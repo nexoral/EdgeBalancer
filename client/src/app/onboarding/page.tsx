@@ -333,17 +333,23 @@ function TokenGuide() {
       }}>
         <TokenStep n="01">
           Open{' '}
-          <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer"
+          <a href="https://dash.cloudflare.com/?to=/:account/api-tokens" target="_blank" rel="noopener noreferrer"
             style={{ color: 'var(--accent)' }}>
-            the API Tokens page
+            Account API tokens
           </a>
+          {' '}and click <strong style={{ fontWeight: 500 }}>Create a token</strong>
         </TokenStep>
         <TokenStep n="02">
-          <strong style={{ fontWeight: 500 }}>Create Token</strong> → <strong style={{ fontWeight: 500 }}>Create Custom Token</strong>
+          Under <strong style={{ fontWeight: 500 }}>Permission policies</strong>, select{' '}
+          <strong style={{ fontWeight: 500 }}>Start from scratch</strong>{' '}
+          <span className="mono" style={{ color: 'var(--accent)', fontSize: 10.5 }}>Custom</span>
           <span style={{ color: 'var(--text-3)' }}> — do not pick a template</span>
         </TokenStep>
         <TokenStep n="03">
-          Name it <span className="mono" style={{ color: 'var(--text-2)' }}>EdgeBalancer</span>
+          Set <strong style={{ fontWeight: 500 }}>Token name</strong> to{' '}
+          <span className="mono" style={{ color: 'var(--text-2)' }}>EdgeBalancer</span>
+          {' '}and leave <strong style={{ fontWeight: 500 }}>Token expiration</strong> as{' '}
+          <strong style={{ fontWeight: 500 }}>No expiration</strong>
         </TokenStep>
         <TokenStep n="04">
           Add all {CLOUDFLARE_PERMISSIONS.length} permissions:

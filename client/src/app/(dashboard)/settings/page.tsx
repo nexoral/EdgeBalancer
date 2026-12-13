@@ -1229,7 +1229,7 @@ function CloudflareTab({ user, refreshUser }: any) {
             {permissionSummary()}
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 4 }}>
-            Used for deploying Worker scripts, attaching custom domains/routes, and auto-creating DNS A records for raw-IP origins.
+            In Cloudflare: <strong style={{ fontWeight: 500, color: 'var(--text-2)' }}>Account API tokens → Create a token → Start from scratch (Custom)</strong>. Used for deploying Worker scripts, attaching custom domains/routes, and auto-creating DNS A records for raw-IP origins.
           </div>
         </div>
 
