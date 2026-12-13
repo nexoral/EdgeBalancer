@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { isBlockedIp, probeOriginUrlTool } from '../../../modules/ai/services/tools/diagnostics/probe-origin-url.tool';
+import { isBlockedIp, checkOriginUrlTool } from '../../../modules/ai/services/tools/diagnostics/check-origin-url.tool';
 import { checkCloudflareStatusTool } from '../../../modules/ai/services/tools/diagnostics/check-cloudflare-status.tool';
 import { listDnsRecordsTool } from '../../../modules/ai/services/tools/lb/list-dns-records.tool';
 import { validateHostnameTool } from '../../../modules/ai/services/tools/lb/validate-hostname.tool';
@@ -53,7 +53,7 @@ describe('new AI agent tools', () => {
     const names = tools.map((t) => t.name);
     expect(names).toEqual(
       expect.arrayContaining([
-        'probe_origin_url',
+        'check_origin_url',
         'check_cloudflare_status',
         'list_dns_records',
         'diff_sessions',
@@ -63,14 +63,14 @@ describe('new AI agent tools', () => {
     expect(MUTATING_TOOL_NAMES).toContain('rollback_to_session');
   });
 
-  it('probe_origin_url blocks private/loopback IPs and invalid protocols', async () => {
+  it('check_origin_url blocks private/loopback IPs and invalid protocols', async () => {
     expect(isBlockedIp('127.0.0.1')).toBe(true);
     expect(isBlockedIp('10.0.0.5')).toBe(true);
     expect(isBlockedIp('169.254.169.254')).toBe(true);
     expect(isBlockedIp('::1')).toBe(true);
     expect(isBlockedIp('1.1.1.1')).toBe(false);
 
-    const t = probeOriginUrlTool(createCtx());
+    const t = checkOriginUrlTool(createCtx());
     const res = JSON.parse(await t.invoke({ urls: ['ftp://1.1.1.1', 'http://127.0.0.1:8080/health'] }));
     expect(res.ok).toBe(true);
     expect(res.data.results[0].reachable).toBe(false);
@@ -79,14 +79,14 @@ describe('new AI agent tools', () => {
     expect(res.data.results[1].error).toMatch(/private|loopback/i);
   });
 
-  it('probe_origin_url probes public IP and falls back to GET on 405', async () => {
+  it('check_origin_url probes public IP and falls back to GET on 405', async () => {
     const fetchMock = jest
       .fn()
       .mockResolvedValueOnce(new Response(null, { status: 405, statusText: 'Method Not Allowed' }))
       .mockResolvedValueOnce(new Response('ok', { status: 200, statusText: 'OK' }));
     global.fetch = fetchMock as typeof fetch;
 
-    const t = probeOriginUrlTool(createCtx());
+    const t = checkOriginUrlTool(createCtx());
     const res = JSON.parse(await t.invoke({ urls: ['https://1.1.1.1/health'] }));
 
     expect(res.ok).toBe(true);

@@ -593,18 +593,18 @@ describe('runAgent failure handling', () => {
     const probe = jest.fn(async () => JSON.stringify({ ok: true, data: { reachable: true, status: 200 } }));
     mockedBuildTools.mockImplementation((ctx: any) => [
       fakeTool('find_tools', jest.fn(async () => {
-        ctx.unlocked.add('probe_origin_url');
+        ctx.unlocked.add('check_origin_url');
         return JSON.stringify({ ok: true, data: 'loaded' });
       })),
-      fakeTool('probe_origin_url', probe),
+      fakeTool('check_origin_url', probe),
     ]);
 
     mockedInvoke
       .mockResolvedValueOnce(
-        aiMessage([], '[{"type":"functionCall","functionCall":{"name":"find_tools","args":{"names":["probe_origin_url"]}}}]')
+        aiMessage([], '[{"type":"functionCall","functionCall":{"name":"find_tools","args":{"names":["check_origin_url"]}}}]')
       )
-      .mockResolvedValueOnce(aiMessage([call('find_tools', { names: ['probe_origin_url'] })]))
-      .mockResolvedValueOnce(aiMessage([call('probe_origin_url', { url: 'https://example.com' })]))
+      .mockResolvedValueOnce(aiMessage([call('find_tools', { names: ['check_origin_url'] })]))
+      .mockResolvedValueOnce(aiMessage([call('check_origin_url', { urls: ['https://example.com'] })]))
       .mockResolvedValueOnce(aiMessage([], 'The origin is reachable (HTTP 200).'));
 
     const result = await execute('probe https://example.com');

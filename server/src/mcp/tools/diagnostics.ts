@@ -14,7 +14,7 @@ import { getCloudflareCredentials } from '../../services/credentialsService';
 import { CloudflareClient } from '../../services/cloudflareClient';
 import { buildHealthSummary, getSchedulerForLb } from '../../modules/healthcheck/services/scheduler.service';
 import { enqueueImmediateHealthCheck } from '../../modules/healthcheck/services/queue.service';
-import { isBlockedIp } from '../../modules/ai/services/tools/diagnostics/probe-origin-url.tool';
+import { isBlockedIp } from '../../modules/ai/services/tools/diagnostics/check-origin-url.tool';
 
 const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] });
 
@@ -131,7 +131,7 @@ export function registerDiagnosticsTools(server: McpServer, user: McpUserContext
   );
 
   server.registerTool(
-    'probe_origin_url',
+    'check_origin_url',
     {
       description: 'Probe a public origin URL (http/https) to check reachability, HTTP status, redirect target, and response latency in ms.',
       inputSchema: { url: z.string() },

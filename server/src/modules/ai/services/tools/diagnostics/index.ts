@@ -3,7 +3,7 @@ import type { ToolContext } from '../types';
 import { getAnalyticsTool } from './get-analytics.tool';
 import { getHealthStatusTool } from './get-health-status.tool';
 import { restartOriginHealthTool } from './restart-origin-health.tool';
-import { probeOriginUrlTool } from './probe-origin-url.tool';
+import { checkOriginUrlTool } from './check-origin-url.tool';
 import { checkCloudflareStatusTool } from './check-cloudflare-status.tool';
 
 export function collectDiagnosticsTools(ctx: ToolContext): StructuredToolInterface[] {
@@ -11,7 +11,7 @@ export function collectDiagnosticsTools(ctx: ToolContext): StructuredToolInterfa
     getAnalyticsTool(ctx),
     getHealthStatusTool(ctx),
     restartOriginHealthTool(ctx),
-    probeOriginUrlTool(ctx),
+    checkOriginUrlTool(ctx),
     checkCloudflareStatusTool(ctx),
   ];
 }

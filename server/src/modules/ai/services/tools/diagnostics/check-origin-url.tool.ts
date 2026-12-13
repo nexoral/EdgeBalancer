@@ -74,7 +74,7 @@ async function probeOne(ctx: ToolContext, rawUrl: string) {
       await res.body?.cancel();
     }
     const latencyMs = Math.round(performance.now() - started);
-    ctx.log.info(`probe_origin_url ${parsed.hostname} → ${res.status} (${latencyMs}ms)`);
+    ctx.log.info(`check_origin_url ${parsed.hostname} → ${res.status} (${latencyMs}ms)`);
     return {
       url: parsed.toString(),
       reachable: true,
@@ -94,7 +94,7 @@ async function probeOne(ctx: ToolContext, rawUrl: string) {
   }
 }
 
-export function probeOriginUrlTool(ctx: ToolContext): StructuredToolInterface {
+export function checkOriginUrlTool(ctx: ToolContext): StructuredToolInterface {
   return tool(
     async ({ urls }: { urls: string[] }) => {
       const requested = Array.isArray(urls)
@@ -110,9 +110,9 @@ export function probeOriginUrlTool(ctx: ToolContext): StructuredToolInterface {
       return ok({ results });
     },
     {
-      name: 'probe_origin_url',
+      name: 'check_origin_url',
       description:
-        'Probe one or more public origin URLs (http/https) in parallel to check reachability, HTTP status, redirect target, and response latency in ms before deploying or during RCA.',
+        'Check one or more public origin URLs (http/https) in parallel for reachability, HTTP status, redirect target, and response latency in ms before deploying or during RCA.',
       verboseParsingErrors: true,
       schema: {
         type: 'object',

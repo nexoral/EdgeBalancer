@@ -161,7 +161,7 @@ const FEATURE_ACCESS: McpFeatureGroup[] = [
     tools: [
       { name: 'get_analytics', scope: 'read', summary: 'Fetch Worker traffic, request counts, and error metrics (24h/7d).' },
       { name: 'get_health_status', scope: 'read', summary: 'Inspect live origin health-check status for a load balancer.' },
-      { name: 'probe_origin_url', scope: 'read', summary: 'Probe any public origin URL for reachability, status, and latency.' },
+      { name: 'check_origin_url', scope: 'read', summary: 'Check any public origin URL for reachability, status, and latency.' },
       { name: 'check_cloudflare_status', scope: 'read', summary: 'Verify connected Cloudflare credentials and token permissions.' },
       { name: 'restart_origin_health', scope: 'write', summary: 'Re-enable and immediately probe an origin health check.' },
     ],
