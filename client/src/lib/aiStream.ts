@@ -46,6 +46,7 @@ export async function streamAiGeneration(
                 window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone
                   ? 'PWA'
                   : 'browser',
+              sentAt: Date.now(),
             }
           : undefined,
     }),

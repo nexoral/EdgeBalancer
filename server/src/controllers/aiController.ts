@@ -139,6 +139,14 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
       ? clientCtx.displayMode
       : undefined;
+  const rawLatencyMs =
+    typeof clientCtx?.sentAt === 'number' && Number.isFinite(clientCtx.sentAt) && clientCtx.sentAt > 0
+      ? Date.now() - clientCtx.sentAt
+      : NaN;
+  const requestLatency =
+    Number.isFinite(rawLatencyMs) && rawLatencyMs >= 0 && rawLatencyMs < 60000
+      ? `${Math.round(rawLatencyMs)} ms`
+      : undefined;
 
   const ua = header('user-agent') || '';
   const vpWidth = viewport ? Number(viewport.split('x')[0]) : NaN;
@@ -157,34 +165,53 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
                 : 'Desktop'
           : 'Desktop';
 
+  const browserMatch =
+    ua.match(/(Edg|OPR|Chrome|Firefox|Safari)\/(\d+)/);
+  const browserName = browserMatch
+    ? `${browserMatch[1].replace('Edg', 'Edge').replace('OPR', 'Opera')} ${browserMatch[2]}`
+    : undefined;
+  const osName =
+    header('sec-ch-ua-platform')?.replace(/"/g, '') ||
+    (/Windows/i.test(ua) ? 'Windows'
+      : /Mac OS X/i.test(ua) ? 'macOS'
+      : /Android/i.test(ua) ? 'Android'
+      : /iPhone|iPad|iOS/i.test(ua) ? 'iOS'
+      : /Linux/i.test(ua) ? 'Linux'
+      : undefined);
+  const language = header('accept-language')?.split(',')[0]?.split(';')[0]?.trim();
+  const networkLabel =
+    network === '4g' ? 'Fast (4G / Wi-Fi)'
+      : network === '3g' ? 'Moderate (3G)'
+      : network === '2g' ? 'Slow (2G)'
+      : network === 'slow-2g' ? 'Very slow (2G)'
+      : undefined;
+  const coords =
+    header('cf-iplatitude') && header('cf-iplongitude')
+      ? `${header('cf-iplatitude')}, ${header('cf-iplongitude')}`
+      : undefined;
+
   const environment = !conversationId
     ? ([
-        ['timestamp', new Date().toISOString()],
-        ['local_time', localTime],
-        ['timezone', tz],
-        ['protocol', header('x-forwarded-proto') || req.protocol],
-        ['http_version', req.raw?.httpVersion],
-        ['page', page],
-        ['viewport', viewport],
-        ['device_type', deviceType],
-        ['display_mode', displayMode],
-        ['network', network],
-        ['origin', header('origin')],
-        ['referer', header('referer')],
-        ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
-        ['country', header('cf-ipcountry')],
-        ['continent', header('cf-ipcontinent')],
-        ['state', header('cf-region')],
-        ['region_code', header('cf-region-code')],
-        ['city', header('cf-ipcity')],
-        ['postal_code', header('cf-postal-code')],
-        ['latitude', header('cf-iplatitude')],
-        ['longitude', header('cf-iplongitude')],
-        ['asn', header('cf-connecting-asn') || header('cf-asn')],
-        ['user_agent', ua || undefined],
-        ['accept_language', header('accept-language')],
-        ['client_platform', header('sec-ch-ua-platform')],
-        ['client_browser', header('sec-ch-ua')],
+        ['Local time', localTime ?? new Date().toUTCString()],
+        ['Timezone', tz],
+        ['Connection', (header('x-forwarded-proto') || req.protocol)?.toUpperCase()],
+        ['Current page', page],
+        ['Screen size', viewport],
+        ['Device', deviceType],
+        ['App mode', displayMode === 'PWA' ? 'Installed app' : displayMode === 'browser' ? 'Web browser' : undefined],
+        ['Internet speed', networkLabel],
+        ['Request delay', requestLatency],
+        ['Browser', browserName],
+        ['Operating system', osName],
+        ['Language', language],
+        ['IP address', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
+        ['Country', header('cf-ipcountry')],
+        ['Continent', header('cf-ipcontinent')],
+        ['State', header('cf-region')],
+        ['City', header('cf-ipcity')],
+        ['Postal code', header('cf-postal-code')],
+        ['Coordinates', coords],
+        ['Network ID (ASN)', header('cf-connecting-asn') || header('cf-asn')],
       ] as Array<[string, string | undefined]>)
         .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0)
         .map(([k, v]) => `- ${k}: ${v.replace(/[\r\n<>]+/g, ' ').trim().slice(0, 240)}`)
