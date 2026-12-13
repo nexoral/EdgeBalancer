@@ -486,13 +486,13 @@ describe('diagnostics tools', () => {
   it('get_analytics rejects free plan users without analytics access', async () => {
     mockedGetUserPlan.mockResolvedValue({ plan: 'free' });
 
-    const res = JSON.parse(String(await toolNamed('get_analytics').invoke({ type: 'load_balancer', id: 'lb-1' })));
+    const res = JSON.parse(String(await toolNamed('get_analytics').invoke({ type: 'load_balancer', ids: ['lb-1'] })));
     expect(res.ok).toBe(false);
     expect(res.error).toContain('subscribed plan');
     expect(mockedFetchAnalytics).not.toHaveBeenCalled();
   });
 
-  it('get_analytics fetches worker analytics for an owned load balancer', async () => {
+  it('get_analytics fetches worker analytics for owned load balancers', async () => {
     mockedGetUserPlan.mockResolvedValue({ plan: 'pro' });
     mockedFindById.mockResolvedValue({
       _id: 'lb-1',
@@ -502,10 +502,11 @@ describe('diagnostics tools', () => {
     });
     mockedFetchAnalytics.mockResolvedValue({ requests: 1200, errors: 3 });
 
-    const res = JSON.parse(String(await toolNamed('get_analytics').invoke({ type: 'load_balancer', id: 'lb-1', period: '7d' })));
+    const res = JSON.parse(String(await toolNamed('get_analytics').invoke({ type: 'load_balancer', ids: ['lb-1'], period: '7d' })));
     expect(res.ok).toBe(true);
     expect(res.data.period).toBe('7d');
-    expect(res.data.analytics).toEqual({ requests: 1200, errors: 3 });
+    expect(res.data.results).toHaveLength(1);
+    expect(res.data.results[0].analytics).toEqual({ requests: 1200, errors: 3 });
   });
 
   it('get_health_status returns health summary for an owned load balancer', async () => {

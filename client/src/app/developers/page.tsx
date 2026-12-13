@@ -71,7 +71,7 @@ const MCP_READ_TOOLS = [
   'get_gateway',
   'get_analytics',
   'get_health_status',
-  'probe_origin_url',
+  'check_origin_url',
   'check_cloudflare_status',
   'get_user_details',
   'get_current_plan',

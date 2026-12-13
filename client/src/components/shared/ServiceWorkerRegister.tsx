@@ -9,10 +9,26 @@ export function ServiceWorkerRegister() {
       return;
     }
 
+    if (process.env.NODE_ENV === 'development') {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) => Promise.all(registrations.map((r) => r.unregister())))
+        .catch(() => {});
+      if ('caches' in window) {
+        caches
+          .keys()
+          .then((keys) =>
+            Promise.all(keys.filter((k) => k.startsWith('edgebalancer-')).map((k) => caches.delete(k)))
+          )
+          .catch(() => {});
+      }
+      return;
+    }
+
     let cancelled = false;
 
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then((registration) => {
         if (cancelled) return;
 

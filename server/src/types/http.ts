@@ -27,6 +27,7 @@ interface CookieOptions {
   maxAge?: number;
   expires?: Date;
   path?: string;
+  priority?: 'low' | 'medium' | 'high';
 }
 
 export const parseCookies = (cookieHeader?: string): Record<string, string> => {
@@ -73,6 +74,10 @@ const serializeCookie = (name: string, value: string, options: CookieOptions = {
 
   if (options.sameSite) {
     parts.push(`SameSite=${options.sameSite[0].toUpperCase()}${options.sameSite.slice(1)}`);
+  }
+
+  if (options.priority) {
+    parts.push(`Priority=${options.priority[0].toUpperCase()}${options.priority.slice(1)}`);
   }
 
   return parts.join('; ');

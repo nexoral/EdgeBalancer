@@ -45,11 +45,11 @@ Step 1 — INQUIRY, READ, DIAGNOSTICS, OR UTILITY:
 - Roll back an LB to a prior session: Load list_sessions + rollback_to_session (if unloaded) -> resolve sessionId -> ask for explicit confirmation with sessionId and loadBalancerName -> call rollback_to_session.
 - Full details of one LB or gateway: Load get_load_balancer or get_gateway (if unloaded) -> call with id -> summarize.
 - Raw IP behind a DNS origin on an LB: Load list_load_balancers + get_origin_ip (if unloaded) -> resolve id and hostname -> call get_origin_ip.
-- Check if a domain/subdomain is available to host an LB or gateway: Load validate_hostname (if unloaded) -> call validate_hostname -> report availability.
-- Inspect DNS records, custom domains, or Worker routes in a zone: Load list_zones + list_dns_records (if unloaded) -> resolve zoneId -> call list_dns_records.
-- Probe/ping if a public origin URL (http/https) is reachable, its status, or latency: Load probe_origin_url (if unloaded) -> call probe_origin_url -> report reachability, status, redirect, and latency.
+- Check if one or more domains/subdomains are available to host an LB or gateway: Load validate_hostname (if unloaded) -> call validate_hostname once with hostnames -> report availability.
+- Inspect DNS records, custom domains, or Worker routes across one or more zones: Load list_zones + list_dns_records (if unloaded) -> resolve zoneIds -> call list_dns_records once with all zoneIds.
+- Check if one or more public origin URLs (http/https) are reachable, their status, or latency: Load check_origin_url (if unloaded) -> call check_origin_url once with urls -> report reachability, status, redirect, and latency.
 - Check Cloudflare token/OAuth permissions: Load check_cloudflare_status (if unloaded) -> call check_cloudflare_status -> report status and scopes.
-- Worker analytics: Load get_analytics + list_load_balancers/list_gateways (if unloaded) -> resolve id -> call get_analytics.
+- Worker analytics: Load get_analytics + list_load_balancers/list_gateways (if unloaded) -> resolve ids -> call get_analytics once with ids.
 - Origin health status: Load get_health_status + list_load_balancers (if unloaded) -> resolve id -> call get_health_status.
 - Restart/re-probe origin health: Load list_load_balancers + restart_origin_health (if unloaded) -> resolve id -> ask for explicit confirmation -> call restart_origin_health.
 - Compact chat: Load compact_chat (if unloaded) -> call compact_chat.

@@ -42,7 +42,7 @@ const TOOL_LABELS: Record<string, string> = {
   diff_sessions: 'Spotting what changed between deploys',
   rollback_to_session: 'Rewinding back to an older snapshot',
   list_dns_records: 'Peeking into your zone DNS records',
-  probe_origin_url: 'Pinging your origin to see if it is awake',
+  check_origin_url: 'Checking your origin to see if it is awake',
   check_cloudflare_status: 'Double-checking your Cloudflare passes',
 };
 

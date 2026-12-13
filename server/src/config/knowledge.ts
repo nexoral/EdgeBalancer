@@ -14,6 +14,20 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
   Record<string, KnowledgeItem[]>
 > = {
   general_info: {
+    about: [
+      {
+        title: '[ABOUT:FOUNDER] Who Built EdgeBalancer & Founder Details (founder, creator, author, ankan-saha, nexoral, who-made-this)',
+        description: 'EdgeBalancer is built and founded by Ankan Saha under Nexoral (https://edge.nexoral.in). Based in Daluabari, Nadia, West Bengal, 741504, India. For support, partnerships, feedback, or founder contact, email connect@ankan.in.',
+      },
+      {
+        title: '[ABOUT:MISSION] Why EdgeBalancer Was Built (why-built, mission, vision, no-lock-in, control-plane-not-proxy)',
+        description: 'Ankan Saha built EdgeBalancer because deploying intelligent multi-origin routing on Cloudflare Workers should not require hand-writing boilerplate Worker code, wiring Worker Versions & Deployments APIs, or building rollback safety yourself. It follows three principles: 1) Control plane, not a proxy — Workers deploy straight into your own Cloudflare account so production traffic flows directly from Cloudflare edge PoPs to your origins; 2) Zero lock-in — every Worker script lives in your Cloudflare dashboard and stays running even if you revoke credentials; 3) Accessible pricing — Free forever, Student\'s Support (₹49/mo), and Pro (₹299/mo) as one-time INR payments via Cashfree with zero auto-renewal.',
+      },
+      {
+        title: '[ABOUT:CONTACT] Contact, Support, Security & Grievance Officer (contact, email, support, security-report, dpdp, grievance)',
+        description: 'Primary contact and Grievance Officer (DPDP Act 2023): Ankan Saha (Founder) — email connect@ankan.in. All privacy, data protection, account erasure, and support requests are responded to within 48 hours. Security vulnerability reports can also be sent to connect@ankan.in with subject "Security Vulnerability Report".',
+      },
+    ],
     architecture: [
       {
         title: '[ARCH:OVERVIEW] What is EdgeBalancer (how-it-works, architecture, platform-overview, control-plane)',
@@ -183,7 +197,7 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
       },
       {
         title: '[FEAT:MCP_SERVER] Model Context Protocol (MCP) Server & Supported Clients (mcp, claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',
-        description: 'EdgeBalancer provides a native Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp (configured in the Control Plane under MCP Access). Supported clients include Claude Code, Codex, OpenCode, Antigravity (AGY), Cline, Kiro CLI, and Cursor. It exposes 31 tools (19 mcp:read, 12 mcp:write) across Traffic Balancers (list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer, get_origin_ip), Edge Gateways (list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway), Diagnostics & Health (get_analytics, get_health_status, probe_origin_url, check_cloudflare_status, restart_origin_health), Account, Sessions & Billing (get_user_details, get_current_plan, list_sessions, get_session_script, diff_sessions, rollback_to_session, list_payments), and Cloudflare Zones, Preflight & Docs (list_zones, list_dns_records, validate_hostname, search_knowledge_base).',
+        description: 'EdgeBalancer provides a native Streamable HTTP MCP server at https://apiedge.nexoral.in/mcp (configured in the Control Plane under MCP Access). Supported clients include Claude Code, Codex, OpenCode, Antigravity (AGY), Cline, Kiro CLI, and Cursor. It exposes 31 tools (19 mcp:read, 12 mcp:write) across Traffic Balancers (list_load_balancers, get_load_balancer, create_load_balancer, update_load_balancer, delete_load_balancer, pause_load_balancer, resume_load_balancer, get_origin_ip), Edge Gateways (list_gateways, get_gateway, create_gateway, update_gateway, delete_gateway, pause_gateway, resume_gateway), Diagnostics & Health (get_analytics, get_health_status, check_origin_url, check_cloudflare_status, restart_origin_health), Account, Sessions & Billing (get_user_details, get_current_plan, list_sessions, get_session_script, diff_sessions, rollback_to_session, list_payments), and Cloudflare Zones, Preflight & Docs (list_zones, list_dns_records, validate_hostname, search_knowledge_base).',
       },
       {
         title: '[FEAT:MCP_CLIENTS] Exact MCP Client Setup Commands & Configs (claude-code, codex, opencode, agy, cline, kiro-cli, cursor)',

@@ -303,7 +303,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
               <div class="tool-chips mono">
                 <span class="chip read">get_analytics</span>
                 <span class="chip read">get_health_status</span>
-                <span class="chip read">probe_origin_url</span>
+                <span class="chip read">check_origin_url</span>
                 <span class="chip read">check_cloudflare_status</span>
                 <span class="chip write">restart_origin_health</span>
               </div>

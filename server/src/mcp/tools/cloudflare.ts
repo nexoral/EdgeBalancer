@@ -43,31 +43,48 @@ export function registerCloudflareTools(server: McpServer, user: McpUserContext)
   server.registerTool(
     'validate_hostname',
     {
-      description: 'Pre-check whether a domain + optional subdomain is available before creating a load balancer or gateway.',
+      description: 'Pre-check whether one or more domain + optional subdomain combinations are available in parallel before creating load balancers or gateways.',
       inputSchema: {
-        domain: z.string(),
-        subdomain: z.string().optional(),
-        zoneId: z.string().optional(),
+        hostnames: z.array(
+          z.object({
+            domain: z.string(),
+            subdomain: z.string().optional(),
+            zoneId: z.string().optional(),
+          }),
+        ).min(1).max(20),
       },
     },
-    async ({ domain, subdomain, zoneId }) => {
-      try {
-        const creds = await getCloudflareCredentials(user.userId);
-        if (!creds) {
-          return text({ error: 'Cloudflare credentials not configured. Please connect your Cloudflare account first.' });
-        }
-        const hostname = toHostname(domain, subdomain);
-        await assertHostnameAvailable({
-          userId: user.userId,
-          accountId: creds.accountId,
-          apiToken: creds.apiToken,
-          hostname,
-          zoneId,
-        });
-        return text({ hostname, available: true });
-      } catch (err: any) {
-        return text({ available: false, error: err?.message || 'Hostname is unavailable.' });
+    async ({ hostnames }) => {
+      const creds = await getCloudflareCredentials(user.userId);
+      if (!creds) {
+        return text({ error: 'Cloudflare credentials not configured. Please connect your Cloudflare account first.' });
       }
+
+      const results = await Promise.all(
+        hostnames.map(async ({ domain, subdomain, zoneId }) => {
+          const cleanDomain = domain.trim();
+          const cleanSub = subdomain?.trim() || undefined;
+          const cleanZoneId = zoneId?.trim() || undefined;
+          if (!cleanDomain) return { hostname: '', available: false, error: 'domain is required.' };
+
+          let hostname = cleanSub ? `${cleanSub}.${cleanDomain}` : cleanDomain;
+          try {
+            hostname = toHostname(cleanDomain, cleanSub);
+            await assertHostnameAvailable({
+              userId: user.userId,
+              accountId: creds.accountId,
+              apiToken: creds.apiToken,
+              hostname,
+              zoneId: cleanZoneId,
+            });
+            return { hostname, available: true };
+          } catch (err: any) {
+            return { hostname, available: false, error: err?.message || 'Hostname is unavailable.' };
+          }
+        }),
+      );
+
+      return text({ results });
     },
   );
 
@@ -91,40 +108,56 @@ export function registerCloudflareTools(server: McpServer, user: McpUserContext)
   server.registerTool(
     'list_dns_records',
     {
-      description: 'List DNS records, Worker custom domains, and Worker routes in a Cloudflare zone to debug hostname conflicts.',
+      description: 'List DNS records, Worker custom domains, and Worker routes for one or more Cloudflare zones in parallel.',
       inputSchema: {
-        zoneId: z.string(),
+        zoneIds: z.array(z.string()).min(1).max(20),
         name: z.string().optional(),
         type: z.string().optional(),
       },
     },
-    async ({ zoneId, name, type }) => {
+    async ({ zoneIds, name, type }) => {
+      const requested = [...new Set(zoneIds.map((z) => z.trim()).filter(Boolean))];
+      if (requested.length === 0) return text({ error: 'Provide at least one zoneId in zoneIds.' });
+
       const creds = await getCloudflareCredentials(user.userId);
       if (!creds) return text({ error: 'Cloudflare credentials not configured.' });
       const client = new CloudflareClient(creds.apiToken);
+
       try {
-        const [dnsRecords, workerDomains, workerRoutes] = await Promise.all([
-          client.getDnsRecords(zoneId, { name, type }),
-          client.getWorkerDomains(creds.accountId).catch(() => []),
-          client.getWorkerRoutes(zoneId).catch(() => []),
-        ]);
-        return text({
-          zoneId,
-          records: dnsRecords.map((r: any) => ({
-            id: r.id,
-            type: r.type,
-            name: r.name,
-            content: r.content,
-            proxied: !!r.proxied,
-            ttl: r.ttl,
-          })),
-          customDomains: workerDomains
-            .filter((d: any) => d.zone_id === zoneId && (!name || d.hostname === name))
-            .map((d: any) => ({ id: d.id, hostname: d.hostname, service: d.service, environment: d.environment })),
-          workerRoutes: workerRoutes
-            .filter((r: any) => !name || String(r.pattern ?? '').includes(name))
-            .map((r: any) => ({ id: r.id, pattern: r.pattern, script: r.script ?? null })),
-        });
+        // Account-level endpoint: fetch once across all requested zones.
+        const workerDomains = await client.getWorkerDomains(creds.accountId).catch(() => []);
+
+        const results = await Promise.all(
+          requested.map(async (zoneId) => {
+            try {
+              const [dnsRecords, workerRoutes] = await Promise.all([
+                client.getDnsRecords(zoneId, { name, type }),
+                client.getWorkerRoutes(zoneId).catch(() => []),
+              ]);
+              return {
+                zoneId,
+                records: dnsRecords.map((r: any) => ({
+                  id: r.id,
+                  type: r.type,
+                  name: r.name,
+                  content: r.content,
+                  proxied: !!r.proxied,
+                  ttl: r.ttl,
+                })),
+                customDomains: workerDomains
+                  .filter((d: any) => d.zone_id === zoneId && (!name || d.hostname === name))
+                  .map((d: any) => ({ id: d.id, hostname: d.hostname, service: d.service, environment: d.environment })),
+                workerRoutes: workerRoutes
+                  .filter((r: any) => !name || String(r.pattern ?? '').includes(name))
+                  .map((r: any) => ({ id: r.id, pattern: r.pattern, script: r.script ?? null })),
+              };
+            } catch (err: any) {
+              return { zoneId, error: err?.message || 'Failed to list DNS records.' };
+            }
+          }),
+        );
+
+        return text({ results });
       } catch (err: any) {
         return text({ error: err?.message || 'Failed to list DNS records.' });
       }
