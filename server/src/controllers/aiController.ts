@@ -135,6 +135,14 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     typeof clientCtx?.network === 'string' && /^(slow-2g|2g|3g|4g)$/.test(clientCtx.network)
       ? clientCtx.network
       : undefined;
+  const downlink =
+    typeof clientCtx?.downlinkMbps === 'number' && Number.isFinite(clientCtx.downlinkMbps) && clientCtx.downlinkMbps > 0 && clientCtx.downlinkMbps <= 10000
+      ? `${clientCtx.downlinkMbps} Mbps`
+      : undefined;
+  const dataSaver =
+    typeof clientCtx?.saveData === 'boolean'
+      ? clientCtx.saveData ? 'On' : 'Off'
+      : undefined;
   const displayMode =
     clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
       ? clientCtx.displayMode
@@ -200,6 +208,8 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
         ['Device', deviceType],
         ['App mode', displayMode === 'PWA' ? 'Installed app' : displayMode === 'browser' ? 'Web browser' : undefined],
         ['Internet speed', networkLabel],
+        ['Estimated download speed', downlink],
+        ['Data saver', dataSaver],
         ['Request delay', requestLatency],
         ['Browser', browserName],
         ['Operating system', osName],
