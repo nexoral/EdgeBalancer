@@ -2,6 +2,9 @@ import mongoose from 'mongoose';
 import { isBlockedIp, probeOriginUrlTool } from '../../../modules/ai/services/tools/diagnostics/probe-origin-url.tool';
 import { checkCloudflareStatusTool } from '../../../modules/ai/services/tools/diagnostics/check-cloudflare-status.tool';
 import { listDnsRecordsTool } from '../../../modules/ai/services/tools/lb/list-dns-records.tool';
+import { validateHostnameTool } from '../../../modules/ai/services/tools/lb/validate-hostname.tool';
+import { getCloudflareCredentialsForUser } from '../../../modules/loadbalancer/services/credentials.service';
+import { assertHostnameAvailable, toHostname } from '../../../modules/loadbalancer/services/hostname.service';
 import { diffSessionsTool } from '../../../modules/ai/services/tools/account/diff-sessions.tool';
 import { rollbackToSessionTool } from '../../../modules/ai/services/tools/account/rollback-to-session.tool';
 import { collectDomainTools, MUTATING_TOOL_NAMES } from '../../../modules/ai/services/tools';
@@ -22,6 +25,8 @@ jest.mock('../../../models/LoadBalancer');
 jest.mock('../../../modules/ai/services/tools/lb/find-owned');
 jest.mock('../../../modules/loadbalancer/orchestrators/update.orchestrator');
 jest.mock('../../../modules/payment/services/subscription.service');
+jest.mock('../../../modules/loadbalancer/services/credentials.service');
+jest.mock('../../../modules/loadbalancer/services/hostname.service');
 
 const createCtx = () => ({
   runId: 'run-1',
@@ -66,12 +71,12 @@ describe('new AI agent tools', () => {
     expect(isBlockedIp('1.1.1.1')).toBe(false);
 
     const t = probeOriginUrlTool(createCtx());
-    const badProto = JSON.parse(await t.invoke({ url: 'ftp://1.1.1.1' }));
-    expect(badProto.ok).toBe(false);
-
-    const privateRes = JSON.parse(await t.invoke({ url: 'http://127.0.0.1:8080/health' }));
-    expect(privateRes.ok).toBe(false);
-    expect(privateRes.error).toMatch(/private|loopback/i);
+    const res = JSON.parse(await t.invoke({ urls: ['ftp://1.1.1.1', 'http://127.0.0.1:8080/health'] }));
+    expect(res.ok).toBe(true);
+    expect(res.data.results[0].reachable).toBe(false);
+    expect(res.data.results[0].error).toMatch(/http/i);
+    expect(res.data.results[1].reachable).toBe(false);
+    expect(res.data.results[1].error).toMatch(/private|loopback/i);
   });
 
   it('probe_origin_url probes public IP and falls back to GET on 405', async () => {
@@ -82,11 +87,12 @@ describe('new AI agent tools', () => {
     global.fetch = fetchMock as typeof fetch;
 
     const t = probeOriginUrlTool(createCtx());
-    const res = JSON.parse(await t.invoke({ url: 'https://1.1.1.1/health' }));
+    const res = JSON.parse(await t.invoke({ urls: ['https://1.1.1.1/health'] }));
 
     expect(res.ok).toBe(true);
-    expect(res.data.reachable).toBe(true);
-    expect(res.data.status).toBe(200);
+    expect(res.data.results).toHaveLength(1);
+    expect(res.data.results[0].reachable).toBe(true);
+    expect(res.data.results[0].status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -179,6 +185,36 @@ describe('new AI agent tools', () => {
     expect(res.data.results[0].customDomains).toHaveLength(1);
     expect(res.data.results[1].zoneId).toBe('z2');
     expect(res.data.results[1].customDomains).toHaveLength(1);
+  });
+
+  it('validate_hostname checks hostnames in parallel with one credential lookup', async () => {
+    (getCloudflareCredentialsForUser as jest.Mock).mockResolvedValue({
+      accountId: 'acc-1',
+      apiToken: 'tok-1',
+    });
+    (toHostname as jest.Mock).mockImplementation((domain: string, sub?: string) =>
+      sub ? `${sub}.${domain}` : domain
+    );
+    (assertHostnameAvailable as jest.Mock)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('Already in use'));
+
+    const t = validateHostnameTool(createCtx());
+    const res = JSON.parse(
+      await t.invoke({
+        hostnames: [
+          { domain: 'example.com', subdomain: 'api', zoneId: 'z1' },
+          { domain: 'example.com', subdomain: 'app', zoneId: 'z1' },
+        ],
+      })
+    );
+
+    expect(res.ok).toBe(true);
+    expect(getCloudflareCredentialsForUser).toHaveBeenCalledTimes(1);
+    expect(res.data.results).toEqual([
+      { hostname: 'api.example.com', available: true },
+      { hostname: 'app.example.com', available: false, error: 'Already in use' },
+    ]);
   });
 
   it('diff_sessions compares metadata and script content', async () => {

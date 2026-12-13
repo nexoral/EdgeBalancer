@@ -6,6 +6,7 @@ import { fail, ok } from '../shared';
 import type { ToolContext } from '../types';
 
 const PROBE_TIMEOUT_MS = 5000;
+const MAX_BATCH_URLS = 20;
 
 function isPrivateIpv4(ip: string): boolean {
   const parts = ip.split('.').map(Number);
@@ -29,81 +30,100 @@ export function isBlockedIp(ip: string): boolean {
   return false;
 }
 
+async function probeOne(ctx: ToolContext, rawUrl: string) {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return { url: rawUrl, reachable: false, error: 'Invalid URL.' };
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { url: rawUrl, reachable: false, error: 'Only http:// and https:// URLs are supported.' };
+  }
+
+  const hostname = parsed.hostname.replace(/^\[|\]$/g, '');
+  if (net.isIP(hostname)) {
+    if (isBlockedIp(hostname)) {
+      return { url: rawUrl, reachable: false, error: 'Refusing to probe private, loopback, or reserved IP addresses.' };
+    }
+  } else {
+    try {
+      const addresses = await dns.lookup(hostname, { all: true });
+      if (addresses.length === 0 || addresses.some((entry) => isBlockedIp(entry.address))) {
+        return { url: rawUrl, reachable: false, error: 'Hostname resolves to a private, loopback, or reserved IP address.' };
+      }
+    } catch {
+      return { url: rawUrl, reachable: false, error: `DNS lookup failed for ${hostname}.` };
+    }
+  }
+
+  const started = performance.now();
+  try {
+    let res = await fetch(parsed.toString(), {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+    });
+    if (res.status === 405) {
+      res = await fetch(parsed.toString(), {
+        method: 'GET',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+      });
+      await res.body?.cancel();
+    }
+    const latencyMs = Math.round(performance.now() - started);
+    ctx.log.info(`probe_origin_url ${parsed.hostname} → ${res.status} (${latencyMs}ms)`);
+    return {
+      url: parsed.toString(),
+      reachable: true,
+      status: res.status,
+      statusText: res.statusText,
+      latencyMs,
+      redirectLocation: res.headers.get('location'),
+    };
+  } catch (err: any) {
+    const latencyMs = Math.round(performance.now() - started);
+    return {
+      url: parsed.toString(),
+      reachable: false,
+      latencyMs,
+      error: err?.message || 'Connection failed',
+    };
+  }
+}
+
 export function probeOriginUrlTool(ctx: ToolContext): StructuredToolInterface {
   return tool(
-    async ({ url }: { url: string }) => {
-      let parsed: URL;
-      try {
-        parsed = new URL(url.trim());
-      } catch {
-        return fail('Invalid URL.');
+    async ({ urls }: { urls: string[] }) => {
+      const requested = Array.isArray(urls)
+        ? [...new Set(urls.map((u) => String(u).trim()).filter(Boolean))]
+        : [];
+
+      if (requested.length === 0) return fail('Provide at least one URL in urls.');
+      if (requested.length > MAX_BATCH_URLS) {
+        return fail(`Too many URLs requested (max ${MAX_BATCH_URLS}).`);
       }
 
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        return fail('Only http:// and https:// URLs are supported.');
-      }
-
-      const hostname = parsed.hostname.replace(/^\[|\]$/g, '');
-      if (net.isIP(hostname)) {
-        if (isBlockedIp(hostname)) {
-          return fail('Refusing to probe private, loopback, or reserved IP addresses.');
-        }
-      } else {
-        try {
-          const addresses = await dns.lookup(hostname, { all: true });
-          if (addresses.length === 0 || addresses.some((entry) => isBlockedIp(entry.address))) {
-            return fail('Hostname resolves to a private, loopback, or reserved IP address.');
-          }
-        } catch {
-          return fail(`DNS lookup failed for ${hostname}.`);
-        }
-      }
-
-      const started = performance.now();
-      try {
-        let res = await fetch(parsed.toString(), {
-          method: 'HEAD',
-          redirect: 'manual',
-          signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-        });
-        if (res.status === 405) {
-          res = await fetch(parsed.toString(), {
-            method: 'GET',
-            redirect: 'manual',
-            signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-          });
-          await res.body?.cancel();
-        }
-        const latencyMs = Math.round(performance.now() - started);
-        ctx.log.info(`probe_origin_url ${parsed.hostname} → ${res.status} (${latencyMs}ms)`);
-        return ok({
-          url: parsed.toString(),
-          reachable: true,
-          status: res.status,
-          statusText: res.statusText,
-          latencyMs,
-          redirectLocation: res.headers.get('location'),
-        });
-      } catch (err: any) {
-        const latencyMs = Math.round(performance.now() - started);
-        return ok({
-          url: parsed.toString(),
-          reachable: false,
-          latencyMs,
-          error: err?.message || 'Connection failed',
-        });
-      }
+      const results = await Promise.all(requested.map((u) => probeOne(ctx, u)));
+      return ok({ results });
     },
     {
       name: 'probe_origin_url',
-      description: 'Probe a public origin URL (http/https) to check reachability, HTTP status, redirect target, and response latency in ms before deploying or during RCA.',
+      description:
+        'Probe one or more public origin URLs (http/https) in parallel to check reachability, HTTP status, redirect target, and response latency in ms before deploying or during RCA.',
       verboseParsingErrors: true,
       schema: {
         type: 'object',
         properties: {
-          url: { type: 'string', description: 'Public http:// or https:// origin URL to probe' },
+          urls: {
+            type: 'array',
+            items: { type: 'string' },
+            description: `One or more public http:// or https:// origin URLs to probe in parallel (max ${MAX_BATCH_URLS}).`,
+          },
         },
-        required: ['url'],
+        required: ['urls'],
       },
     }
   );
