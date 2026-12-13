@@ -7,6 +7,8 @@ export interface JwtPayload {
   // Present only on the short-lived two-factor tokens, which must never authenticate a request.
   stage?: 'pending-2fa' | 'passkey-register';
   challenge?: string;
+  iat?: number;
+  exp?: number;
 }
 
 const JWT_EXPIRY = '24h';
