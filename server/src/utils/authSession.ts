@@ -70,14 +70,25 @@ export const toUserPayload = (user: IUser) => {
   };
 };
 
-export const issueSessionCookie = (res: AppResponse, user: IUser): void => {
+export const refreshSessionCookie = (
+  res: AppResponse,
+  payload: { userId: string; email?: string | null; firebaseUid?: string | null },
+): void => {
   const token = generateToken({
+    userId: payload.userId,
+    email: payload.email,
+    firebaseUid: payload.firebaseUid,
+  });
+
+  res.cookie('token', token, cookieOptions(SESSION_MAX_AGE));
+};
+
+export const issueSessionCookie = (res: AppResponse, user: IUser): void => {
+  refreshSessionCookie(res, {
     userId: user._id.toString(),
     email: user.email,
     firebaseUid: user.firebaseUid,
   });
-
-  res.cookie('token', token, cookieOptions(SESSION_MAX_AGE));
 };
 
 /**
