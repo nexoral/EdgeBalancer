@@ -35,6 +35,19 @@ export async function streamAiGeneration(
         options.preferredProvider && options.preferredProvider !== 'auto'
           ? options.preferredProvider
           : undefined,
+      clientContext:
+        typeof window !== 'undefined'
+          ? {
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              viewport: `${window.innerWidth}x${window.innerHeight}`,
+              path: window.location.pathname,
+              network: (navigator as any).connection?.effectiveType,
+              displayMode:
+                window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone
+                  ? 'PWA'
+                  : 'browser',
+            }
+          : undefined,
     }),
     signal: options.signal,
   });

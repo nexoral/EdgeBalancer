@@ -107,29 +107,84 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     const val = req.headers?.[name];
     return Array.isArray(val) ? val[0] : typeof val === 'string' ? val : undefined;
   };
-  const cfRay = header('cf-ray');
+  const clientCtx = req.body?.clientContext;
+  const tz =
+    header('cf-timezone') ||
+    (typeof clientCtx?.timezone === 'string' ? clientCtx.timezone.trim() : undefined);
+  let localTime: string | undefined;
+  if (tz) {
+    try {
+      localTime = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date());
+    } catch {
+      localTime = undefined;
+    }
+  }
+  const viewport =
+    typeof clientCtx?.viewport === 'string' && /^\d{2,5}x\d{2,5}$/.test(clientCtx.viewport)
+      ? clientCtx.viewport
+      : undefined;
+  const page =
+    typeof clientCtx?.path === 'string' && clientCtx.path.startsWith('/')
+      ? clientCtx.path
+      : undefined;
+  const network =
+    typeof clientCtx?.network === 'string' && /^(slow-2g|2g|3g|4g)$/.test(clientCtx.network)
+      ? clientCtx.network
+      : undefined;
+  const displayMode =
+    clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
+      ? clientCtx.displayMode
+      : undefined;
+
+  const ua = header('user-agent') || '';
+  const vpWidth = viewport ? Number(viewport.split('x')[0]) : NaN;
+  const deviceType =
+    header('sec-ch-ua-mobile') === '?1' || /mobi|iphone|android.*mobile/i.test(ua)
+      ? 'Mobile'
+      : /ipad|tablet|android(?!.*mobile)/i.test(ua)
+        ? 'Tablet'
+        : Number.isFinite(vpWidth)
+          ? vpWidth < 768
+            ? 'Mobile'
+            : vpWidth < 1024
+              ? 'Tablet'
+              : vpWidth <= 1536
+                ? 'Laptop'
+                : 'Desktop'
+          : 'Desktop';
+
   const environment = !conversationId
     ? ([
         ['timestamp', new Date().toISOString()],
-        ['method', req.method],
-        ['url', req.originalUrl],
+        ['local_time', localTime],
+        ['timezone', tz],
         ['protocol', header('x-forwarded-proto') || req.protocol],
-        ['host', header('host')],
+        ['http_version', req.raw?.httpVersion],
+        ['page', page],
+        ['viewport', viewport],
+        ['device_type', deviceType],
+        ['display_mode', displayMode],
+        ['network', network],
         ['origin', header('origin')],
         ['referer', header('referer')],
         ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
         ['country', header('cf-ipcountry')],
-        ['region', header('cf-region')],
+        ['continent', header('cf-ipcontinent')],
+        ['state', header('cf-region')],
+        ['region_code', header('cf-region-code')],
         ['city', header('cf-ipcity')],
-        ['timezone', header('cf-timezone')],
+        ['postal_code', header('cf-postal-code')],
+        ['latitude', header('cf-iplatitude')],
+        ['longitude', header('cf-iplongitude')],
         ['asn', header('cf-connecting-asn') || header('cf-asn')],
-        ['cf_ray', cfRay],
-        ['cf_colo', cfRay?.includes('-') ? cfRay.split('-')[1] : undefined],
-        ['user_agent', header('user-agent')],
+        ['user_agent', ua || undefined],
         ['accept_language', header('accept-language')],
         ['client_platform', header('sec-ch-ua-platform')],
         ['client_browser', header('sec-ch-ua')],
-        ['client_mobile', header('sec-ch-ua-mobile')],
       ] as Array<[string, string | undefined]>)
         .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0)
         .map(([k, v]) => `- ${k}: ${v.replace(/[\r\n<>]+/g, ' ').trim().slice(0, 240)}`)
