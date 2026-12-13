@@ -52,26 +52,9 @@ function formatModelName(model?: string | null): string {
 
 // ─── Detail Modal ──────────────────────────────────────────────────
 
-const runDetailCache = new Map<string, Promise<AiRunDetail> | AiRunDetail>();
-
 async function fetchRunDetail(runId: string): Promise<AiRunDetail> {
-  const cached = runDetailCache.get(runId);
-  if (cached) {
-    return cached;
-  }
-  const promise = (async () => {
-    try {
-      const res = await api.getAiRun(runId);
-      const data = res.data.run as AiRunDetail;
-      runDetailCache.set(runId, data);
-      return data;
-    } catch (err) {
-      runDetailCache.delete(runId);
-      throw err;
-    }
-  })();
-  runDetailCache.set(runId, promise);
-  return promise;
+  const res = await api.getAiRun(runId);
+  return res.data.run as AiRunDetail;
 }
 
 function AiRunDetailModal({
@@ -124,7 +107,15 @@ function AiRunDetailModal({
     if (baseTurns.length === 0 && run.prompt) {
       baseTurns.push({ role: 'user', content: run.prompt });
     }
-    sessionStorage.setItem('eb_resume_ai', JSON.stringify({ runId: run.runId, turns: baseTurns }));
+    sessionStorage.setItem(
+      'eb_resume_ai',
+      JSON.stringify({
+        runId: run.runId,
+        turns: baseTurns,
+        outcome: run.outcome,
+        finalModel: finalModel ?? null,
+      })
+    );
     onClose();
     router.push('/overview');
   };
