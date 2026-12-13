@@ -107,24 +107,23 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     const val = req.headers?.[name];
     return Array.isArray(val) ? val[0] : typeof val === 'string' ? val : undefined;
   };
-  const cfRay = header('cf-ray');
   const environment = !conversationId
     ? ([
         ['timestamp', new Date().toISOString()],
-        ['method', req.method],
-        ['url', req.originalUrl],
         ['protocol', header('x-forwarded-proto') || req.protocol],
-        ['host', header('host')],
         ['origin', header('origin')],
         ['referer', header('referer')],
         ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
         ['country', header('cf-ipcountry')],
-        ['region', header('cf-region')],
+        ['continent', header('cf-ipcontinent')],
+        ['state', header('cf-region')],
+        ['region_code', header('cf-region-code')],
         ['city', header('cf-ipcity')],
+        ['postal_code', header('cf-postal-code')],
+        ['latitude', header('cf-iplatitude')],
+        ['longitude', header('cf-iplongitude')],
         ['timezone', header('cf-timezone')],
         ['asn', header('cf-connecting-asn') || header('cf-asn')],
-        ['cf_ray', cfRay],
-        ['cf_colo', cfRay?.includes('-') ? cfRay.split('-')[1] : undefined],
         ['user_agent', header('user-agent')],
         ['accept_language', header('accept-language')],
         ['client_platform', header('sec-ch-ua-platform')],
