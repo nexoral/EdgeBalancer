@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edgebalancer-v1';
+const CACHE_NAME = 'edgebalancer-v2';
 const OFFLINE_URL = '/offline';
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
@@ -42,12 +42,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.startsWith('/icons/') ||
-    url.pathname === '/icon.svg';
-
-  if (isStaticAsset) {
+  if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
@@ -58,6 +53,25 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         });
+      })
+    );
+    return;
+  }
+
+  // Un-hashed assets use stale-while-revalidate so updates land without manual cache bumps.
+  if (url.pathname.startsWith('/icons/') || url.pathname === '/icon.svg') {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
       })
     );
   }

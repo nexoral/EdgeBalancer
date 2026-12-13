@@ -49,6 +49,6 @@ describe('PWA configuration', () => {
 
     render(<ServiceWorkerRegister />);
 
-    expect(registerMock).toHaveBeenCalledWith('/sw.js', { scope: '/' });
+    expect(registerMock).toHaveBeenCalledWith('/sw.js', { scope: '/', updateViaCache: 'none' });
   });
 });
