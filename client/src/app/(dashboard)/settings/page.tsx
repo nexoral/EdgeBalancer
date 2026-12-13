@@ -94,20 +94,40 @@ export default function SettingsPage() {
                 }}
               >
                 <div className="feature-card" style={{ padding: '14px 16px' }}>
-                  <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>CLOUDFLARE INTEGRATION</div>
+                  <div className="kicker" style={{ fontSize: 10, marginBottom: 6 }}>SIGN-IN PROVIDER</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {user.authProvider === 'github' ? (
+                      <GithubMark />
+                    ) : user.authProvider === 'google' ? (
+                      <GoogleG />
+                    ) : (
+                      <span
+                        style={{
+                          width: 7,
+                          height: 7,
+                          borderRadius: '50%',
+                          background: 'var(--accent)',
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
                     <span
                       style={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: '50%',
-                        background: cfReady ? CF_ORANGE : 'var(--text-3)',
-                        boxShadow: cfReady ? `0 0 8px ${CF_ORANGE}` : undefined,
-                        flexShrink: 0,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color:
+                          user.authProvider === 'google'
+                            ? '#4285F4'
+                            : user.authProvider === 'github'
+                              ? 'var(--text)'
+                              : 'var(--text-3)',
                       }}
-                    />
-                    <span style={{ fontSize: 13, fontWeight: 600, color: cfReady ? 'var(--text)' : 'var(--text-3)' }}>
-                      {cfReady ? (isOAuth ? 'Connected via OAuth' : 'Connected via API Token') : 'Not Connected'}
+                    >
+                      {user.authProvider === 'github'
+                        ? 'Signed in via GitHub'
+                        : user.authProvider === 'google'
+                          ? 'Signed in via Google'
+                          : 'Connected via OAuth'}
                     </span>
                   </div>
                 </div>
@@ -168,103 +188,12 @@ export default function SettingsPage() {
 
               {/* Main Settings Grid */}
               <div className="settings-grid">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-                  <CloudflareTab user={user} refreshUser={refreshUser} />
-                  <AuthProviderCard user={user} />
-                </div>
+                <CloudflareTab user={user} refreshUser={refreshUser} />
                 <TwoFactorSection user={user} refreshUser={refreshUser} />
               </div>
             </div>
           </main>
     </MotionConfig>
-  );
-}
-
-function AuthProviderCard({ user }: { user: any }) {
-  const isGithub = user.authProvider === 'github';
-  const isGoogle = user.authProvider === 'google';
-  const brandColor = isGithub ? '#24292F' : isGoogle ? '#4285F4' : 'var(--accent)';
-  const brandBg = isGithub
-    ? 'rgba(36, 41, 47, 0.08)'
-    : isGoogle
-      ? 'rgba(66, 133, 244, 0.09)'
-      : 'var(--bg-2)';
-  const brandBorder = isGithub
-    ? 'rgba(36, 41, 47, 0.22)'
-    : isGoogle
-      ? 'rgba(66, 133, 244, 0.28)'
-      : 'var(--line)';
-  const providerLabel = isGithub ? 'GitHub' : isGoogle ? 'Google' : 'OAuth';
-  const consentDate = user.dpdpConsentAt
-    ? new Date(user.dpdpConsentAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-    : null;
-
-  return (
-    <div
-      className="feature-card"
-      style={{
-        padding: '20px 22px',
-        border: `1px solid ${brandBorder}`,
-        borderTop: `3px solid ${brandColor}`,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-        <div
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 10,
-            background: brandBg,
-            border: `1px solid ${brandBorder}`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            color: brandColor,
-          }}
-        >
-          {isGithub ? <GithubMark /> : isGoogle ? <GoogleG /> : <Icons.Shield size={18} />}
-        </div>
-        <div style={{ minWidth: 0 }}>
-          <div className="kicker" style={{ fontSize: 10, color: brandColor, marginBottom: 2 }}>
-            SIGN-IN PROVIDER
-          </div>
-          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>
-            {providerLabel} OAuth
-          </div>
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '12px 14px',
-          borderRadius: 'var(--radius-lg)',
-          background: brandBg,
-          border: `1px solid ${brandBorder}`,
-          marginBottom: 12,
-        }}
-      >
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)', flexShrink: 0 }} />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
-            Signed in with {providerLabel}
-          </div>
-          <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {user.email || `@${user.username}`}
-          </div>
-        </div>
-      </div>
-
-      <div className="mono" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, color: 'var(--text-3)' }}>
-        <span>@{user.username}</span>
-        {consentDate && (
-          <span>DPDP {user.dpdpConsentVersion || 'accepted'} · {consentDate}</span>
-        )}
-      </div>
-    </div>
   );
 }
 
