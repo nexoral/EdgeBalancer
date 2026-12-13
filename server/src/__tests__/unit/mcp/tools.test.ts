@@ -7,7 +7,7 @@ import { assertHostnameAvailable, toHostname } from '../../../modules/loadbalanc
 import { getUserPlan } from '../../../modules/payment/services/subscription.service';
 import { fetchWorkerAnalytics } from '../../../modules/loadbalancer/services/analytics.service';
 import { LoadBalancer } from '../../../models/LoadBalancer';
-import { getRedisClient } from '../../../utils/redisClient';
+import * as redisClientModule from '../../../utils/redisClient';
 
 jest.mock('../../../services/credentialsService');
 jest.mock('../../../services/cloudflareClient');
@@ -16,7 +16,6 @@ jest.mock('../../../modules/loadbalancer/services/hostname.service');
 jest.mock('../../../modules/payment/services/subscription.service');
 jest.mock('../../../modules/loadbalancer/services/analytics.service');
 jest.mock('../../../models/LoadBalancer');
-jest.mock('../../../utils/redisClient');
 
 type Handler = (args: any) => Promise<{ content: Array<{ type: string; text: string }> }>;
 
@@ -121,7 +120,7 @@ describe('MCP batched tools', () => {
 
     const redisGet = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(JSON.stringify({ requests: 99 }));
     const redisSet = jest.fn().mockResolvedValue('OK');
-    (getRedisClient as jest.Mock).mockResolvedValue({ get: redisGet, set: redisSet });
+    jest.spyOn(redisClientModule, 'getRedisClient').mockResolvedValue({ get: redisGet, set: redisSet } as any);
     (getUserPlan as jest.Mock).mockResolvedValue({ plan: 'pro' });
     (LoadBalancer.findById as jest.Mock).mockResolvedValue({
       _id: 'lb-1',
