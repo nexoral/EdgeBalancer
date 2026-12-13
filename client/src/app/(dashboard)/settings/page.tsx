@@ -127,7 +127,7 @@ export default function SettingsPage() {
                         ? 'Signed in via GitHub'
                         : user.authProvider === 'google'
                           ? 'Signed in via Google'
-                          : 'Connected via OAuth'}
+                          : 'Re-login to show provider'}
                     </span>
                   </div>
                 </div>
@@ -1223,15 +1223,17 @@ function CloudflareTab({ user, refreshUser }: any) {
           gap: 10,
         }}
       >
-        <div style={{ padding: '10px 12px', borderRadius: 'var(--radius)', background: 'var(--bg-2)', border: '1px solid var(--line)' }}>
-          <div className="kicker" style={{ fontSize: 9.5, marginBottom: 4 }}>REQUIRED CLOUDFLARE PERMISSIONS</div>
-          <div className="mono" style={{ fontSize: 11.5, color: 'var(--accent)', lineHeight: 1.5 }}>
-            {permissionSummary()}
+        {!isOAuth && (
+          <div style={{ padding: '10px 12px', borderRadius: 'var(--radius)', background: 'var(--bg-2)', border: '1px solid var(--line)' }}>
+            <div className="kicker" style={{ fontSize: 9.5, marginBottom: 4 }}>REQUIRED CLOUDFLARE PERMISSIONS</div>
+            <div className="mono" style={{ fontSize: 11.5, color: 'var(--accent)', lineHeight: 1.5 }}>
+              {permissionSummary()}
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 4 }}>
+              In Cloudflare: <strong style={{ fontWeight: 500, color: 'var(--text-2)' }}>Account API tokens → Create a token → Start from scratch (Custom)</strong>. Used for deploying Worker scripts, attaching custom domains/routes, and auto-creating DNS A records for raw-IP origins.
+            </div>
           </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 4 }}>
-            Used for deploying Worker scripts, attaching custom domains/routes, and auto-creating DNS A records for raw-IP origins.
-          </div>
-        </div>
+        )}
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', fontSize: 11.5, color: 'var(--text-3)' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>

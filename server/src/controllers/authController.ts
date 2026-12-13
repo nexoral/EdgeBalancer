@@ -29,7 +29,7 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
 };
 
 const USER_ME_SELECT =
-  'name email phoneNumber username cloudflareAccountId cloudflareApiToken cloudflareOAuthConnected totpDevices._id totpDevices.name totpDevices.confirmed totpDevices.createdAt passkeys._id passkeys.name passkeys.createdAt preferredSecondFactor paymentId hasEverSubscribed dpdpConsentAt dpdpConsentVersion';
+  'name email phoneNumber username authProvider cloudflareAccountId cloudflareApiToken cloudflareOAuthConnected totpDevices._id totpDevices.name totpDevices.confirmed totpDevices.createdAt passkeys._id passkeys.name passkeys.createdAt preferredSecondFactor paymentId hasEverSubscribed dpdpConsentAt dpdpConsentVersion';
 
 export const getCurrentUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
