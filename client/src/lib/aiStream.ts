@@ -42,8 +42,6 @@ export async function streamAiGeneration(
               viewport: `${window.innerWidth}x${window.innerHeight}`,
               path: window.location.pathname,
               network: (navigator as any).connection?.effectiveType,
-              downlinkMbps: (navigator as any).connection?.downlink,
-              saveData: (navigator as any).connection?.saveData,
               displayMode:
                 window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone
                   ? 'PWA'

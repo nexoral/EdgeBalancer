@@ -58,6 +58,26 @@ const formatNetworkSpeed = (network?: string): string | undefined => {
   return undefined;
 };
 
+const CONTINENT_NAMES: Record<string, string> = {
+  AF: 'Africa',
+  AN: 'Antarctica',
+  AS: 'Asia',
+  EU: 'Europe',
+  NA: 'North America',
+  OC: 'Oceania',
+  SA: 'South America',
+};
+
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+const formatCountry = (code?: string): string | undefined => {
+  if (!code) return undefined;
+  try {
+    return countryNames.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+};
+
 export function buildRequestEnvironment(req: Request): string {
   const clientCtx = req.body?.clientContext;
   const tz =
@@ -76,17 +96,6 @@ export function buildRequestEnvironment(req: Request): string {
   const network =
     typeof clientCtx?.network === 'string' && /^(slow-2g|2g|3g|4g)$/.test(clientCtx.network)
       ? clientCtx.network
-      : undefined;
-  const downlink =
-    typeof clientCtx?.downlinkMbps === 'number' &&
-    Number.isFinite(clientCtx.downlinkMbps) &&
-    clientCtx.downlinkMbps > 0 &&
-    clientCtx.downlinkMbps <= 10000
-      ? `${clientCtx.downlinkMbps} Mbps`
-      : undefined;
-  const dataSaver =
-    typeof clientCtx?.saveData === 'boolean'
-      ? (clientCtx.saveData ? 'On' : 'Off')
       : undefined;
   const displayMode =
     clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
@@ -116,15 +125,13 @@ export function buildRequestEnvironment(req: Request): string {
     ['Device', detectDeviceType(ua, getHeader(req, 'sec-ch-ua-mobile'), viewport)],
     ['App mode', displayMode === 'PWA' ? 'Installed app' : displayMode === 'browser' ? 'Web browser' : undefined],
     ['Internet speed', formatNetworkSpeed(network)],
-    ['Estimated download speed', downlink],
-    ['Data saver', dataSaver],
     ['Request delay', requestLatency],
     ['Browser', detectBrowser(ua)],
     ['Operating system', detectOs(ua, getHeader(req, 'sec-ch-ua-platform'))],
     ['Language', language],
     ['IP address', getHeader(req, 'cf-connecting-ipv6') || getHeader(req, 'cf-connecting-ip') || getHeader(req, 'true-client-ip') || getHeader(req, 'x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
-    ['Country', getHeader(req, 'cf-ipcountry')],
-    ['Continent', getHeader(req, 'cf-ipcontinent')],
+    ['Country', formatCountry(getHeader(req, 'cf-ipcountry'))],
+    ['Continent', (() => { const c = getHeader(req, 'cf-ipcontinent')?.toUpperCase(); return c ? (CONTINENT_NAMES[c] ?? c) : undefined; })()],
     ['State', getHeader(req, 'cf-region')],
     ['City', getHeader(req, 'cf-ipcity')],
     ['Postal code', getHeader(req, 'cf-postal-code')],
