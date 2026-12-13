@@ -12,6 +12,7 @@ export interface User {
   email?: string | null;
   phoneNumber?: string | null;
   username: string;
+  authProvider?: 'google' | 'github' | null;
   hasCloudflareCredentials: boolean;
   cloudflareOAuthConnected?: boolean;
   cloudflareAccountId?: string; // masked

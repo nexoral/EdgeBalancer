@@ -91,6 +91,13 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
     }
 
     const claimedEmail = email ? email.toLowerCase() : null;
+    const rawSignInProvider = (decodedToken as any)?.firebase?.sign_in_provider;
+    const authProvider: 'google' | 'github' | null =
+      rawSignInProvider === 'github.com'
+        ? 'github'
+        : rawSignInProvider === 'google.com'
+          ? 'google'
+          : null;
 
     // 2. Find or create user
     let user = claimedEmail
@@ -108,6 +115,7 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
           email: claimedEmail,
           username,
           firebaseUid: uid,
+          ...(authProvider ? { authProvider } : {}),
           ...(rawConsentVersion ? { dpdpConsentAt: new Date(), dpdpConsentVersion: rawConsentVersion } : {}),
         });
       } catch (error: any) {
@@ -123,6 +131,11 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
       // Sync firebaseUid if not already set (e.g., if user registered with email previously)
       if (!user.firebaseUid) {
         user.firebaseUid = uid;
+        changed = true;
+      }
+
+      if (authProvider && user.authProvider !== authProvider) {
+        user.authProvider = authProvider;
         changed = true;
       }
 

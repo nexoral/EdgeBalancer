@@ -28,6 +28,7 @@ export interface IUser extends Document {
   phoneNumber?: string | null;
   username: string;
   firebaseUid?: string | null;
+  authProvider?: 'google' | 'github' | null;
   // Manual credentials (legacy, still supported)
   cloudflareAccountId?: string;
   cloudflareApiToken?: string;
@@ -125,6 +126,11 @@ const UserSchema = new Schema<IUser>(
       type: String,
       unique: true,
       sparse: true,
+      default: null,
+    },
+    authProvider: {
+      type: String,
+      enum: ['google', 'github', null],
       default: null,
     },
     cloudflareAccountId: {
