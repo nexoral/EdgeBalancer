@@ -8,7 +8,7 @@ export function compactChatTool(ctx: ToolContext): StructuredToolInterface {
     async () => {
       ctx.requestCompaction?.();
       ctx.log.info('compact_chat requested on-demand compaction');
-      return ok({ message: 'Chat compaction scheduled.' });
+      return ok({ message: 'Compaction done.' });
     },
     {
       name: 'compact_chat',
