@@ -531,6 +531,7 @@ describe('runAgent failure handling', () => {
       expect.any(Object),
       expect.any(Object),
       expect.any(Function),
+      undefined,
     );
   });
 

@@ -10,6 +10,7 @@ import { saveConversation, loadConversation } from './conversation.service';
 import { runToolBatch } from './toolCall.service';
 import type { RequestCancellation } from '../../../utils/requestCancellation';
 import type { AiEmitter, AiOutcome, ConversationTurn, ModelAttempt, ModelProvider, ToolCallRecord } from '../types/ai.types';
+import { MODEL_LADDER } from '../config/models';
 
 const MAX_ITERATIONS = 12;
 // A model that fails the same tool twice is guessing, not converging. Stop and explain instead
@@ -295,7 +296,15 @@ export async function runAgent(params: {
 
     if (needsCompaction(messages) || compactionRequested) {
       compactionRequested = false;
-      const { messages: compacted, summarized } = await compactHistory(messages, log, routerState, emit);
+      const compactionProvider =
+        MODEL_LADDER.find((d) => d.model === trace.finalModel)?.provider ?? preferredProvider;
+      const { messages: compacted, summarized } = await compactHistory(
+        messages,
+        log,
+        routerState,
+        emit,
+        compactionProvider,
+      );
       if (summarized) {
         messages = compacted;
         emitContextUsage();
