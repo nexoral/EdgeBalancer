@@ -10,6 +10,7 @@ import { Topbar } from '@/components/dashboard/Sidebar';
 import { DashboardContentSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { Icons } from '@/components/shared/Icons';
 import { OtpInput } from '@/components/auth/OtpInput';
+import { GoogleG, GithubMark } from '@/components/auth/AuthLayout';
 import toast from 'react-hot-toast';
 import { permissionSummary } from '@/lib/cloudflarePermissions';
 import { ConfirmModal } from '@/components/ui/Modal';
@@ -160,21 +161,110 @@ export default function SettingsPage() {
                     </Link>
                   </div>
                   <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    @{user.username}
-                    {user.authProvider ? ` · ${user.authProvider === 'github' ? 'GitHub' : 'Google'}` : ''}
-                    {planExpiryFormatted ? ` · Renews ${planExpiryFormatted}` : ''}
+                    @{user.username}{planExpiryFormatted ? ` · Renews ${planExpiryFormatted}` : ''}
                   </div>
                 </div>
               </motion.div>
 
               {/* Main Settings Grid */}
               <div className="settings-grid">
-                <CloudflareTab user={user} refreshUser={refreshUser} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+                  <CloudflareTab user={user} refreshUser={refreshUser} />
+                  <AuthProviderCard user={user} />
+                </div>
                 <TwoFactorSection user={user} refreshUser={refreshUser} />
               </div>
             </div>
           </main>
     </MotionConfig>
+  );
+}
+
+function AuthProviderCard({ user }: { user: any }) {
+  const isGithub = user.authProvider === 'github';
+  const isGoogle = user.authProvider === 'google';
+  const brandColor = isGithub ? '#24292F' : isGoogle ? '#4285F4' : 'var(--accent)';
+  const brandBg = isGithub
+    ? 'rgba(36, 41, 47, 0.08)'
+    : isGoogle
+      ? 'rgba(66, 133, 244, 0.09)'
+      : 'var(--bg-2)';
+  const brandBorder = isGithub
+    ? 'rgba(36, 41, 47, 0.22)'
+    : isGoogle
+      ? 'rgba(66, 133, 244, 0.28)'
+      : 'var(--line)';
+  const providerLabel = isGithub ? 'GitHub' : isGoogle ? 'Google' : 'OAuth';
+  const consentDate = user.dpdpConsentAt
+    ? new Date(user.dpdpConsentAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    : null;
+
+  return (
+    <div
+      className="feature-card"
+      style={{
+        padding: '20px 22px',
+        border: `1px solid ${brandBorder}`,
+        borderTop: `3px solid ${brandColor}`,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 10,
+            background: brandBg,
+            border: `1px solid ${brandBorder}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            color: brandColor,
+          }}
+        >
+          {isGithub ? <GithubMark /> : isGoogle ? <GoogleG /> : <Icons.Shield size={18} />}
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <div className="kicker" style={{ fontSize: 10, color: brandColor, marginBottom: 2 }}>
+            SIGN-IN PROVIDER
+          </div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>
+            {providerLabel} OAuth
+          </div>
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '12px 14px',
+          borderRadius: 'var(--radius-lg)',
+          background: brandBg,
+          border: `1px solid ${brandBorder}`,
+          marginBottom: 12,
+        }}
+      >
+        <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)', flexShrink: 0 }} />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+            Signed in with {providerLabel}
+          </div>
+          <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {user.email || `@${user.username}`}
+          </div>
+        </div>
+      </div>
+
+      <div className="mono" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, color: 'var(--text-3)' }}>
+        <span>@{user.username}</span>
+        {consentDate && (
+          <span>DPDP {user.dpdpConsentVersion || 'accepted'} · {consentDate}</span>
+        )}
+      </div>
+    </div>
   );
 }
 
