@@ -5,6 +5,7 @@ import { getHealthStatusTool } from './get-health-status.tool';
 import { restartOriginHealthTool } from './restart-origin-health.tool';
 import { checkOriginUrlTool } from './check-origin-url.tool';
 import { checkCloudflareStatusTool } from './check-cloudflare-status.tool';
+import { lookupIpInfoTool } from './ip-lookup.tool';
 
 export function collectDiagnosticsTools(ctx: ToolContext): StructuredToolInterface[] {
   return [
@@ -13,5 +14,6 @@ export function collectDiagnosticsTools(ctx: ToolContext): StructuredToolInterfa
     restartOriginHealthTool(ctx),
     checkOriginUrlTool(ctx),
     checkCloudflareStatusTool(ctx),
+    lookupIpInfoTool(ctx),
   ];
 }

@@ -73,6 +73,7 @@ const MCP_READ_TOOLS = [
   'get_health_status',
   'check_origin_url',
   'check_cloudflare_status',
+  'lookup_ip_info',
   'get_user_details',
   'get_current_plan',
   'list_sessions',
@@ -150,7 +151,7 @@ export default function DevelopersPage() {
             <a href="/openapi.json" className="btn btn-primary btn-sm">OpenAPI 3.1 Spec (JSON)</a>
             <a href="/llms.txt" className="btn btn-ghost btn-sm">llms.txt</a>
             <a href="/llms-full.txt" className="btn btn-ghost btn-sm">llms-full.txt</a>
-            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (31 tools) ↓</a>
+            <a href="#mcp" className="btn btn-ghost btn-sm">MCP Server (32 tools) ↓</a>
           </div>
         </section>
 
@@ -281,7 +282,7 @@ export default function DevelopersPage() {
         <section id="mcp" className="border-t border-[var(--line)] px-6 sm:px-10 lg:px-16 xl:px-20 py-16 scroll-mt-20">
           <div className="mb-10">
             <div className="kicker mb-2">// model context protocol</div>
-            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">MCP Server (31 Tools)</h2>
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">MCP Server (32 Tools)</h2>
             <p className="mt-3 text-sm sm:text-base text-[var(--text-2)] max-w-3xl leading-relaxed">
               Connect AI coding assistants to <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-[var(--bg-2)] text-[var(--green)]">https://apiedge.nexoral.in/mcp</code>.
               Secured with OAuth 2.0 + PKCE and Dynamic Client Registration.
@@ -309,7 +310,7 @@ export default function DevelopersPage() {
             </div>
           </div>
 
-          {/* 31 Tools Breakdown */}
+          {/* 32 Tools Breakdown */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
             <div className="feature-card p-6">
               <div className="flex items-center justify-between mb-4">

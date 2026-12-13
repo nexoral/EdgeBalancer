@@ -16,6 +16,7 @@ import { CloudflareClient } from '../../services/cloudflareClient';
 import { buildHealthSummary, getSchedulerForLb } from '../../modules/healthcheck/services/scheduler.service';
 import { enqueueImmediateHealthCheck } from '../../modules/healthcheck/services/queue.service';
 import { isBlockedIp } from '../../modules/ai/services/tools/diagnostics/check-origin-url.tool';
+import { lookupIpInfo } from '../../modules/ai/services/tools/diagnostics/ip-lookup.tool';
 
 const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] });
 
@@ -261,6 +262,18 @@ export function registerDiagnosticsTools(server: McpServer, user: McpUserContext
         authMethod: doc?.cloudflareOAuthConnected ? 'oauth' : 'api_token',
         permissions: { workersScripts, zoneRead, dnsEdit },
       });
+    },
+  );
+
+  server.registerTool(
+    'lookup_ip_info',
+    {
+      description: 'Look up geolocation, timezone, ISP, and ASN details for one or more public IP addresses in parallel (max 3) with automatic provider fallback.',
+      inputSchema: { ips: z.array(z.string()).min(1).max(3) },
+    },
+    async ({ ips }) => {
+      const res = await lookupIpInfo({ ips });
+      return text(res.ok ? { results: res.results } : { error: res.error });
     },
   );
 }

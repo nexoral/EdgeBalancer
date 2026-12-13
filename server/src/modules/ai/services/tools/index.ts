@@ -54,7 +54,7 @@ export const TOOL_GROUPS = [
     category: 'Diagnostics',
     tools: [
       'get_analytics', 'get_health_status', 'restart_origin_health',
-      'check_origin_url', 'check_cloudflare_status',
+      'check_origin_url', 'check_cloudflare_status', 'lookup_ip_info',
     ],
   },
   { category: 'Utility', tools: ['compact_chat', 'count_tokens'] },
