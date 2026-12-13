@@ -83,8 +83,10 @@ function AiRunDetailModal({
   finalModel?: string | null;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const [run, setRun] = useState<AiRunDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,6 +102,38 @@ function AiRunDetailModal({
     })();
     return () => { cancelled = true; };
   }, [runId]);
+
+  useEffect(() => {
+    if (!run?.resumable || !run?.resumableUntil) {
+      setSecondsLeft(0);
+      return;
+    }
+    const target = new Date(run.resumableUntil).getTime();
+    const tick = () => setSecondsLeft(Math.max(0, Math.floor((target - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [run?.resumable, run?.resumableUntil]);
+
+  const handleResume = () => {
+    if (!run?.runId || secondsLeft <= 0) return;
+    const baseTurns = [...(run.turns || [])];
+    if (run.finalMessage && baseTurns[baseTurns.length - 1]?.role !== 'assistant') {
+      baseTurns.push({ role: 'assistant', content: run.finalMessage });
+    }
+    if (baseTurns.length === 0 && run.prompt) {
+      baseTurns.push({ role: 'user', content: run.prompt });
+    }
+    sessionStorage.setItem('eb_resume_ai', JSON.stringify({ runId: run.runId, turns: baseTurns }));
+    onClose();
+    router.push('/overview');
+  };
+
+  const formatTimeLeft = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  };
 
   const formattedModel = formatModelName(finalModel);
   const isSuccess = run?.outcome === 'success';
@@ -205,6 +239,36 @@ function AiRunDetailModal({
                 <span style={{ color: 'var(--text-2)', fontWeight: 500 }}>{formatDuration(run.durationMs)}</span>
               </div>
             </motion.div>
+
+            {/* Live Resume Bar (only while Redis conversation key exists) */}
+            {run.resumable && run.runId && secondsLeft > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-lg)',
+                  background: 'rgba(0, 113, 227, 0.08)',
+                  border: '1px solid rgba(0, 113, 227, 0.22)',
+                }}
+              >
+                <div className="mono" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-2)' }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)', flexShrink: 0 }} />
+                  <span>Session expires in <strong style={{ color: 'var(--text)' }}>{formatTimeLeft(secondsLeft)}</strong></span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={handleResume}
+                >
+                  <span>Resume</span>
+                  <Icons.Arrow size={13} />
+                </button>
+              </div>
+            )}
 
             {/* Expandable Tool Calls Timeline (real tool names) */}
             {run.toolCalls && run.toolCalls.length > 0 && (

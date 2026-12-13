@@ -73,6 +73,22 @@ export default function OverviewPage() {
     if (user) fetchLoadBalancers();
   }, [user]);
 
+  useEffect(() => {
+    if (!user?.isPro || typeof window === 'undefined') return;
+    const raw = sessionStorage.getItem('eb_resume_ai');
+    if (!raw) return;
+    sessionStorage.removeItem('eb_resume_ai');
+    try {
+      const parsed = JSON.parse(raw) as { runId?: string; turns?: ConversationTurn[] };
+      if (!parsed.runId || !Array.isArray(parsed.turns) || parsed.turns.length === 0) return;
+      aiConversationRef.current = parsed.runId;
+      setAiMessages(parsed.turns);
+      setAiRun({ ...initialAiRunState, phase: 'done' });
+    } catch {
+      // Ignore malformed resume payload
+    }
+  }, [user?.isPro]);
+
   /**
    * One SSE call of the agent session. `history` is everything said before `prompt` — the server
    * appends the prompt as the newest user message, so clarification round-trips resume with full
