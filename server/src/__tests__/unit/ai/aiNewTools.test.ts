@@ -139,12 +139,46 @@ describe('new AI agent tools', () => {
     }));
 
     const t = listDnsRecordsTool(createCtx());
-    const res = JSON.parse(await t.invoke({ zoneId: 'z1', name: 'api.example.com' }));
+    const res = JSON.parse(await t.invoke({ zoneIds: ['z1'], name: 'api.example.com' }));
 
     expect(res.ok).toBe(true);
-    expect(res.data.records).toHaveLength(1);
-    expect(res.data.customDomains).toHaveLength(1);
-    expect(res.data.workerRoutes).toHaveLength(1);
+    expect(res.data.results).toHaveLength(1);
+    expect(res.data.results[0].records).toHaveLength(1);
+    expect(res.data.results[0].customDomains).toHaveLength(1);
+    expect(res.data.results[0].workerRoutes).toHaveLength(1);
+  });
+
+  it('list_dns_records batches zoneIds in parallel and calls getWorkerDomains once', async () => {
+    (getCloudflareCredentials as jest.Mock).mockResolvedValue({
+      accountId: 'acc-1',
+      apiToken: 'tok-1',
+    });
+    const getDnsRecords = jest.fn(async (zoneId: string) => [
+      { id: `r-${zoneId}`, type: 'A', name: `${zoneId}.example.com`, content: '1.2.3.4', proxied: false, ttl: 1 },
+    ]);
+    const getWorkerDomains = jest.fn(async () => [
+      { id: 'd1', zone_id: 'z1', hostname: 'z1.example.com', service: 'lb1', environment: 'production' },
+      { id: 'd2', zone_id: 'z2', hostname: 'z2.example.com', service: 'lb2', environment: 'production' },
+    ]);
+    const getWorkerRoutes = jest.fn(async () => []);
+
+    (CloudflareClient as jest.Mock).mockImplementation(() => ({
+      getDnsRecords,
+      getWorkerDomains,
+      getWorkerRoutes,
+    }));
+
+    const t = listDnsRecordsTool(createCtx());
+    const res = JSON.parse(await t.invoke({ zoneIds: ['z1', 'z2', 'z1'], type: 'A' }));
+
+    expect(res.ok).toBe(true);
+    expect(getWorkerDomains).toHaveBeenCalledTimes(1);
+    expect(getDnsRecords).toHaveBeenCalledTimes(2);
+    expect(res.data.results).toHaveLength(2);
+    expect(res.data.results[0].zoneId).toBe('z1');
+    expect(res.data.results[0].customDomains).toHaveLength(1);
+    expect(res.data.results[1].zoneId).toBe('z2');
+    expect(res.data.results[1].customDomains).toHaveLength(1);
   });
 
   it('diff_sessions compares metadata and script content', async () => {
