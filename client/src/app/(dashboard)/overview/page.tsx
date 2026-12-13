@@ -79,11 +79,21 @@ export default function OverviewPage() {
     if (!raw) return;
     sessionStorage.removeItem('eb_resume_ai');
     try {
-      const parsed = JSON.parse(raw) as { runId?: string; turns?: ConversationTurn[] };
+      const parsed = JSON.parse(raw) as {
+        runId?: string;
+        turns?: ConversationTurn[];
+        outcome?: 'success' | 'failure';
+        finalModel?: string | null;
+      };
       if (!parsed.runId || !Array.isArray(parsed.turns) || parsed.turns.length === 0) return;
       aiConversationRef.current = parsed.runId;
       setAiMessages(parsed.turns);
-      setAiRun({ ...initialAiRunState, phase: 'done' });
+      setAiRun({
+        ...initialAiRunState,
+        phase: 'done',
+        outcome: parsed.outcome ?? 'success',
+        activeModel: parsed.finalModel ?? null,
+      });
     } catch {
       // Ignore malformed resume payload
     }
