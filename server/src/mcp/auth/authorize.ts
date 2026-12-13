@@ -254,7 +254,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
 
         <div class="section-gap">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h2 style="margin-bottom:0;">Capabilities Covered (31 Tools)</h2>
+            <h2 style="margin-bottom:0;">Capabilities Covered (32 Tools)</h2>
             <div style="display:flex;gap:6px;">
               <span class="chip read mono">green = read (19)</span>
               <span class="chip write mono">blue = write (12)</span>
@@ -305,6 +305,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
                 <span class="chip read">get_health_status</span>
                 <span class="chip read">check_origin_url</span>
                 <span class="chip read">check_cloudflare_status</span>
+                <span class="chip read">lookup_ip_info</span>
                 <span class="chip write">restart_origin_health</span>
               </div>
             </div>

@@ -44,6 +44,7 @@ const TOOL_LABELS: Record<string, string> = {
   list_dns_records: 'Peeking into your zone DNS records',
   check_origin_url: 'Checking your origin to see if it is awake',
   check_cloudflare_status: 'Double-checking your Cloudflare passes',
+  lookup_ip_info: 'Looking up IP address details',
 };
 
 const labelFor = (tool: string) => TOOL_LABELS[tool] ?? tool.replace(/_/g, ' ');

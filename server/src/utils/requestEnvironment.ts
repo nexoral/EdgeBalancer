@@ -122,7 +122,7 @@ export function buildRequestEnvironment(req: Request): string {
     ['Browser', detectBrowser(ua)],
     ['Operating system', detectOs(ua, getHeader(req, 'sec-ch-ua-platform'))],
     ['Language', language],
-    ['IP address', getHeader(req, 'cf-connecting-ip') || getHeader(req, 'true-client-ip') || getHeader(req, 'x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
+    ['IP address', getHeader(req, 'cf-connecting-ipv6') || getHeader(req, 'cf-connecting-ip') || getHeader(req, 'true-client-ip') || getHeader(req, 'x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
     ['Country', getHeader(req, 'cf-ipcountry')],
     ['Continent', getHeader(req, 'cf-ipcontinent')],
     ['State', getHeader(req, 'cf-region')],
