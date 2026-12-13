@@ -131,6 +131,14 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
     typeof clientCtx?.path === 'string' && clientCtx.path.startsWith('/')
       ? clientCtx.path
       : undefined;
+  const network =
+    typeof clientCtx?.network === 'string' && /^(slow-2g|2g|3g|4g)$/.test(clientCtx.network)
+      ? clientCtx.network
+      : undefined;
+  const displayMode =
+    clientCtx?.displayMode === 'PWA' || clientCtx?.displayMode === 'browser'
+      ? clientCtx.displayMode
+      : undefined;
 
   const ua = header('user-agent') || '';
   const vpWidth = viewport ? Number(viewport.split('x')[0]) : NaN;
@@ -159,6 +167,8 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
         ['page', page],
         ['viewport', viewport],
         ['device_type', deviceType],
+        ['display_mode', displayMode],
+        ['network', network],
         ['origin', header('origin')],
         ['referer', header('referer')],
         ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],

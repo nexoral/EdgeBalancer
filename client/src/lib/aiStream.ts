@@ -41,6 +41,11 @@ export async function streamAiGeneration(
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
               viewport: `${window.innerWidth}x${window.innerHeight}`,
               path: window.location.pathname,
+              network: (navigator as any).connection?.effectiveType,
+              displayMode:
+                window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone
+                  ? 'PWA'
+                  : 'browser',
             }
           : undefined,
     }),
