@@ -2,10 +2,11 @@ import { tool } from '@langchain/core/tools';
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import { CloudflareClient } from '../../../../../services/cloudflareClient';
 import { getCloudflareCredentials } from '../../../../../services/credentialsService';
-import { fail, ok } from '../shared';
+import { fail, mapWithConcurrency, ok } from '../shared';
 import type { ToolContext } from '../types';
 
 const MAX_BATCH_ZONES = 20;
+const ZONE_CONCURRENCY = 5;
 
 export function listDnsRecordsTool(ctx: ToolContext): StructuredToolInterface {
   return tool(
@@ -28,8 +29,10 @@ export function listDnsRecordsTool(ctx: ToolContext): StructuredToolInterface {
         // Account-level endpoint: fetch once across all requested zones.
         const workerDomains = await client.getWorkerDomains(credentials.accountId).catch(() => []);
 
-        const results = await Promise.all(
-          requested.map(async (targetZoneId) => {
+        const results = await mapWithConcurrency(
+          requested,
+          ZONE_CONCURRENCY,
+          async (targetZoneId) => {
             try {
               const [dnsRecords, workerRoutes] = await Promise.all([
                 client.getDnsRecords(targetZoneId, { name, type }),
@@ -67,7 +70,7 @@ export function listDnsRecordsTool(ctx: ToolContext): StructuredToolInterface {
             } catch (err: any) {
               return { zoneId: targetZoneId, error: err?.message || 'Failed to list DNS records' };
             }
-          })
+          },
         );
 
         return ok({ results });

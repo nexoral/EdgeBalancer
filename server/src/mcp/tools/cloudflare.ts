@@ -5,6 +5,9 @@ import { getCloudflareCredentials } from '../../services/credentialsService';
 import { CloudflareClient } from '../../services/cloudflareClient';
 import { toHostname, assertHostnameAvailable } from '../../modules/loadbalancer/services/hostname.service';
 import { searchKnowledgeBase } from '../../config/knowledge';
+import { mapWithConcurrency } from '../../modules/ai/services/tools/shared';
+
+const ZONE_CONCURRENCY = 5;
 
 const text = (data: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data) }] });
 
@@ -127,8 +130,10 @@ export function registerCloudflareTools(server: McpServer, user: McpUserContext)
         // Account-level endpoint: fetch once across all requested zones.
         const workerDomains = await client.getWorkerDomains(creds.accountId).catch(() => []);
 
-        const results = await Promise.all(
-          requested.map(async (zoneId) => {
+        const results = await mapWithConcurrency(
+          requested,
+          ZONE_CONCURRENCY,
+          async (zoneId) => {
             try {
               const [dnsRecords, workerRoutes] = await Promise.all([
                 client.getDnsRecords(zoneId, { name, type }),
@@ -154,7 +159,7 @@ export function registerCloudflareTools(server: McpServer, user: McpUserContext)
             } catch (err: any) {
               return { zoneId, error: err?.message || 'Failed to list DNS records.' };
             }
-          }),
+          },
         );
 
         return text({ results });
