@@ -34,6 +34,33 @@ const renderInline = (text: string) => {
   });
 };
 
+const renderCell = (text: string) => {
+  const lines = text.split(/<br\s*\/?>/i);
+  return lines.map((line, idx) => (
+    <React.Fragment key={idx}>
+      {idx > 0 && <br />}
+      {renderInline(line.trim())}
+    </React.Fragment>
+  ));
+};
+
+const isTableSeparator = (line: string) =>
+  line.includes('|') && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line);
+
+const splitTableRow = (line: string) =>
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, '|'));
+
+const parseAlign = (cell: string): 'left' | 'center' | 'right' => {
+  if (cell.startsWith(':') && cell.endsWith(':')) return 'center';
+  if (cell.endsWith(':')) return 'right';
+  return 'left';
+};
+
 export function FormattedMessage({ content }: { content: string }) {
   if (!content) return null;
 
@@ -68,6 +95,76 @@ export function FormattedMessage({ content }: { content: string }) {
         }
 
         const lines = trimmed.split('\n');
+
+        if (lines.length >= 2 && lines[0].includes('|') && isTableSeparator(lines[1])) {
+          const headers = splitTableRow(lines[0]);
+          const aligns = splitTableRow(lines[1]).map(parseAlign);
+          const rows = lines.slice(2).filter((l) => l.trim().includes('|')).map(splitTableRow);
+
+          return (
+            <div
+              key={bIdx}
+              style={{
+                overflowX: 'auto',
+                border: '1px solid var(--line)',
+                borderRadius: 'var(--radius-sm, 6px)',
+                margin: '4px 0',
+              }}
+            >
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  fontSize: 12.5,
+                  lineHeight: 1.5,
+                }}
+              >
+                <thead>
+                  <tr style={{ background: 'var(--bg-2)', borderBottom: '1px solid var(--line)' }}>
+                    {headers.map((header, hIdx) => (
+                      <th
+                        key={hIdx}
+                        style={{
+                          padding: '7px 10px',
+                          textAlign: aligns[hIdx] ?? 'left',
+                          fontWeight: 600,
+                          color: 'var(--text)',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {renderCell(header)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, rIdx) => (
+                    <tr
+                      key={rIdx}
+                      style={{
+                        borderBottom: rIdx < rows.length - 1 ? '1px solid var(--line)' : undefined,
+                      }}
+                    >
+                      {headers.map((_, cIdx) => (
+                        <td
+                          key={cIdx}
+                          style={{
+                            padding: '7px 10px',
+                            textAlign: aligns[cIdx] ?? 'left',
+                            color: 'var(--text-2)',
+                            verticalAlign: 'top',
+                          }}
+                        >
+                          {renderCell(row[cIdx] ?? '')}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
 
         return (
           <div key={bIdx} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
