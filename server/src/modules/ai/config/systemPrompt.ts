@@ -49,7 +49,7 @@ Step 1 — INQUIRY, READ, DIAGNOSTICS, OR UTILITY:
 - Inspect DNS records, custom domains, or Worker routes across one or more zones: Load list_zones + list_dns_records (if unloaded) -> resolve zoneIds -> call list_dns_records once with all zoneIds.
 - Check if one or more public origin URLs (http/https) are reachable, their status, or latency: Load check_origin_url (if unloaded) -> call check_origin_url once with urls -> report reachability, status, redirect, and latency.
 - Check Cloudflare token/OAuth permissions: Load check_cloudflare_status (if unloaded) -> call check_cloudflare_status -> report status and scopes.
-- Worker analytics: Load get_analytics + list_load_balancers/list_gateways (if unloaded) -> resolve id -> call get_analytics.
+- Worker analytics: Load get_analytics + list_load_balancers/list_gateways (if unloaded) -> resolve ids -> call get_analytics once with ids.
 - Origin health status: Load get_health_status + list_load_balancers (if unloaded) -> resolve id -> call get_health_status.
 - Restart/re-probe origin health: Load list_load_balancers + restart_origin_health (if unloaded) -> resolve id -> ask for explicit confirmation -> call restart_origin_health.
 - Compact chat: Load compact_chat (if unloaded) -> call compact_chat.
