@@ -132,6 +132,23 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
       ? clientCtx.path
       : undefined;
 
+  const ua = header('user-agent') || '';
+  const vpWidth = viewport ? Number(viewport.split('x')[0]) : NaN;
+  const deviceType =
+    header('sec-ch-ua-mobile') === '?1' || /mobi|iphone|android.*mobile/i.test(ua)
+      ? 'Mobile'
+      : /ipad|tablet|android(?!.*mobile)/i.test(ua)
+        ? 'Tablet'
+        : Number.isFinite(vpWidth)
+          ? vpWidth < 768
+            ? 'Mobile'
+            : vpWidth < 1024
+              ? 'Tablet'
+              : vpWidth <= 1536
+                ? 'Laptop'
+                : 'Desktop'
+          : 'Desktop';
+
   const environment = !conversationId
     ? ([
         ['timestamp', new Date().toISOString()],
@@ -141,6 +158,7 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
         ['http_version', req.raw?.httpVersion],
         ['page', page],
         ['viewport', viewport],
+        ['device_type', deviceType],
         ['origin', header('origin')],
         ['referer', header('referer')],
         ['ip', header('cf-connecting-ip') || header('true-client-ip') || header('x-forwarded-for')?.split(',')[0]?.trim() || req.ip],
@@ -153,11 +171,10 @@ export const generateWithAi = async (req: Request, res: Response, next: NextFunc
         ['latitude', header('cf-iplatitude')],
         ['longitude', header('cf-iplongitude')],
         ['asn', header('cf-connecting-asn') || header('cf-asn')],
-        ['user_agent', header('user-agent')],
+        ['user_agent', ua || undefined],
         ['accept_language', header('accept-language')],
         ['client_platform', header('sec-ch-ua-platform')],
         ['client_browser', header('sec-ch-ua')],
-        ['client_mobile', header('sec-ch-ua-mobile')],
       ] as Array<[string, string | undefined]>)
         .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim().length > 0)
         .map(([k, v]) => `- ${k}: ${v.replace(/[\r\n<>]+/g, ' ').trim().slice(0, 240)}`)
