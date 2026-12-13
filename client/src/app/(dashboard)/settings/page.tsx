@@ -160,7 +160,9 @@ export default function SettingsPage() {
                     </Link>
                   </div>
                   <div className="mono" style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    @{user.username}{planExpiryFormatted ? ` · Renews ${planExpiryFormatted}` : ''}
+                    @{user.username}
+                    {user.authProvider ? ` · ${user.authProvider === 'github' ? 'GitHub' : 'Google'}` : ''}
+                    {planExpiryFormatted ? ` · Renews ${planExpiryFormatted}` : ''}
                   </div>
                 </div>
               </motion.div>
