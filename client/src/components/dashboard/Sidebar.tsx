@@ -55,18 +55,29 @@ export const Sidebar = ({
   } | null>(null);
 
   useEffect(() => {
+    const syncPrompt = () => {
+      const deferred = (window as any).__ebInstallPrompt ?? null;
+      setInstallPrompt(deferred);
+    };
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
+      (window as any).__ebInstallPrompt = e;
       setInstallPrompt(e as unknown as {
         prompt: () => Promise<void>;
         userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
       });
     };
-    const onInstalled = () => setInstallPrompt(null);
+    const onInstalled = () => {
+      (window as any).__ebInstallPrompt = null;
+      setInstallPrompt(null);
+    };
 
+    syncPrompt();
+    window.addEventListener('eb-install-prompt-ready', syncPrompt);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
     return () => {
+      window.removeEventListener('eb-install-prompt-ready', syncPrompt);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onInstalled);
     };
@@ -77,6 +88,7 @@ export const Sidebar = ({
     await installPrompt.prompt();
     const { outcome } = await installPrompt.userChoice;
     if (outcome === 'accepted') {
+      (window as any).__ebInstallPrompt = null;
       setInstallPrompt(null);
     }
     setMobileOpen(false);
