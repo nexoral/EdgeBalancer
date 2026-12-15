@@ -33,8 +33,16 @@ export function Footer() {
           <div className="text-xs text-[var(--text-3)] mt-2.5 leading-relaxed max-w-sm">
             Control plane for Cloudflare Worker load balancers & API gateways. Deploy across 330+ edge locations in 60 seconds.
           </div>
-          <div className="mt-4 font-mono text-xs text-[var(--text-3)]">
-            Status: <span style={{ color: statusColor }}>{statusText}</span>
+          <div className="mt-4 font-mono text-xs text-[var(--text-3)] space-y-1.5">
+            <div>
+              Status: <span style={{ color: statusColor }}>{statusText}</span>
+            </div>
+            <div>
+              Support:{' '}
+              <a href="mailto:connect@ankan.in" className="hover:text-[var(--text)] transition-colors">
+                connect@ankan.in
+              </a>
+            </div>
           </div>
         </div>
 
@@ -57,15 +65,16 @@ export function Footer() {
             <Link href="/about" className="hover:text-[var(--text)] transition-colors">About</Link>
             <Link href="/developers" className="hover:text-[var(--text)] transition-colors">Developers</Link>
             <Link href="/security" className="hover:text-[var(--text)] transition-colors">Security</Link>
-            <Link href="/contact" className="hover:text-[var(--text)] transition-colors">Contact</Link>
+            <Link href="/contact" className="hover:text-[var(--text)] transition-colors">Contact Us</Link>
           </div>
         </div>
 
         <div>
           <div className="font-mono text-xs font-medium text-[var(--text)] mb-3">Legal</div>
           <div className="flex flex-col gap-2.5 text-xs text-[var(--text-3)]">
-            <Link href="/terms" className="hover:text-[var(--text)] transition-colors">Terms</Link>
-            <Link href="/privacy" className="hover:text-[var(--text)] transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-[var(--text)] transition-colors">Terms &amp; Conditions</Link>
+            <Link href="/privacy" className="hover:text-[var(--text)] transition-colors">Privacy Policy</Link>
+            <Link href="/refund-policy" className="hover:text-[var(--text)] transition-colors">Refund &amp; Cancellation Policy</Link>
             <Link href="/refund" className="hover:text-[var(--text)] transition-colors">Refund</Link>
             <Link href="/cancellation" className="hover:text-[var(--text)] transition-colors">Cancellation</Link>
           </div>
@@ -73,7 +82,7 @@ export function Footer() {
       </div>
 
       <div className="w-full px-6 sm:px-10 lg:px-16 py-4 border-t border-[var(--line)] flex justify-between flex-wrap gap-4 font-mono text-xs text-[var(--text-3)]">
-        <div>&copy; 2026 Nexoral — EdgeBalancer</div>
+        <div>&copy; 2026 EdgeBalancer · Operated by ANKAN SAHA</div>
         <div>Built on Cloudflare Workers · 330+ PoPs</div>
       </div>
     </footer>

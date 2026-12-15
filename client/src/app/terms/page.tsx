@@ -13,7 +13,7 @@ const SECTIONS = [
   {
     title: '1. Acceptance of Terms',
     paragraphs: [
-      'By accessing or using EdgeBalancer (https://edge.nexoral.in), you agree to these Terms of Service. If you do not agree, do not use the service.',
+      'EdgeBalancer ("edge.nexoral.in") is owned and operated by ANKAN SAHA. By accessing or using EdgeBalancer (https://edge.nexoral.in), you agree to these Terms & Conditions. If you do not agree, do not use the service.',
     ],
   },
   {
@@ -33,7 +33,8 @@ const SECTIONS = [
   {
     title: '4. Paid Plans & One-Time Billing',
     paragraphs: [
-      'Paid plans (Student and Pro, monthly or annual) are one-time INR purchases processed via Cashfree with no auto-renewal. When a plan expires, your account reverts to Free while deployed Workers remain active in your Cloudflare account.',
+      'Paid plans (Student and Pro, monthly or annual) are billed in Indian Rupees (INR) as one-time purchases processed via Cashfree Payments with no auto-renewal. When a plan expires, your account reverts to Free while deployed Workers remain active in your Cloudflare account.',
+      'For billing, subscription, or refund inquiries, contact ANKAN SAHA at connect@ankan.in.',
     ],
   },
   {
@@ -50,7 +51,9 @@ const SECTIONS = [
   },
   {
     title: '7. Contact',
-    paragraphs: ['Questions regarding these Terms can be sent to connect@ankan.in.'],
+    paragraphs: [
+      'All billing, subscription, and legal notices or questions regarding these Terms can be sent to ANKAN SAHA at connect@ankan.in.',
+    ],
   },
 ];
 

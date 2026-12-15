@@ -23,6 +23,7 @@ const staticPages: {
   { path: "/login", changeFrequency: "monthly", priority: 0.7 },
   { path: "/register", changeFrequency: "monthly", priority: 0.7 },
   { path: "/refund", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/refund-policy", changeFrequency: "yearly", priority: 0.4 },
   { path: "/cancellation", changeFrequency: "yearly", priority: 0.3 },
   { path: "/about", changeFrequency: "yearly", priority: 0.5 },
   { path: "/developers", changeFrequency: "monthly", priority: 0.7 },
