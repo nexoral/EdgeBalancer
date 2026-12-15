@@ -62,16 +62,39 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="feature-card p-6 mt-8 max-w-4xl flex flex-wrap items-center justify-between gap-4">
+          <div className="feature-card p-6 sm:p-7 mt-8 max-w-4xl space-y-5">
             <div>
-              <h3 className="text-base font-semibold">DPDP Grievance Officer &amp; Compliance</h3>
-              <p className="text-xs text-[var(--text-3)] mt-1">
-                Ankan Saha (Founder) · Near Daluabari Bazar, Daluabari, Nadia, West Bengal, 741504 · Response within 48 hours
+              <h2 className="text-lg font-semibold">Legal Operator &amp; Compliance Details</h2>
+              <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt className="font-mono text-xs text-[var(--text-3)]">Legal Operator Name</dt>
+                  <dd className="mt-1 font-semibold text-[var(--text)]">ANKAN SAHA</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-xs text-[var(--text-3)]">Brand / Product</dt>
+                  <dd className="mt-1 text-[var(--text)]">EdgeBalancer (edge.nexoral.in)</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-xs text-[var(--text-3)]">Support Email</dt>
+                  <dd className="mt-1">
+                    <a href="mailto:connect@ankan.in" className="text-[var(--accent)] hover:underline">
+                      connect@ankan.in
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-xs text-[var(--text-3)]">Location</dt>
+                  <dd className="mt-1 text-[var(--text)]">West Bengal, India</dd>
+                </div>
+              </dl>
+              <p className="text-xs text-[var(--text-3)] mt-4">
+                DPDP Grievance Officer: ANKAN SAHA · Near Daluabari Bazar, Daluabari, Nadia, West Bengal, 741504, India · Response within 48 hours
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/privacy" className="btn btn-ghost btn-sm">Privacy</Link>
-              <Link href="/terms" className="btn btn-ghost btn-sm">Terms</Link>
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--line)]">
+              <Link href="/privacy" className="btn btn-ghost btn-sm">Privacy Policy</Link>
+              <Link href="/terms" className="btn btn-ghost btn-sm">Terms &amp; Conditions</Link>
+              <Link href="/refund-policy" className="btn btn-ghost btn-sm">Refund &amp; Cancellation</Link>
               <Link href="/refund" className="btn btn-ghost btn-sm">Refund</Link>
               <Link href="/cancellation" className="btn btn-ghost btn-sm">Cancellation</Link>
             </div>

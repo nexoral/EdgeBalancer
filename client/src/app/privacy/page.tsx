@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 
 const SECTIONS = [
   {
-    title: '1. Data Fiduciary & Grievance Officer (DPDP Act 2023)',
+    title: '1. Operator, Data Controller & Grievance Officer (DPDP Act 2023)',
     items: [
-      'Data Fiduciary: Ankan Saha (operating EdgeBalancer / Nexoral).',
+      'Operator & Data Controller (Data Fiduciary): ANKAN SAHA ("connect@ankan.in") is the operator and data controller for EdgeBalancer (edge.nexoral.in).',
       'Registered Address: Near Daluabari Bazar, Daluabari, Nadia, West Bengal, 741504, India.',
-      'Grievance Officer: Ankan Saha, Founder — Email: connect@ankan.in.',
+      'Grievance Officer: ANKAN SAHA, Founder — Email: connect@ankan.in.',
       'Grievance Response SLA: All privacy and data protection complaints or rights requests sent to connect@ankan.in are responded to within 48 hours.',
     ],
   },
@@ -64,7 +64,7 @@ const SECTIONS = [
       'Cloudflare: API calls initiated by you to deploy Workers, manage DNS A-records for IP origins, and fetch analytics.',
       'MongoDB Atlas & Redis: Persistent configuration storage and transient lock/rate-limit state.',
       'Firebase: Google & GitHub OAuth authentication.',
-      'Cashfree: INR payment processing when you purchase a paid plan.',
+      'Online Payments: Online payments are processed securely through third-party payment gateway partners (such as Cashfree Payments) when you purchase a paid INR plan. EdgeBalancer does not store your full card, UPI, or bank credentials.',
       'We never sell your data or share it with ad networks or data brokers.',
     ],
   },
