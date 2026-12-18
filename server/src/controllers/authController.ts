@@ -11,6 +11,7 @@ import {
 } from '../utils/authSession';
 import { verifyFirebaseToken, isFirebaseConfigured } from '../config/firebase';
 import { getServerTimer } from '../utils/serverTiming';
+import { resolveAndSaveUserPhone } from '../modules/payment/services/subscription.service';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../types/http';
 
 export const logout = async (req: Request, res: Response, next: NextFunction) => {
@@ -185,6 +186,31 @@ export const googleAuth = async (req: Request, res: Response, next: NextFunction
       success: true,
       message: 'Authentication successful',
       data: { user: toUserPayload(user) },
+    });
+  } catch (error) {
+    next(error as Error);
+  }
+};
+
+export const updatePhoneNumber = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      res.status(401);
+      throw new Error('Not authenticated');
+    }
+
+    const rawPhone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+    if (!rawPhone) {
+      res.status(400);
+      throw new Error('Phone number is required');
+    }
+
+    const phoneNumber = await resolveAndSaveUserPhone(userId, rawPhone, res);
+    res.json({
+      success: true,
+      message: 'Phone number updated',
+      data: { phoneNumber },
     });
   } catch (error) {
     next(error as Error);

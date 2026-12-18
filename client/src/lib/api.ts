@@ -104,6 +104,11 @@ class ApiClient {
     return response.data;
   }
 
+  async updatePhoneNumber(phone: string): Promise<ApiResponse<{ phoneNumber: string }>> {
+    const response = await this.client.put('/auth/phone', { phone });
+    return response.data;
+  }
+
   // Cloudflare endpoints
   async saveCloudflareCredentials(data: any): Promise<ApiResponse> {
     const response = await this.client.post('/cloudflare/credentials', data);

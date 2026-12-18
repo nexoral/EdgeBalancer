@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { logout, getCurrentUser, googleAuth } from '../controllers/authController';
+import { logout, getCurrentUser, googleAuth, updatePhoneNumber } from '../controllers/authController';
 import { setupTotp, confirmTotp, removeTotp, verifyTotpLogin } from '../controllers/totpController';
 import {
   passkeyRegisterOptions,
@@ -31,6 +31,7 @@ export default async function authRoutes(app: FastifyInstance) {
   app.post('/google', { config: { rateLimit: STRICT  } }, async (request, reply) => runHandlers([...googleAuthValidation, googleAuth], request, reply));
   app.post('/logout', { config: { rateLimit: RELAXED } }, async (request, reply) => runHandlers([logout], request, reply));
   app.get('/me',      { config: { rateLimit: RELAXED } }, async (request, reply) => runHandlers([authenticate, getCurrentUser], request, reply));
+  app.put('/phone',   { config: { rateLimit: STRICT  } }, async (request, reply) => runHandlers([authenticate, updatePhoneNumber], request, reply));
 
   app.post('/2fa/setup',   { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, ...credentialNameValidation, setupTotp], request, reply));
   app.post('/2fa/confirm', { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, ...totpDeviceValidation, confirmTotp], request, reply));

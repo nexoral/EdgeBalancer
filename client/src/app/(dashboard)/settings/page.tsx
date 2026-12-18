@@ -196,12 +196,142 @@ export default function SettingsPage() {
 
               {/* Main Settings Grid */}
               <div className="settings-grid">
-                <CloudflareTab user={user} refreshUser={refreshUser} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <PhoneNumberSection user={user} refreshUser={refreshUser} />
+                  <CloudflareTab user={user} refreshUser={refreshUser} />
+                </div>
                 <TwoFactorSection user={user} refreshUser={refreshUser} />
               </div>
             </div>
           </main>
     </MotionConfig>
+  );
+}
+
+function PhoneNumberSection({ user, refreshUser }: { user: { phoneNumber?: string | null }; refreshUser: () => Promise<void> }) {
+  const savedPhone = user?.phoneNumber?.trim() || '';
+  const [editing, setEditing] = useState(false);
+  const [phoneInput, setPhoneInput] = useState(savedPhone);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!editing) {
+      setPhoneInput(savedPhone);
+    }
+  }, [savedPhone, editing]);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = phoneInput.trim();
+    if (!/^[6-9]\d{9}$/.test(trimmed) && !/^\+\d{10,15}$/.test(trimmed)) {
+      setError('Enter a valid 10-digit Indian mobile number or E.164 format (e.g. +919876543210).');
+      return;
+    }
+
+    setError('');
+    setSaving(true);
+    try {
+      await api.updatePhoneNumber(trimmed);
+      await refreshUser();
+      setEditing(false);
+      toast.success('Phone number updated');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to update phone number';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="feature-card" style={{ padding: '16px 20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ minWidth: 200 }}>
+          <div className="kicker" style={{ fontSize: 10, marginBottom: 4 }}>CONTACT & BILLING</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>Phone Number</span>
+            <span
+              className="mono"
+              style={{
+                fontSize: 13,
+                color: savedPhone ? 'var(--text)' : 'var(--text-3)',
+                padding: '2px 8px',
+                borderRadius: 6,
+                background: 'var(--bg-2)',
+                border: '1px solid var(--line)',
+              }}
+            >
+              {savedPhone || 'Not set'}
+            </span>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}>
+            Used for Cashfree INR checkout and payment receipts.
+          </div>
+        </div>
+
+        {!editing && (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              setPhoneInput(savedPhone);
+              setError('');
+              setEditing(true);
+            }}
+          >
+            {savedPhone ? 'Change' : 'Set Phone Number'}
+          </button>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {editing && (
+          <motion.form
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            style={{ overflow: 'hidden' }}
+            onSubmit={handleSave}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 14 }}>
+              <input
+                type="tel"
+                className="input mono"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder="9876543210 or +919876543210"
+                maxLength={15}
+                disabled={saving}
+                autoFocus
+                style={{ flex: '1 1 160px', minWidth: 0 }}
+              />
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={saving}
+                onClick={() => {
+                  setEditing(false);
+                  setError('');
+                  setPhoneInput(savedPhone);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
+      {error && (
+        <div style={{ fontSize: 12, color: 'var(--red)', marginTop: 10 }}>{error}</div>
+      )}
+    </div>
   );
 }
 
