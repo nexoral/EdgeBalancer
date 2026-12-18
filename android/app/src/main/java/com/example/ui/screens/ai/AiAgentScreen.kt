@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -324,7 +325,7 @@ fun AiAgentScreen(
               modifier = Modifier.heightIn(max = 420.dp),
               verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-              items(state.runsHistory, key = { it.id }) { run ->
+              itemsIndexed(state.runsHistory, key = { idx, run -> run.id.ifBlank { "run_$idx" } }) { _, run ->
                 EdgeCard(
                   onClick = { viewModel.openRunDetail(run.id) },
                   containerColor = colors.surface2,

@@ -245,7 +245,7 @@ fun OverviewScreen(
             )
           }
         } else {
-          itemsIndexed(state.recentSessions, key = { _, s -> s.id }) { idx, session ->
+          itemsIndexed(state.recentSessions, key = { idx, s -> s.id.ifBlank { "session_$idx" } }) { idx, session ->
             AnimatedVisibility(
               visible = true,
               enter = fadeIn() + slideInVertically(initialOffsetY = { (idx + 1) * 16 }),

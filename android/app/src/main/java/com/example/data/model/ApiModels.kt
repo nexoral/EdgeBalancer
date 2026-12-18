@@ -1,8 +1,10 @@
 package com.example.data.model
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.json.JsonObject
 
 @Serializable
@@ -572,6 +574,8 @@ sealed interface AiSseEvent {
 
 @Serializable
 data class AiRunListItem(
+  @OptIn(ExperimentalSerializationApi::class)
+  @JsonNames("_id", "id")
   val id: String = "",
   val prompt: String? = null,
   val outcome: String? = null,
@@ -606,6 +610,8 @@ data class AiRunTurn(
 
 @Serializable
 data class AiRunDetail(
+  @OptIn(ExperimentalSerializationApi::class)
+  @JsonNames("_id", "id")
   val id: String = "",
   val prompt: String? = null,
   val outcome: String? = null,
@@ -626,25 +632,34 @@ data class AiRunDetailWrapper(
 
 @Serializable
 data class DeploymentSession(
+  @OptIn(ExperimentalSerializationApi::class)
+  @JsonNames("_id", "id")
   val id: String = "",
   val resourceType: String? = null,
   val type: String? = null,
   val resourceId: String? = null,
+  val loadBalancerId: String? = null,
   val name: String? = null,
+  val loadBalancerName: String? = null,
   val scriptName: String? = null,
   val domain: String? = null,
+  val subdomain: String? = null,
   val fullDomain: String? = null,
+  val strategy: String? = null,
+  val actionType: String? = null,
   val status: String = "active",
+  @OptIn(ExperimentalSerializationApi::class)
+  @JsonNames("isActive", "active")
   val active: Boolean = true,
   val action: String? = null,
   val createdAt: String? = null,
   val updatedAt: String? = null,
 ) {
   val displayTitle: String
-    get() = name ?: scriptName ?: fullDomain ?: domain ?: id.take(12)
+    get() = loadBalancerName ?: name ?: scriptName ?: fullDomain ?: domain ?: id.take(12)
 
   val displayKind: String
-    get() = (resourceType ?: type ?: "worker").replaceFirstChar { it.uppercase() }
+    get() = (actionType ?: resourceType ?: type ?: "worker").replaceFirstChar { it.uppercase() }
 }
 
 @Serializable
