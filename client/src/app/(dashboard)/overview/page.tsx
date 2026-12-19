@@ -31,10 +31,6 @@ export default function OverviewPage() {
   const aiConversationRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && user && !user.hasCloudflareCredentials) {
-      router.push('/onboarding');
-      return;
-    }
     if (!authLoading && !user) {
       router.push('/login');
       return;
@@ -226,12 +222,16 @@ export default function OverviewPage() {
               >
                 <div style={{ minWidth: 0 }}>
                   <div className="kicker" style={{ fontSize: 11, marginBottom: 3 }}>Cloudflare</div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--green)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
-                    {user?.cloudflareOAuthConnected ? 'OAuth Connected' : 'API Token'}
+                  <div style={{ fontSize: 13, fontWeight: 600, color: user?.hasCloudflareCredentials ? 'var(--green)' : 'var(--orange)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: user?.hasCloudflareCredentials ? 'var(--green)' : 'var(--orange)' }} />
+                    {user?.hasCloudflareCredentials
+                      ? (user.cloudflareOAuthConnected ? 'OAuth Connected' : 'API Token')
+                      : 'Not Connected'}
                   </div>
                 </div>
-                <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-3)', flexShrink: 0 }}>Ready</span>
+                <span className="mono" style={{ fontSize: 10.5, color: user?.hasCloudflareCredentials ? 'var(--text-3)' : 'var(--accent)', flexShrink: 0 }}>
+                  {user?.hasCloudflareCredentials ? 'Ready' : 'Connect →'}
+                </span>
               </div>
 
               <div

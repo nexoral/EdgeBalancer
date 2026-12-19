@@ -123,3 +123,73 @@ describe('POST /api/auth/google', () => {
     expect(res.json().data.user.id).toBe(existing._id.toString());
   });
 });
+
+describe('PUT /api/auth/phone', () => {
+  it('rejects unauthenticated requests with 401', async () => {
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/api/auth/phone',
+      payload: { phone: '9876543210' },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('rejects empty or invalid phone numbers with 400', async () => {
+    const { cookie } = await createTestUser({ email: 'phone-invalid@example.com' });
+
+    const emptyRes = await app.inject({
+      method: 'PUT',
+      url: '/api/auth/phone',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ phone: '' }),
+    });
+    expect(emptyRes.statusCode).toBe(400);
+
+    const badRes = await app.inject({
+      method: 'PUT',
+      url: '/api/auth/phone',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ phone: '12345' }),
+    });
+    expect(badRes.statusCode).toBe(400);
+  });
+
+  it('sets and updates phoneNumber on the User document', async () => {
+    const { user, cookie } = await createTestUser({ email: 'phone-save@example.com' });
+
+    const setRes = await app.inject({
+      method: 'PUT',
+      url: '/api/auth/phone',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ phone: '9876543210' }),
+    });
+    expect(setRes.statusCode).toBe(200);
+    expect(setRes.json().data.phoneNumber).toBe('9876543210');
+
+    const updateRes = await app.inject({
+      method: 'PUT',
+      url: '/api/auth/phone',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ phone: '+919876543211' }),
+    });
+    expect(updateRes.statusCode).toBe(200);
+    expect(updateRes.json().data.phoneNumber).toBe('+919876543211');
+
+    const stored = await User.findById(user._id).lean();
+    expect(stored?.phoneNumber).toBe('+919876543211');
+  });
+
+  it('rejects with 409 when phoneNumber belongs to another account', async () => {
+    const { user: owner } = await createTestUser({ email: 'phone-owner@example.com', firebaseUid: 'fb-owner-phone' });
+    await User.updateOne({ _id: owner._id }, { $set: { phoneNumber: '9876500099' } });
+
+    const { cookie } = await createTestUser({ email: 'phone-dup@example.com', firebaseUid: 'fb-dup-phone' });
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/api/auth/phone',
+      headers: { ...cookie, 'content-type': 'application/json' },
+      payload: JSON.stringify({ phone: '9876500099' }),
+    });
+    expect(res.statusCode).toBe(409);
+  });
+});

@@ -1,0 +1,6 @@
+{
+  "name": "EdgeBalancer",
+  "description": "Mobile control plane for deploying and managing Cloudflare Worker-based Load Balancers, API Gateways, and AI-assisted edge infrastructure.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -6,22 +6,17 @@ import { useAuth } from '@/contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requireCloudflare?: boolean;
 }
 
-export function ProtectedRoute({ children, requireCloudflare = false }: ProtectedRouteProps) {
+export function ProtectedRoute({ children }: ProtectedRouteProps) {
   const router = useRouter();
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading) {
-      if (!user) {
-        router.push('/login');
-      } else if (requireCloudflare && !user.hasCloudflareCredentials) {
-        router.push('/onboarding');
-      }
+    if (!loading && !user) {
+      router.push('/login');
     }
-  }, [user, loading, requireCloudflare, router]);
+  }, [user, loading, router]);
 
   if (loading) {
     return (
@@ -34,7 +29,7 @@ export function ProtectedRoute({ children, requireCloudflare = false }: Protecte
     );
   }
 
-  if (!user || (requireCloudflare && !user.hasCloudflareCredentials)) {
+  if (!user) {
     return null;
   }
 

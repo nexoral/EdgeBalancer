@@ -44,32 +44,13 @@ describe('ProtectedRoute', () => {
     expect(screen.getByText('Protected Content')).toBeInTheDocument();
   });
 
-  it('redirects to /onboarding when requireCloudflare=true and no credentials', () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: '1', name: 'Test', email: 'a@b.com', username: 'test', hasCloudflareCredentials: false },
-      loading: false,
-    } as any);
-    render(<ProtectedRoute requireCloudflare><div>Protected</div></ProtectedRoute>);
-    expect(mockPush).toHaveBeenCalledWith('/onboarding');
-    expect(screen.queryByText('Protected')).not.toBeInTheDocument();
-  });
-
-  it('renders children when requireCloudflare=true and user has credentials', () => {
-    mockUseAuth.mockReturnValue({
-      user: { id: '1', name: 'Test', email: 'a@b.com', username: 'test', hasCloudflareCredentials: true },
-      loading: false,
-    } as any);
-    render(<ProtectedRoute requireCloudflare><div>Dashboard</div></ProtectedRoute>);
-    expect(screen.getByText('Dashboard')).toBeInTheDocument();
-  });
-
-  it('does not redirect to onboarding when requireCloudflare is not set', () => {
+  it('renders children when user is authenticated without Cloudflare credentials', () => {
     mockUseAuth.mockReturnValue({
       user: { id: '1', name: 'Test', email: 'a@b.com', username: 'test', hasCloudflareCredentials: false },
       loading: false,
     } as any);
     render(<ProtectedRoute><div>No Cloudflare Needed</div></ProtectedRoute>);
-    expect(mockPush).not.toHaveBeenCalledWith('/onboarding');
+    expect(mockPush).not.toHaveBeenCalled();
     expect(screen.getByText('No Cloudflare Needed')).toBeInTheDocument();
   });
 });
