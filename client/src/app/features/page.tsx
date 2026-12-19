@@ -155,7 +155,7 @@ export default function FeaturesPage() {
             <div className="feature-card p-8">
               <div className="flex items-center justify-between mb-4">
                 <span className="font-mono text-xs text-[var(--accent)] font-medium">Edge AI</span>
-                <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">30 Tools · Pro</span>
+                <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">36 Tools · Pro</span>
               </div>
               <h3 className="text-xl font-semibold mb-3">Autonomous infrastructure orchestration</h3>
               <p className="text-sm text-[var(--text-2)] leading-relaxed mb-5">

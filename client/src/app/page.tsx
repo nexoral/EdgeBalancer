@@ -252,7 +252,7 @@ export default function LandingPage() {
                     Autonomous Edge AI
                   </span>
                   <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30">
-                    30 Tools · Pro
+                    36 Tools · Pro
                   </span>
                 </div>
                 <h3 className="text-xl font-semibold text-[var(--text)] mb-2">
@@ -383,7 +383,7 @@ export default function LandingPage() {
                   {[
                     'Unlimited load balancers & gateways',
                     'Unlimited health checks & routes',
-                    'Autonomous Edge AI (35 tools)',
+                    'Autonomous Edge AI (36 tools)',
                     'Canary, Traffic Shadowing & BFF Fan-Out',
                     'Header injection & full analytics',
                   ].map((f) => (

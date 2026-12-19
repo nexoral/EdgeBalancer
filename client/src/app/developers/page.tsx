@@ -255,7 +255,7 @@ export default function DevelopersPage() {
                 as the agent discovers tools, acquires Redis create locks, deploys Workers, or falls back to read-only Root Cause Analysis on failure.
               </p>
               <div className="flex flex-wrap gap-2 text-xs font-mono text-[var(--text-3)]">
-                <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">30 Tools</span>
+                <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">36 Tools</span>
                 <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">Pro Plan</span>
                 <span className="px-2.5 py-1 rounded bg-[var(--bg-2)] border border-[var(--line)]">30 req / 15 min</span>
               </div>
