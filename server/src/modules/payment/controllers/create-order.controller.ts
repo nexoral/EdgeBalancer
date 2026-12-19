@@ -1,8 +1,10 @@
+import mongoose from 'mongoose';
 import { PaymentHistory } from '../../../models/PaymentHistory';
 import { User } from '../../../models/User';
 import { PLANS, type PlanType } from '../../../config/plans';
 import { createOrder, generateOrderId } from '../services/cashfree.service';
-import { activatePlan, getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
+import { getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
+import { setPlanCache } from '../../../utils/proCache';
 import { PENDING_TTL_MS, schedulePendingOrderCleanup } from '../services/pending-cleanup.service';
 import type { AppHandler } from '../../../types/http';
 
@@ -66,45 +68,62 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
     return;
   }
 
-  // Free trial: skip Cashfree, activate directly
+  // Free trial: skip Cashfree, run claim + order + activation in one transaction
   if (amount === 0) {
-    const updated = await User.findOneAndUpdate({ _id: userId, hasEverSubscribed: { $ne: true } }, { $set: { hasEverSubscribed: true } });
-    if (!updated) {
-      const fresh = await User.findById(userId).select('hasEverSubscribed').lean() as any;
-      if (fresh?.hasEverSubscribed) {
-        res.status(409);
-        throw new Error('Trial is only available for first-time subscribers');
-      }
-    }
-    let trialPayment;
-    let attempt = 0;
+    const session = await mongoose.startSession();
+    let expiresAt: Date | null = null;
+
     try {
-      do {
-        attempt += 1;
-        try {
-          trialPayment = await PaymentHistory.create({
-            userId,
-            orderId: generateOrderId('trial-', TRIAL_ORDER_ID_LENGTH),
-            amount: 0,
-            currency: 'INR',
-            status: 'SUCCESS',
-            plan,
-            expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
-          });
-        } catch (err) {
-          if (!isDuplicateOrderIdError(err) || attempt >= MAX_TRIAL_INSERT_ATTEMPTS) {
-            throw err;
-          }
+      await session.withTransaction(async () => {
+        const updated = await User.findOneAndUpdate(
+          { _id: userId, hasEverSubscribed: { $ne: true } },
+          { $set: { hasEverSubscribed: true } },
+          { new: true, session },
+        );
+        if (!updated) {
+          res.status(409);
+          throw new Error('Trial is only available for first-time subscribers');
         }
-      } while (!trialPayment);
-    } catch (err) {
-      if (updated) {
-        await User.updateOne({ _id: userId }, { $set: { hasEverSubscribed: false } });
-      }
-      throw err;
+
+        expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000);
+        let trialPayment;
+        let attempt = 0;
+
+        do {
+          attempt += 1;
+          try {
+            [trialPayment] = await PaymentHistory.create(
+              [
+                {
+                  userId,
+                  orderId: generateOrderId('trial-', TRIAL_ORDER_ID_LENGTH),
+                  amount: 0,
+                  currency: 'INR',
+                  status: 'SUCCESS',
+                  plan,
+                  expiresAt,
+                },
+              ],
+              { session },
+            );
+          } catch (err) {
+            if (!isDuplicateOrderIdError(err) || attempt >= MAX_TRIAL_INSERT_ATTEMPTS) {
+              throw err;
+            }
+          }
+        } while (!trialPayment);
+
+        await User.updateOne(
+          { _id: userId },
+          { $set: { paymentId: trialPayment._id } },
+          { session },
+        );
+      });
+    } finally {
+      await session.endSession();
     }
 
-    await activatePlan(userId, trialPayment._id);
+    await setPlanCache(userId, plan, expiresAt);
 
     res.json({
       success: true,
