@@ -7,6 +7,11 @@ import { PENDING_TTL_MS, schedulePendingOrderCleanup } from '../services/pending
 import type { AppHandler } from '../../../types/http';
 
 const VALID_PLANS: PlanType[] = ['trial', 'student', 'pro', 'student-annual', 'pro-annual'];
+const TRIAL_ORDER_ID_LENGTH = 38; // 'trial-' (6) + full 32-char UUIDv4 hex
+const MAX_TRIAL_INSERT_ATTEMPTS = 3;
+
+const isDuplicateOrderIdError = (err: any): boolean =>
+  err?.code === 11000 && (err?.keyPattern ? 'orderId' in err.keyPattern : String(err?.message).includes('orderId'));
 
 /** POST /api/payments — Create a Cashfree order for a subscription plan */
 export const createPaymentOrder: AppHandler = async (req, res) => {
@@ -71,15 +76,33 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
         throw new Error('Trial is only available for first-time subscribers');
       }
     }
-    const trialPayment = await PaymentHistory.create({
-      userId,
-      orderId: generateOrderId('trial-', 15),
-      amount: 0,
-      currency: 'INR',
-      status: 'SUCCESS',
-      plan,
-      expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
-    });
+    let trialPayment;
+    let attempt = 0;
+    try {
+      do {
+        attempt += 1;
+        try {
+          trialPayment = await PaymentHistory.create({
+            userId,
+            orderId: generateOrderId('trial-', TRIAL_ORDER_ID_LENGTH),
+            amount: 0,
+            currency: 'INR',
+            status: 'SUCCESS',
+            plan,
+            expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
+          });
+        } catch (err) {
+          if (!isDuplicateOrderIdError(err) || attempt >= MAX_TRIAL_INSERT_ATTEMPTS) {
+            throw err;
+          }
+        }
+      } while (!trialPayment);
+    } catch (err) {
+      if (updated) {
+        await User.updateOne({ _id: userId }, { $set: { hasEverSubscribed: false } });
+      }
+      throw err;
+    }
 
     await activatePlan(userId, trialPayment._id);
 
