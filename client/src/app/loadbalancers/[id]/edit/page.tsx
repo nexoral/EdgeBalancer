@@ -65,10 +65,6 @@ export default function EditLoadBalancerPage() {
       router.push('/login');
       return;
     }
-    if (!user.hasCloudflareCredentials) {
-      router.push('/onboarding');
-      return;
-    }
     if (params?.id) {
       fetchLoadBalancer(params.id);
     }

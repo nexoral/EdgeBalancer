@@ -81,10 +81,6 @@ export default function DashboardPage() {
   }, [searchDebounce, statusFilter]);
 
   useEffect(() => {
-    if (!authLoading && user && !user.hasCloudflareCredentials) {
-      router.push('/onboarding');
-      return;
-    }
     if (!authLoading && !user) {
       router.push('/login');
       return;

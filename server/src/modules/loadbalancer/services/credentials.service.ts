@@ -71,7 +71,7 @@ export async function getCloudflareCredentialsForUser(userId: string): Promise<C
     !user.cloudflareAccountIdTag ||
     !user.cloudflareTokenTag
   ) {
-    const error = new Error('Cloudflare credentials not configured. Please complete onboarding first.');
+    const error = new Error('Cloudflare credentials not configured. Please connect your Cloudflare account in Settings.');
     (error as any).statusCode = 400;
     throw error;
   }

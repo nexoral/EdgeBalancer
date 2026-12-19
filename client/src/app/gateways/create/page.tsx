@@ -206,11 +206,9 @@ export default function CreateGatewayPage() {
       router.push('/login');
       return;
     }
-    if (!user.hasCloudflareCredentials) {
-      router.push('/onboarding');
-      return;
+    if (user.hasCloudflareCredentials) {
+      fetchZones();
     }
-    fetchZones();
   }, [user, router]);
 
   const fetchZones = async () => {

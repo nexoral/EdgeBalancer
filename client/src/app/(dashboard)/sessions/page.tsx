@@ -33,10 +33,6 @@ export default function SessionsPage() {
       router.push('/login');
       return;
     }
-    if (!authLoading && user && !user.hasCloudflareCredentials) {
-      router.push('/onboarding');
-      return;
-    }
     if (user) fetchSessions(true);
   }, [user, authLoading]);
 

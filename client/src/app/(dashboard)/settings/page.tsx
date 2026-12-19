@@ -33,6 +33,18 @@ export default function SettingsPage() {
     }
   }, [user, authLoading, router]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get('error');
+    if (error === 'account_linked') {
+      toast.error('That Cloudflare account is already linked to another EdgeBalancer account.');
+      window.history.replaceState(null, '', window.location.pathname);
+    } else if (error === 'oauth_failed') {
+      toast.error('Could not complete the Cloudflare connection. Please try again.');
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+
   const handleLogout = async () => {
     await logout();
     router.push('/login');

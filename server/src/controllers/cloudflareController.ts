@@ -134,7 +134,7 @@ export const getZones = async (req: Request, res: Response, next: NextFunction) 
     const credentials = await getCloudflareCredentials(userId);
     if (!credentials) {
       res.status(400);
-      throw new Error('Cloudflare credentials not found. Please complete onboarding first.');
+      throw new Error('Cloudflare credentials not found. Please connect your Cloudflare account in Settings.');
     }
 
     // Fetch zones from Cloudflare
@@ -225,7 +225,7 @@ export const oauthCallback = async (req: Request, res: Response, _next: NextFunc
   } catch (error) {
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
     const reason = error instanceof CloudflareAccountAlreadyLinkedError ? 'account_linked' : 'oauth_failed';
-    res.redirect(`${clientUrl}/onboarding?error=${reason}`);
+    res.redirect(`${clientUrl}/settings?error=${reason}`);
   }
 };
 

@@ -97,7 +97,6 @@ export default function GatewaysPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) { router.push('/login'); return; }
-    if (!user.hasCloudflareCredentials && !user.cloudflareOAuthConnected) { router.push('/onboarding'); return; }
     fetchGateways();
   }, [authLoading, user, router, fetchGateways]);
 
