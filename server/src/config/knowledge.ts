@@ -21,7 +21,7 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
       },
       {
         title: '[ABOUT:MISSION] Why EdgeBalancer Was Built (why-built, mission, vision, no-lock-in, control-plane-not-proxy)',
-        description: 'Ankan Saha built EdgeBalancer because deploying intelligent multi-origin routing on Cloudflare Workers should not require hand-writing boilerplate Worker code, wiring Worker Versions & Deployments APIs, or building rollback safety yourself. It follows three principles: 1) Control plane, not a proxy — Workers deploy straight into your own Cloudflare account so production traffic flows directly from Cloudflare edge PoPs to your origins; 2) Zero lock-in — every Worker script lives in your Cloudflare dashboard and stays running even if you revoke credentials; 3) Accessible pricing — Free forever, Student\'s Support (₹49/mo), and Pro (₹299/mo) as one-time INR payments via Cashfree with zero auto-renewal.',
+        description: 'Ankan Saha built EdgeBalancer because deploying intelligent multi-origin routing on Cloudflare Workers should not require hand-writing boilerplate Worker code, wiring Worker Versions & Deployments APIs, or building rollback safety yourself. It follows three principles: 1) Control plane, not a proxy — Workers deploy straight into your own Cloudflare account so production traffic flows directly from Cloudflare edge PoPs to your origins; 2) Zero lock-in — every Worker script lives in your Cloudflare dashboard and stays running even if you revoke credentials; 3) Accessible pricing — Free forever, Lite (₹49/mo), and Pro (₹299/mo) as one-time INR payments via Cashfree with zero auto-renewal.',
       },
       {
         title: '[ABOUT:CONTACT] Contact, Support, Security & Grievance Officer (contact, email, support, security-report, dpdp, grievance)',
@@ -242,12 +242,12 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
         description: 'The Free plan costs ₹0 forever and includes: up to 5 load balancers, all 7 routing strategies, 2 load balancers with active health checks, 1 Edge API Gateway with up to 5 routes, 1 rate-limit rule, 3 header rules, 5 IP rules, 2 mock routes, 1 schema rule, and 1 body-shaping rule. It does not include AI Agent generations, analytics, script download, custom placement editing, JWT auth, caching, canary, or BFF aggregation.',
       },
       {
-        title: '[PLAN:TRIAL] Student\'s Support Trial Tier (trial, 14-days, free-trial)',
-        description: 'The 14-day Student\'s Support Trial costs ₹0 (no card required) and mirrors Student plan limits: up to 10 load balancers, all 7 strategies, 5 health-check load balancers, 3 API gateways (20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules), analytics, script download, placement editing, JWT auth, caching, and identity rate limiting.',
+        title: '[PLAN:TRIAL] Pro Trial Tier (trial, 14-days, free-trial, pro-trial)',
+        description: 'The 14-day Pro Trial costs ₹0 (no card required, first-time subscribers only) and unlocks full Pro access including unlimited load balancers, unlimited API gateways/routes/rules, Autonomous Edge AI Studio, Canary deployments, Traffic Shadowing, BFF Aggregation, Header Injection, JWT auth, caching, analytics, script download, placement editing, and identity rate limiting.',
       },
       {
-        title: '[PLAN:STUDENT] Student\'s Support Plan Details & Pricing (student-tier, student-annual, pricing)',
-        description: 'Student\'s Support is ₹49 for 30 days (or ₹470/year for Student Annual, 365 days). It includes: up to 10 load balancers, all 7 strategies, 5 health-check load balancers, 3 API gateways (up to 20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules), analytics, script download, placement editing, JWT auth, edge caching, and identity rate limiting. AI Agent, Canary, Traffic Shadowing, and BFF Aggregation require Pro.',
+        title: '[PLAN:LITE] Lite Plan Details & Pricing (lite-tier, lite-annual, student-tier, student-annual, pricing)',
+        description: 'Lite is ₹49 for 30 days (or ₹470/year for Lite Annual, 365 days). It includes: up to 10 load balancers, all 7 strategies, 5 health-check load balancers, 3 API gateways (up to 20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules), analytics, script download, placement editing, JWT auth, edge caching, and identity rate limiting. AI Agent, Canary, Traffic Shadowing, and BFF Aggregation require Pro or Pro Trial.',
       },
       {
         title: '[PLAN:PRO] Pro & Pro Annual Plan Details & Pricing (pro-tier, pro-annual, unlimited, full-features)',
@@ -269,11 +269,11 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
     quotas_and_limits: [
       {
         title: '[PLAN:QUOTA_LBS] Load Balancer & Health Check Quotas by Tier (max-loadbalancers, health-checks, fleet-caps)',
-        description: 'Load balancers allowed: Free allows 5; Trial/Student allow 10; Pro/Pro Annual allow unlimited. Active health-check load balancers: Free allows 2; Trial/Student allow 5; Pro/Pro Annual allow unlimited. All 7 routing strategies are allowed on every plan.',
+        description: 'Load balancers allowed: Free allows 5; Lite allows 10; Pro Trial/Pro/Pro Annual allow unlimited. Active health-check load balancers: Free allows 2; Lite allows 5; Pro Trial/Pro/Pro Annual allow unlimited. All 7 routing strategies are allowed on every plan.',
       },
       {
         title: '[PLAN:QUOTA_GW] API Gateway Route & Policy Quotas (gateway-limits, max-routes, rate-limit-rules)',
-        description: 'API Gateway limits per plan: Free allows 1 gateway (5 routes, 1 rate-limit rule, 3 header rules, 5 IP rules, 2 mock routes, 0 RBAC rules, 1 schema rule, 1 body-shaping rule). Trial/Student allow 3 gateways (20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules). Pro/Pro Annual allow unlimited gateways and unlimited routes/rules.',
+        description: 'API Gateway limits per plan: Free allows 1 gateway (5 routes, 1 rate-limit rule, 3 header rules, 5 IP rules, 2 mock routes, 0 RBAC rules, 1 schema rule, 1 body-shaping rule). Lite allows 3 gateways (20 routes, 5 rate-limit rules, 10 header rules, 20 IP rules, 10 mock routes, 5 RBAC/schema/body-shaping rules). Pro Trial/Pro/Pro Annual allow unlimited gateways and unlimited routes/rules.',
       },
       {
         title: '[PLAN:QUOTA_AI] AI Generation Rate Limits & Failover Ladder (3-runs-per-15m, ai-cooldowns, fair-use, context-budget)',
@@ -303,11 +303,11 @@ export const KNOWLEDGE_BY_CATEGORY: Record<
     feature_matrix: [
       {
         title: '[PLAN:MATRIX_SEC] Security & Gateway Feature Matrix (rbac, jwt, schema-validation, body-shaping, identity-rate-limit)',
-        description: 'Comparison across plans: Basic header rules, IP allow/block lists, mock routes, and 1 schema/body-shaping rule are available on Free. JWT validation, RBAC rules, identity rate limiting, and Edge Caching unlock on Trial/Student (up to 5 RBAC/schema/body-shaping rules) and become unlimited on Pro. Header Injection requires Pro.',
+        description: 'Comparison across plans: Basic header rules, IP allow/block lists, mock routes, and 1 schema/body-shaping rule are available on Free. JWT validation, RBAC rules, identity rate limiting, and Edge Caching unlock on Lite (up to 5 RBAC/schema/body-shaping rules) and become unlimited on Pro Trial/Pro. Header Injection requires Pro Trial/Pro.',
       },
       {
         title: '[PLAN:MATRIX_PERF] Performance & Routing Feature Matrix (strategies, caching, canary, traffic-shadowing, bff, analytics)',
-        description: 'All 7 routing strategies are available on every plan (including Free). Analytics, script download, placement editing, and Edge Caching unlock on Trial/Student and Pro. Canary deployments, Traffic Shadowing, BFF Aggregation, and Autonomous Edge AI Studio require Pro or Pro Annual.',
+        description: 'All 7 routing strategies are available on every plan (including Free). Analytics, script download, placement editing, and Edge Caching unlock on Lite, Pro Trial, and Pro. Canary deployments, Traffic Shadowing, BFF Aggregation, and Autonomous Edge AI Studio require Pro Trial, Pro, or Pro Annual.',
       },
       {
         title: '[PLAN:MATRIX_SUPPORT] MCP & Control Plane Access Matrix (mcp, control-plane, agent-traces, deployments)',

@@ -129,7 +129,7 @@ export function registerLbTools(server: McpServer, user: McpUserContext) {
       }
       if (!planConfig.canEditPlacement) params.placement = { smartPlacement: true };
       if (params.healthCheckEnabled) {
-        if (planConfig.maxHealthCheckLBs === 0) return text({ error: 'Health Checks require a Pro or Student subscription.' });
+        if (planConfig.maxHealthCheckLBs === 0) return text({ error: 'Health Checks require a Pro or Lite subscription.' });
         if (planConfig.maxHealthCheckLBs > 0) {
           const hcCount = await LoadBalancer.countDocuments({ userId: user.userId, healthCheckEnabled: true }).catch(() => 0);
           if (hcCount >= planConfig.maxHealthCheckLBs) return text({ error: `Your plan allows health checks on ${planConfig.maxHealthCheckLBs} load balancers.` });
@@ -207,7 +207,7 @@ export function registerLbTools(server: McpServer, user: McpUserContext) {
       }
       if (!planConfig.canEditPlacement) merged.placement = existing.placement;
       if (merged.healthCheckEnabled) {
-        if (planConfig.maxHealthCheckLBs === 0) return text({ error: 'Health Checks require a Pro or Student subscription.' });
+        if (planConfig.maxHealthCheckLBs === 0) return text({ error: 'Health Checks require a Pro or Lite subscription.' });
       }
       if (merged.rateLimitEnabled && !planConfig.hasRateLimit) return text({ error: 'Rate Limiting requires a Pro subscription.' });
 

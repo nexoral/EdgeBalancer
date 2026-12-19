@@ -16,7 +16,7 @@ export async function downloadScript(req: Request, res: Response, next: NextFunc
     const { plan } = await getUserPlan(userId);
     if (!PLANS[plan].hasScriptDownload) {
       res.status(403);
-      throw new Error('Script download requires a Student or Pro subscription');
+      throw new Error('Script download requires a Lite or Pro subscription');
     }
 
     const { id } = req.params as { id: string };

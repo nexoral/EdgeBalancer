@@ -348,7 +348,7 @@ export default function LandingPage() {
             <div className="feature-card feature-card-lift p-8 border-2 border-[var(--accent)]/50 shadow-md flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="kicker text-[var(--accent)]">student&apos;s support</span>
+                  <span className="kicker text-[var(--accent)]">lite</span>
                   <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)]">14-DAY FREE TRIAL</span>
                 </div>
                 <div className="text-4xl font-bold text-[var(--text)]">

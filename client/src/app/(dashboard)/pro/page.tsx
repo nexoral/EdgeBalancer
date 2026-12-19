@@ -78,7 +78,7 @@ const GATEWAY_FEATURE_SPECS: FeatureSpec[] = [
     icon: Icons.Key,
     getTitle: (p) => (p === 'pro' ? 'JWT Auth + Downstream Claims' : p === 'student' ? 'JWT Auth + Route RBAC' : 'JWT Auth (Locked)'),
     isUnlocked: (p) => p !== 'free',
-    lockedHint: 'Requires Student or Pro',
+    lockedHint: 'Requires Lite or Pro',
   },
   {
     titleKey: 'gw-ratelimit',
@@ -93,7 +93,7 @@ const GATEWAY_FEATURE_SPECS: FeatureSpec[] = [
     icon: Icons.Zap,
     getTitle: (p) => (p === 'pro' ? 'Edge Cache & Traffic Shadowing' : p === 'student' ? 'Semantic Caching (5 paths)' : 'Edge Caching (Locked)'),
     isUnlocked: (p) => p !== 'free',
-    lockedHint: 'Requires Student or Pro',
+    lockedHint: 'Requires Lite or Pro',
   },
   {
     titleKey: 'gw-bff',
@@ -162,7 +162,7 @@ const UNIFIED_FEATURE_SPECS: FeatureSpec[] = [
     icon: Icons.Globe,
     getTitle: (p) => (p === 'free' ? 'Smart Placement (auto, locked)' : 'Custom Smart Placement & Region Pinning'),
     isUnlocked: (p) => p !== 'free',
-    lockedHint: 'Requires Student or Pro',
+    lockedHint: 'Requires Lite or Pro',
   },
   {
     titleKey: 'analytics',
@@ -170,7 +170,7 @@ const UNIFIED_FEATURE_SPECS: FeatureSpec[] = [
     icon: Icons.Layers,
     getTitle: () => 'Cloudflare Analytics per Card',
     isUnlocked: (p) => p !== 'free',
-    lockedHint: 'Requires Student or Pro',
+    lockedHint: 'Requires Lite or Pro',
   },
   {
     titleKey: 'download',
@@ -178,7 +178,7 @@ const UNIFIED_FEATURE_SPECS: FeatureSpec[] = [
     icon: Icons.Download,
     getTitle: () => 'Download Worker Scripts',
     isUnlocked: (p) => p !== 'free',
-    lockedHint: 'Requires Student or Pro',
+    lockedHint: 'Requires Lite or Pro',
   },
   {
     titleKey: 'rate-limit',
@@ -422,11 +422,11 @@ export default function ProPage() {
             </div>
           ) : isActive ? (() => {
             const isTrial = currentPlan === 'trial';
-            const featureKey: 'free' | 'student' | 'pro' = isTrial ? 'student' : currentPlan?.includes('pro') ? 'pro' : currentPlan?.includes('student') ? 'student' : 'pro';
-            const planLabel = isTrial ? 'TRIAL' : currentPlan?.includes('pro') ? 'PRO' : currentPlan?.includes('student') ? "STUDENT'S SUPPORT" : 'TRIAL';
+            const featureKey: 'free' | 'student' | 'pro' = isTrial ? 'pro' : currentPlan?.includes('pro') ? 'pro' : currentPlan?.includes('student') ? 'student' : 'pro';
+            const planLabel = isTrial ? 'PRO TRIAL' : currentPlan?.includes('pro') ? 'PRO' : currentPlan?.includes('student') ? 'LITE' : 'PRO TRIAL';
             const UPGRADE_PLANS: { key: PlanType; label: string; price: number; duration: string }[] = [
-              { key: 'student', label: "Student's Support", price: 49, duration: '30 days' },
-              { key: 'student-annual', label: "Student's Support (Annual)", price: 470, duration: '365 days' },
+              { key: 'student', label: 'Lite', price: 49, duration: '30 days' },
+              { key: 'student-annual', label: 'Lite (Annual)', price: 470, duration: '365 days' },
               { key: 'pro', label: 'Pro', price: 299, duration: '30 days' },
               { key: 'pro-annual', label: 'Pro (Annual)', price: 2870, duration: '365 days' },
             ];
@@ -898,7 +898,7 @@ export default function ProPage() {
                       <span style={{ fontSize: 13, color: 'var(--text-3)' }}>for 14 days</span>
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}>
-                      First-time only. No credit card required. All Pro features except AI.
+                      First-time only. No credit card required. Full Pro access including AI.
                     </div>
                   </div>
                   <button
@@ -988,7 +988,7 @@ export default function ProPage() {
                     background: 'linear-gradient(90deg, #3b82f6, #6366f1)',
                   }} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                    <div style={{ fontSize: 11, fontFamily: 'var(--mono)', color: '#3b82f6', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Student&apos;s Support</div>
+                    <div style={{ fontSize: 11, fontFamily: 'var(--mono)', color: '#3b82f6', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Lite</div>
                   </div>
                   <div style={{ fontSize: 36, fontWeight: 700, marginTop: 8 }}>
                     {billingPeriod === 'monthly' ? '₹49' : '₹470'}
@@ -1025,7 +1025,7 @@ export default function ProPage() {
                       color: '#fff', cursor: 'pointer',
                     }}
                   >
-                    Get Student&apos;s Support — {billingPeriod === 'monthly' ? '₹49' : '₹470'}
+                    Get Lite — {billingPeriod === 'monthly' ? '₹49' : '₹470'}
                   </button>
                 </div>
 

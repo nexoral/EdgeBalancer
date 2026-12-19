@@ -63,7 +63,17 @@ export default function SettingsPage() {
   const totpCount = user.totpDevices?.length ?? 0;
   const passkeyCount = user.passkeys?.length ?? 0;
   const total2fa = totpCount + passkeyCount;
-  const planName = user.isPro ? (user.plan === 'pro-annual' ? 'Pro Annual' : 'Pro') : (user.plan || 'Free');
+  const planName = user.plan === 'trial'
+    ? 'Pro Trial'
+    : user.plan === 'pro-annual'
+      ? 'Pro Annual'
+      : user.plan === 'pro' || user.isPro
+        ? 'Pro'
+        : user.plan === 'student-annual'
+          ? 'Lite Annual'
+          : user.plan === 'student'
+            ? 'Lite'
+            : 'Free';
   const planExpiryFormatted = user.planExpiresAt
     ? new Date(user.planExpiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
     : null;

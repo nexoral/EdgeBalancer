@@ -16,7 +16,7 @@ export function getSessionScriptTool(ctx: ToolContext) {
       try {
         const { plan } = await getUserPlan(ctx.userId);
         if (!PLANS[plan].hasScriptDownload) {
-          return fail('Script download requires a Student or Pro subscription.');
+          return fail('Script download requires a Lite or Pro subscription.');
         }
 
         const session = await Session.findOne({

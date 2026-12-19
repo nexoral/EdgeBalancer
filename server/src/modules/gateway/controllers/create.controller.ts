@@ -105,7 +105,7 @@ export async function createGateway(req: Request, res: Response, next: NextFunct
       res.status(400); throw new Error('Rate limiting requires an EdgeBalancer Pro subscription');
     }
     if ((body.rateLimitKeyType === 'header' || body.rateLimitKeyType === 'jwt') && !config.hasIdentityRateLimit) {
-      res.status(400); throw new Error('Identity-based rate limiting requires a Student or Pro plan.');
+      res.status(400); throw new Error('Identity-based rate limiting requires a Lite or Pro plan.');
     }
     if (Array.isArray(body.bffRoutes) && body.bffRoutes.length > 0 && !config.hasBffAggregation) {
       res.status(400); throw new Error('BFF Multi-Upstream Aggregation is a Pro feature.');

@@ -26,11 +26,11 @@ export function PricingCards() {
       ],
     },
     {
-      name: "Student's Support",
+      name: 'Lite',
       price: annual ? '₹470' : '₹49',
       period: annual ? '/year' : '/month',
       subnote: annual ? '365 days · ₹39/mo effective (save 20%)' : '30 days · one-time payment',
-      description: 'For students, solo builders, and indie projects.',
+      description: 'For solo builders, side projects, and indie apps.',
       highlighted: true,
       badge: 'Popular',
       features: [

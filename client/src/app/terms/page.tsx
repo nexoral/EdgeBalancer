@@ -33,7 +33,7 @@ const SECTIONS = [
   {
     title: '4. Paid Plans & One-Time Billing',
     paragraphs: [
-      'Paid plans (Student and Pro, monthly or annual) are billed in Indian Rupees (INR) as one-time purchases processed via Cashfree Payments with no auto-renewal. When a plan expires, your account reverts to Free while deployed Workers remain active in your Cloudflare account.',
+      'Paid plans (Lite and Pro, monthly or annual) are billed in Indian Rupees (INR) as one-time purchases processed via Cashfree Payments with no auto-renewal. When a plan expires, your account reverts to Free while deployed Workers remain active in your Cloudflare account.',
       'For billing, subscription, or refund inquiries, contact ANKAN SAHA at connect@ankan.in.',
     ],
   },

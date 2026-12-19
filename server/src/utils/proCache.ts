@@ -97,10 +97,10 @@ export async function getUserPlan(userId: string): Promise<UserPlanInfo> {
 /** Backward-compatible: check if user has Pro plan */
 export async function isUserPro(userId: string): Promise<boolean> {
   const { plan } = await getUserPlan(userId);
-  return plan === 'pro' || plan === 'pro-annual';
+  return plan === 'pro' || plan === 'pro-annual' || plan === 'trial';
 }
 
-/** Check if user has any paid plan (student, trial, or pro) */
+/** Check if user has any paid plan (lite, trial, or pro) */
 export async function isUserSubscribed(userId: string): Promise<boolean> {
   const { plan } = await getUserPlan(userId);
   return plan !== 'free';

@@ -38,11 +38,11 @@ const STATUS_META: Record<Payment['status'], { label: string; color: string; bg:
 };
 
 function formatPlanName(plan?: string, isPro?: boolean): string {
+  if (plan === 'trial') return 'Pro Trial';
   if (plan === 'pro-annual') return 'Pro Annual';
   if (plan === 'pro' || isPro) return 'Pro';
-  if (plan === 'student-annual') return 'Student Annual';
-  if (plan === 'student') return 'Student';
-  if (plan === 'trial') return 'Trial';
+  if (plan === 'student-annual') return 'Lite Annual';
+  if (plan === 'student') return 'Lite';
   return 'Free';
 }
 

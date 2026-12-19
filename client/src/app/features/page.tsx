@@ -40,14 +40,14 @@ const LB_PLATFORM: FeatureCard[] = [
 
 const GATEWAY_FEATURES: FeatureCard[] = [
   { icon: 'Flow', title: 'Path Routing & Rewrites', desc: 'Priority prefix rules (/api/*, /admin/*, /*) with upstream path rewriting.' },
-  { icon: 'Key', title: 'JWT Auth (HS256 / 384 / 512)', desc: 'Verify Bearer token signatures, exp, iss, and aud at the edge before origins are touched.', tag: 'Student+' },
-  { icon: 'Shield', title: 'Edge RBAC', desc: 'Require specific JWT role or scope claims per route; unauthorized calls get HTTP 403 at the edge.', tag: 'Student+' },
+  { icon: 'Key', title: 'JWT Auth (HS256 / 384 / 512)', desc: 'Verify Bearer token signatures, exp, iss, and aud at the edge before origins are touched.', tag: 'Lite+' },
+  { icon: 'Shield', title: 'Edge RBAC', desc: 'Require specific JWT role or scope claims per route; unauthorized calls get HTTP 403 at the edge.', tag: 'Lite+' },
   { icon: 'Settings', title: 'Header Transforms & Injection', desc: 'Add, override, or strip request/response headers and inject downstream auth headers.', tag: 'Pro (Injection)' },
-  { icon: 'Cloud', title: 'Edge Micro-Caching', desc: 'Cache GET responses via Cloudflare Cache API with per-route TTLs and private-header bypass.', tag: 'Student+' },
+  { icon: 'Cloud', title: 'Edge Micro-Caching', desc: 'Cache GET responses via Cloudflare Cache API with per-route TTLs and private-header bypass.', tag: 'Lite+' },
   { icon: 'Layers', title: 'Canary & Traffic Shadowing', desc: 'Split traffic percentages to canary upstreams or asynchronously mirror live requests.', tag: 'Pro' },
   { icon: 'Server', title: 'BFF Fan-Out Aggregation', desc: 'Fan out parallel upstream microservice calls from one route and merge JSON responses at the edge.', tag: 'Pro' },
   { icon: 'Lock', title: 'IP Allow / Deny (CIDR)', desc: 'Permit or block IPv4/IPv6 CIDR ranges per route at the edge perimeter.' },
-  { icon: 'Activity', title: 'Global & Identity Rate Limits', desc: 'Enforce per-route limits globally or keyed by X-API-Key / JWT identity with 429 Retry-After.', tag: 'Student+ (Identity)' },
+  { icon: 'Activity', title: 'Global & Identity Rate Limits', desc: 'Enforce per-route limits globally or keyed by X-API-Key / JWT identity with 429 Retry-After.', tag: 'Lite+ (Identity)' },
   { icon: 'Shield', title: 'Schema & Body Shaping', desc: 'Validate JSON payloads and strip sensitive fields (e.g. password_hash) before returning responses.' },
   { icon: 'Copy', title: 'Mock Routes & Custom 502/503', desc: 'Serve static JSON stubs or branded JSON/HTML maintenance payloads when origins are offline.' },
   { icon: 'Globe', title: 'WebSockets, HTTP/2 & gRPC', desc: 'Pass through WebSocket upgrades, CORS preflight caching, and multiplexed gRPC streams.' },

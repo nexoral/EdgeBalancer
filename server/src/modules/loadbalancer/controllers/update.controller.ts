@@ -52,7 +52,7 @@ export async function updateLoadBalancer(req: Request, res: Response, next: Next
     if (req.body.healthCheckEnabled) {
       if (config.maxHealthCheckLBs === 0) {
         res.status(400);
-        throw new Error('Health Checks require an EdgeBalancer Pro or Student subscription');
+        throw new Error('Health Checks require an EdgeBalancer Pro or Lite subscription');
       }
       if (config.maxHealthCheckLBs > 0) {
         const lb = await LoadBalancer.findOne({ _id: id, userId }).select('healthCheckEnabled').lean() as any;

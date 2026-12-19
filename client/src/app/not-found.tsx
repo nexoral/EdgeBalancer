@@ -10,7 +10,7 @@ The page you are looking for does not exist or has been moved.
 
 - [Home](https://edge.nexoral.in/) - Dashboard and overview
 - [Features](https://edge.nexoral.in/features) - 7 LB strategies + 9 gateway features
-- [Pricing](https://edge.nexoral.in/pricing) - Free / Student / Pro plans
+- [Pricing](https://edge.nexoral.in/pricing) - Free / Lite / Pro plans
 - [API Documentation](https://edge.nexoral.in/openapi.json) - OpenAPI 3.1 spec
 - [Developer Portal](https://edge.nexoral.in/developers) - Quickstart, API keys, docs
 - [LLMs.txt](https://edge.nexoral.in/llms.txt) - Agent instructions

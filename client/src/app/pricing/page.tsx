@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Pricing — EdgeBalancer',
   description:
-    'EdgeBalancer pricing: Free tier (₹0, 5 load balancers), Student (₹49/mo or ₹470/yr), and Pro (₹299/mo or ₹2,870/yr) with unlimited balancers, gateways, and Edge Ai. One-time payments via Cashfree.',
+    'EdgeBalancer pricing: Free tier (₹0, 5 load balancers), Lite (₹49/mo or ₹470/yr), and Pro (₹299/mo or ₹2,870/yr) with unlimited balancers, gateways, and Edge Ai. One-time payments via Cashfree.',
   alternates: { canonical: 'https://edge.nexoral.in/pricing' },
 };
 
@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: 'Can I try paid features before buying?',
-    a: "Yes. Eligible users can activate a 14-day Student's Support Trial (₹0, no card required) from the Pro/Upgrade page inside the dashboard.",
+    a: "Yes. Eligible first-time users can activate a 14-day Pro Trial (₹0, no card required) from the Pro/Upgrade page inside the dashboard with full Pro access including Edge Ai.",
   },
   {
     q: 'Are there recurring charges or auto-renewal?',
@@ -80,7 +80,7 @@ export default function PricingPage() {
                 <tr className="border-b border-[var(--line)] font-mono text-xs text-[var(--text-3)]">
                   <th className="py-3.5 px-4">Capability</th>
                   <th className="py-3.5 px-4">Free (₹0)</th>
-                  <th className="py-3.5 px-4">Student (₹49/mo)</th>
+                  <th className="py-3.5 px-4">Lite (₹49/mo)</th>
                   <th className="py-3.5 px-4 text-[var(--accent)]">Pro (₹299/mo)</th>
                 </tr>
               </thead>

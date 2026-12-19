@@ -52,7 +52,7 @@ export function updateLoadBalancerTool(ctx: ToolContext) {
       if (merged.strategy && !isStrategyAllowed(updatePlan, merged.strategy)) return fail(`The "${merged.strategy}" strategy requires a higher plan. Upgrade to unlock all strategies.`);
       if (!updateConfig.canEditPlacement) merged.placement = existing.placement;
       if (merged.healthCheckEnabled) {
-        if (updateConfig.maxHealthCheckLBs === 0) return fail('Health Checks require an EdgeBalancer Pro or Student subscription');
+        if (updateConfig.maxHealthCheckLBs === 0) return fail('Health Checks require an EdgeBalancer Pro or Lite subscription');
         if (updateConfig.maxHealthCheckLBs > 0 && !existing.healthCheckEnabled) {
           let hcCount = 0;
           try { hcCount = await LoadBalancer.countDocuments({ userId: ctx.userId, healthCheckEnabled: true }); } catch { hcCount = 0; }
