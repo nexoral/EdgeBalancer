@@ -221,7 +221,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <span class="pill blue mono">OAuth 2.0 + PKCE${codeChallengeMethod ? ` (${escapeHtml(codeChallengeMethod)})` : ''}</span>
-        <span class="pill green mono">26 MCP Tools</span>
+        <span class="pill green mono">32 MCP Tools</span>
       </div>
     </div>
 
@@ -256,7 +256,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <h2 style="margin-bottom:0;">Capabilities Covered (32 Tools)</h2>
             <div style="display:flex;gap:6px;">
-              <span class="chip read mono">green = read (19)</span>
+              <span class="chip read mono">green = read (20)</span>
               <span class="chip write mono">blue = write (12)</span>
             </div>
           </div>
@@ -297,7 +297,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
             <div class="group-item">
               <div class="group-head">
                 <span class="group-title">Diagnostics &amp; Health</span>
-                <span class="group-count mono">5 tools</span>
+                <span class="group-count mono">6 tools</span>
               </div>
               <div class="group-desc">Read Cloudflare Worker analytics, inspect live origin health checks, probe origins, verify CF token scopes, and re-probe failing origins.</div>
               <div class="tool-chips mono">
@@ -348,7 +348,7 @@ export async function handleAuthorizeGet(request: FastifyRequest, reply: Fastify
         <p class="sub" style="margin-bottom:16px;">${escapeHtml(ctaSub)}</p>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-          <span class="pill green mono">mcp:read · 19 tools</span>
+          <span class="pill green mono">mcp:read · 20 tools</span>
           <span class="pill blue mono">mcp:write · 12 tools</span>
         </div>
 
