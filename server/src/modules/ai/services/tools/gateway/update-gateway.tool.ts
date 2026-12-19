@@ -44,7 +44,7 @@ export function updateGatewayTool(ctx: ToolContext) {
       if (merged.cacheConfig?.enabled && !upCfg.hasCaching) return fail('Response caching requires a paid plan.');
       if (merged.canary?.enabled && !upCfg.hasCanary) return fail('Canary splitting is a Pro feature.');
       if (merged.rateLimitEnabled && !upCfg.hasRateLimit) return fail('Rate limiting requires an EdgeBalancer Pro subscription');
-      if ((merged.rateLimitKeyType === 'header' || merged.rateLimitKeyType === 'jwt') && !upCfg.hasIdentityRateLimit) return fail('Identity-based rate limiting requires a Student or Pro plan.');
+      if ((merged.rateLimitKeyType === 'header' || merged.rateLimitKeyType === 'jwt') && !upCfg.hasIdentityRateLimit) return fail('Identity-based rate limiting requires a Lite or Pro plan.');
       if (Array.isArray(merged.bffRoutes) && merged.bffRoutes.length > 0 && !upCfg.hasBffAggregation) return fail('BFF Multi-Upstream Aggregation is a Pro feature.');
       if (merged.shadowConfig?.enabled && !upCfg.hasTrafficShadowing) return fail('Traffic Shadowing is a Pro feature.');
       if (merged.jwtAuth?.injectHeaders && !upCfg.hasHeaderInjection) return fail('Downstream Header Injection is a Pro feature.');

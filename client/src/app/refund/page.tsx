@@ -16,14 +16,14 @@ const SECTIONS = [
   },
   {
     title: '2. Free Tier & 14-Day Trial',
-    text: 'The Free plan (₹0) and 14-day Student Trial (₹0) collect no payment, so no refund applies. Trial access automatically reverts to Free upon expiry.',
+    text: 'The Free plan (₹0) and 14-day Pro Trial (₹0) collect no payment, so no refund applies. Trial access automatically reverts to Free upon expiry.',
   },
   {
-    title: '3. Monthly Plans (Student ₹49 · Pro ₹299)',
+    title: '3. Monthly Plans (Lite ₹49 · Pro ₹299)',
     text: 'Monthly plans have a 30-day tenure (one-time payment, no auto-renewal). A full refund is available within 3 calendar days of purchase only if no load balancer or API gateway has been created/deployed under the order. Once deployed, the service is considered consumed and non-refundable.',
   },
   {
-    title: '4. Annual Plans (Student ₹470 · Pro ₹2,870)',
+    title: '4. Annual Plans (Lite ₹470 · Pro ₹2,870)',
     text: 'Annual plans have a 365-day tenure (one-time payment, no auto-renewal). A full refund is available within 7 calendar days of purchase only if no load balancer or API gateway has been created/deployed under the order.',
   },
   {

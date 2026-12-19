@@ -85,7 +85,7 @@ const FAQ_CATEGORIES = [
     faqs: [
       {
         q: 'Is EdgeBalancer free?',
-        a: "Yes — the Free plan is ₹0 forever (up to 5 load balancers, 1 API gateway, all 7 strategies, and MCP access). Paid plans are Student's Support (₹49/mo or ₹470/yr, with a 14-day free trial) and Pro (₹299/mo or ₹2,870/yr).",
+        a: "Yes — the Free plan is ₹0 forever (up to 5 load balancers, 1 API gateway, all 7 strategies, and MCP access). Paid plans are Lite (₹49/mo or ₹470/yr) and Pro (₹299/mo or ₹2,870/yr, with a 14-day free Pro Trial including AI).",
       },
       {
         q: 'Are there auto-renewals or per-request charges from EdgeBalancer?',

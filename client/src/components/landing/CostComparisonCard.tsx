@@ -23,7 +23,7 @@ export function CostComparisonCard() {
         }
       : balancerCount <= 10
         ? {
-            name: "Student's Support",
+            name: 'Lite',
             monthlyLabel: '₹49',
             period: '/month',
             subtitle: 'Up to 10 load balancers · 3 gateways · 14-day free trial',

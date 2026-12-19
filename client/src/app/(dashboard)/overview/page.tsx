@@ -207,7 +207,7 @@ export default function OverviewPage() {
                 <div style={{ minWidth: 0 }}>
                   <div className="kicker" style={{ fontSize: 11, marginBottom: 3 }}>Active plan</div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', textTransform: 'capitalize' }}>
-                    {user?.plan ? user.plan.replace('-', ' ') : 'free'}
+                    {user?.plan === 'trial' ? 'Pro Trial' : user?.plan === 'student-annual' ? 'Lite Annual' : user?.plan === 'student' ? 'Lite' : user?.plan ? user.plan.replace('-', ' ') : 'free'}
                   </div>
                 </div>
                 <span className="mono" style={{ fontSize: 10.5, color: user?.isPro ? 'var(--green)' : 'var(--accent)', flexShrink: 0 }}>

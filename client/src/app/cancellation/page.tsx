@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: '1. One-Time Plans — Zero Auto-Renewal',
-    text: 'All EdgeBalancer paid plans — Student (₹49 / 30 days), Pro (₹299 / 30 days), Student Annual (₹470 / 365 days), and Pro Annual (₹2,870 / 365 days) — are one-time purchases via Cashfree. There is no auto-renewal and no recurring billing.',
+    text: 'All EdgeBalancer paid plans — Lite (₹49 / 30 days), Pro (₹299 / 30 days), Lite Annual (₹470 / 365 days), and Pro Annual (₹2,870 / 365 days) — are one-time purchases via Cashfree. There is no auto-renewal and no recurring billing.',
   },
   {
     title: '2. How Cancellation Works',

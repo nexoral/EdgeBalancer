@@ -1114,7 +1114,7 @@ export default function EditLoadBalancerPage() {
                     By default, the load balancer runs near your <strong>visitors</strong> for the fastest response. Turn this on if your server is slow — the load balancer will move closer to your <strong>server</strong> instead, cutting the round-trip time between them. Good for heavy APIs; skip for static sites.
                     {!user?.isSubscribed && (
                       <span style={{ display: "block", marginTop: 6, color: "var(--accent)", fontWeight: 500 }}>
-                        Upgrade to Student or Pro to customize placement.
+                        Upgrade to Lite or Pro to customize placement.
                       </span>
                     )}
                   </div>

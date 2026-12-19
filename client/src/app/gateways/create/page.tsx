@@ -130,8 +130,7 @@ export default function CreateGatewayPage() {
   const plan = (user?.plan || 'free') as string;
   const isPro = !!user?.isPro;
   const isFree = plan === 'free';
-  const isTrialOrStudent = plan === 'trial' || plan === 'student' || plan === 'student-annual';
-  const isStudent = isTrialOrStudent;
+  const isLite = plan === 'student' || plan === 'student-annual';
   const canJwt = !isFree;
   const canCache = !isFree;
   const canCanary = isPro;
@@ -145,11 +144,11 @@ export default function CreateGatewayPage() {
   const rbacLimit = isPro ? Infinity : isFree ? 0 : 5;
   const schemaLimit = isPro ? Infinity : isFree ? 1 : 5;
   const bodyShapingLimit = isPro ? Infinity : isFree ? 1 : 5;
-  const canIdentityRateLimit = isPro || isStudent;
+  const canIdentityRateLimit = isPro || isLite;
   const canBff = isPro;
   const canShadow = isPro;
   const canHeaderInjection = isPro;
-  const canRbac = isPro || isStudent;
+  const canRbac = isPro || isLite;
 
   const [form, setForm] = useState({
     name: '',
@@ -587,7 +586,7 @@ export default function CreateGatewayPage() {
                 <div style={{ padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Icons.Lock size={14} stroke="var(--text-3)" />
-                    <span style={{ fontSize: 13, color: 'var(--text-2)' }}>JWT Auth is available on Trial / Student / Pro</span>
+                    <span style={{ fontSize: 13, color: 'var(--text-2)' }}>JWT Auth is available on Lite / Pro / Trial</span>
                   </div>
                   <Link href="/pro"><button className="btn btn-primary btn-sm">Upgrade</button></Link>
                 </div>
@@ -637,7 +636,7 @@ export default function CreateGatewayPage() {
                       <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                           <span style={{ fontSize: 13, fontWeight: 500 }}>Route-Level RBAC {rbacLimit !== Infinity && `(${form.rbacRules.length}/${rbacLimit})`}</span>
-                          <span style={{ fontSize: 10, color: 'var(--accent)', background: 'var(--accent-dim)', padding: '2px 6px', borderRadius: 4 }}>Student / Pro</span>
+                          <span style={{ fontSize: 10, color: 'var(--accent)', background: 'var(--accent-dim)', padding: '2px 6px', borderRadius: 4 }}>Lite / Pro</span>
                         </div>
                         <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8 }}>Block requests on matching paths with 403 Forbidden unless the token has a required role.</div>
                         {form.rbacRules.map((r, i) => (
@@ -651,11 +650,11 @@ export default function CreateGatewayPage() {
                         ))}
                         <button type="button" className="btn btn-ghost" disabled={!canRbac || form.rbacRules.length >= rbacLimit}
                           onClick={() => {
-                            if (!canRbac) { toast.error('RBAC requires a Student or Pro plan.'); return; }
+                            if (!canRbac) { toast.error('RBAC requires a Lite or Pro plan.'); return; }
                             if (form.rbacRules.length >= rbacLimit) { toast.error(`RBAC limit reached (${rbacLimit})`); return; }
                             update('rbacRules', [...form.rbacRules, { path: '', requiredRoles: ['admin'] }]);
                           }} style={{ fontSize: 12, opacity: (!canRbac || form.rbacRules.length >= rbacLimit) ? 0.4 : 1 }}>
-                          + Add RBAC rule {!canRbac && '(Requires Student/Pro)'}
+                          + Add RBAC rule {!canRbac && '(Requires Lite/Pro)'}
                         </button>
                       </div>
                     </div>
@@ -727,7 +726,7 @@ export default function CreateGatewayPage() {
                 <div style={{ padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Icons.Lock size={14} stroke="var(--text-3)" />
-                    <span style={{ fontSize: 13, color: 'var(--text-2)' }}>Caching is available on Trial / Student / Pro</span>
+                    <span style={{ fontSize: 13, color: 'var(--text-2)' }}>Caching is available on Lite / Pro / Trial</span>
                   </div>
                   <Link href="/pro"><button className="btn btn-primary btn-sm">Upgrade</button></Link>
                 </div>
@@ -934,13 +933,13 @@ export default function CreateGatewayPage() {
                       <div className="field" style={{ maxWidth: 440 }}>
                         <label className="field-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                           <span>Rate Limit Key Identity</span>
-                          {!canIdentityRateLimit && <span style={{ fontSize: 10, color: 'var(--accent)', background: 'var(--accent-dim)', padding: '2px 6px', borderRadius: 4 }}>Student / Pro</span>}
+                          {!canIdentityRateLimit && <span style={{ fontSize: 10, color: 'var(--accent)', background: 'var(--accent-dim)', padding: '2px 6px', borderRadius: 4 }}>Lite / Pro</span>}
                         </label>
                         <div style={{ display: 'flex', gap: 8 }}>
                           <select className="input" value={form.rateLimitKeyType}
                             onChange={e => {
                               if (!canIdentityRateLimit && e.target.value !== 'ip') {
-                                toast.error('Identity-based rate limiting requires a Student or Pro plan.');
+                                toast.error('Identity-based rate limiting requires a Lite or Pro plan.');
                                 return;
                               }
                               update('rateLimitKeyType', e.target.value);
@@ -1136,7 +1135,7 @@ export default function CreateGatewayPage() {
                       By default, the gateway runs near your <strong>visitors</strong> for the fastest response. Turn this on if your upstream is slow — the gateway will move closer to your <strong>upstream</strong> instead, cutting round-trip latency.
                       {!user?.isSubscribed && (
                         <span style={{ display: 'block', marginTop: 6, color: 'var(--accent)', fontWeight: 500 }}>
-                          Upgrade to Student or Pro to customize placement.
+                          Upgrade to Lite or Pro to customize placement.
                         </span>
                       )}
                     </div>

@@ -61,7 +61,7 @@ export default function AboutPage() {
               and immutable Session snapshots for instant rollback.
             </p>
             <p>
-              Pricing is transparent and accessible: Free forever (up to 5 balancers), Student&apos;s Support (₹49/mo), and Pro (₹299/mo)
+              Pricing is transparent and accessible: Free forever (up to 5 balancers), Lite (₹49/mo), and Pro (₹299/mo)
               as one-time INR payments via Cashfree with zero auto-renewal.
             </p>
             <div className="pt-4 flex flex-wrap gap-3">

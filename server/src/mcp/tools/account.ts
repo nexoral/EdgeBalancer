@@ -102,7 +102,7 @@ export function registerAccountTools(server: McpServer, user: McpUserContext) {
     async ({ sessionId }) => {
       const { plan } = await getUserPlan(user.userId);
       if (!PLANS[plan].hasScriptDownload) {
-        return text({ error: 'Script download requires a Student or Pro subscription.' });
+        return text({ error: 'Script download requires a Lite or Pro subscription.' });
       }
       if (!mongoose.Types.ObjectId.isValid(sessionId)) {
         return text({ error: 'Invalid session ID.' });

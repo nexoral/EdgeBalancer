@@ -47,11 +47,11 @@ export async function createLoadBalancer(req: Request, res: Response, next: Next
       req.body.placement = { smartPlacement: true };
     }
 
-    // Health check limit (Student: max 5 LBs with HC)
+    // Health check limit (Lite: max 5 LBs with HC)
     if (req.body.healthCheckEnabled) {
       if (config.maxHealthCheckLBs === 0) {
         res.status(400);
-        throw new Error('Health Checks require an EdgeBalancer Pro or Student subscription');
+        throw new Error('Health Checks require an EdgeBalancer Pro or Lite subscription');
       }
       if (config.maxHealthCheckLBs > 0) {
         const hcCount = await LoadBalancer.countDocuments({ userId, healthCheckEnabled: true });

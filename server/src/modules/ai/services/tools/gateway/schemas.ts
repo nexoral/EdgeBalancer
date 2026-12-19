@@ -199,7 +199,7 @@ export const GATEWAY_CONFIG_PROPERTIES = {
   },
   rateLimitEnabled: { type: 'boolean' },
   rateLimitRequestsPerMinute: { type: 'integer', minimum: 0, maximum: 100000 },
-  rateLimitKeyType: { type: 'string', enum: ['ip', 'header', 'jwt'], description: 'Rate limit by IP address, custom API key header, or JWT sub claim. Identity limits require Student/Pro.' },
+  rateLimitKeyType: { type: 'string', enum: ['ip', 'header', 'jwt'], description: 'Rate limit by IP address, custom API key header, or JWT sub claim. Identity limits require Lite/Pro.' },
   rateLimitHeaderName: { type: 'string', description: 'Header name when rateLimitKeyType is "header", default X-API-Key' },
   placement: {
     type: 'object',

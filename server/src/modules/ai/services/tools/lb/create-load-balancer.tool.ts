@@ -53,7 +53,7 @@ export function createLoadBalancerTool(ctx: ToolContext) {
       if (input.strategy && !isStrategyAllowed(plan, input.strategy)) return fail(`The "${input.strategy}" strategy requires a higher plan. Upgrade to unlock all strategies.`);
       if (!config.canEditPlacement) input.placement = { smartPlacement: true };
       if (input.healthCheckEnabled) {
-        if (config.maxHealthCheckLBs === 0) return fail('Health Checks require an EdgeBalancer Pro or Student subscription');
+        if (config.maxHealthCheckLBs === 0) return fail('Health Checks require an EdgeBalancer Pro or Lite subscription');
         if (config.maxHealthCheckLBs > 0) {
           let hcCount = 0;
           try { hcCount = await LoadBalancer.countDocuments({ userId: ctx.userId, healthCheckEnabled: true }); } catch { hcCount = 0; }

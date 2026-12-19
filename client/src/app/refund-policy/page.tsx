@@ -16,11 +16,11 @@ const SECTIONS = [
   },
   {
     title: '2. Free Tier & 14-Day Trial',
-    text: 'The Free plan (₹0) and 14-day Student Trial (₹0) collect no payment, so no refund applies. Trial access automatically reverts to Free upon expiry.',
+    text: 'The Free plan (₹0) and 14-day Pro Trial (₹0) collect no payment, so no refund applies. Trial access automatically reverts to Free upon expiry.',
   },
   {
     title: '3. Monthly & Annual Refund Eligibility',
-    text: 'Monthly plans (Student ₹49 / 30 days, Pro ₹299 / 30 days) are eligible for a full refund within 3 calendar days of purchase, and Annual plans (Student ₹470 / 365 days, Pro ₹2,870 / 365 days) within 7 calendar days of purchase, only if no load balancer or API gateway has been created/deployed under the order. Once deployed, the service is considered consumed and non-refundable.',
+    text: 'Monthly plans (Lite ₹49 / 30 days, Pro ₹299 / 30 days) are eligible for a full refund within 3 calendar days of purchase, and Annual plans (Lite ₹470 / 365 days, Pro ₹2,870 / 365 days) within 7 calendar days of purchase, only if no load balancer or API gateway has been created/deployed under the order. Once deployed, the service is considered consumed and non-refundable.',
   },
   {
     title: '4. One-Time Plans & Cancellation',

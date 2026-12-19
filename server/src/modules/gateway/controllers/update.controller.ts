@@ -74,7 +74,7 @@ export async function updateGateway(req: Request, res: Response, next: NextFunct
     }
     const effectiveKeyType = body.rateLimitKeyType ?? existing.rateLimitKeyType;
     if ((effectiveKeyType === 'header' || effectiveKeyType === 'jwt') && !config.hasIdentityRateLimit) {
-      res.status(400); throw new Error('Identity-based rate limiting requires a Student or Pro plan.');
+      res.status(400); throw new Error('Identity-based rate limiting requires a Lite or Pro plan.');
     }
     const effectiveBff = body.bffRoutes ?? existing.bffRoutes ?? [];
     if (Array.isArray(effectiveBff) && effectiveBff.length > 0 && !config.hasBffAggregation) {

@@ -267,7 +267,17 @@ export default function McpSettingsPage() {
 
   const activeClient = MCP_CLIENTS.find((c) => c.id === selectedClient) ?? MCP_CLIENTS[0];
   const cfReady = !!user.hasCloudflareCredentials;
-  const planName = user.isPro ? (user.plan === 'pro-annual' ? 'Pro Annual' : 'Pro') : (user.plan || 'Free');
+  const planName = user.plan === 'trial'
+    ? 'Pro Trial'
+    : user.plan === 'pro-annual'
+      ? 'Pro Annual'
+      : user.plan === 'pro' || user.isPro
+        ? 'Pro'
+        : user.plan === 'student-annual'
+          ? 'Lite Annual'
+          : user.plan === 'student'
+            ? 'Lite'
+            : 'Free';
 
   const filteredGroups = FEATURE_ACCESS.map((group) => ({
     ...group,
