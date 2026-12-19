@@ -1,11 +1,10 @@
 import { PaymentHistory } from '../../../models/PaymentHistory';
 import { User } from '../../../models/User';
 import { PLANS, type PlanType } from '../../../config/plans';
-import { createOrder } from '../services/cashfree.service';
+import { createOrder, generateOrderId } from '../services/cashfree.service';
 import { activatePlan, getUserPlan, resolveAndSaveUserPhone } from '../services/subscription.service';
 import { PENDING_TTL_MS, schedulePendingOrderCleanup } from '../services/pending-cleanup.service';
 import type { AppHandler } from '../../../types/http';
-import { resolvePlan } from '../../../config/plans';
 
 const VALID_PLANS: PlanType[] = ['trial', 'student', 'pro', 'student-annual', 'pro-annual'];
 
@@ -74,7 +73,7 @@ export const createPaymentOrder: AppHandler = async (req, res) => {
     }
     const trialPayment = await PaymentHistory.create({
       userId,
-      orderId: `trial-${userId}-${Date.now()}`,
+      orderId: generateOrderId('trial-', 15),
       amount: 0,
       currency: 'INR',
       status: 'SUCCESS',
