@@ -25,6 +25,14 @@ export interface CreateOrderResult {
   paymentSessionId: string | null;
 }
 
+export function generateOrderId(prefix: string, totalLength: number): string {
+  const hexLen = totalLength - prefix.length;
+  if (hexLen < 1 || hexLen > 32) {
+    throw new RangeError(`generateOrderId: random length must be 1..32 (got ${hexLen})`);
+  }
+  return `${prefix}${randomUUID().replace(/-/g, '').slice(0, hexLen)}`;
+}
+
 /** Create a Cashfree order for the Pro subscription */
 export async function createOrder(
   userId: string,
@@ -34,7 +42,7 @@ export async function createOrder(
   orderNote: string,
 ): Promise<CreateOrderResult> {
   const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
-  const orderId = `ebp_${randomUUID().replace(/-/g, '').slice(0, 20)}`;
+  const orderId = generateOrderId('ebp_', 24);
 
   const request = {
     order_amount: amount,
