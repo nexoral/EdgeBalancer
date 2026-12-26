@@ -187,8 +187,8 @@ jobs:
           context: ./server
           push: true
           platforms: linux/amd64
-          provenance: false
-          sbom: false
+          provenance: true
+          sbom: true
           tags: |
             ghcr.io/${{ steps.owner.outputs.name }}/edgebalancer-server:${{ steps.version.outputs.version }}
             ghcr.io/${{ steps.owner.outputs.name }}/edgebalancer-server:${{ github.sha }}
