@@ -8,8 +8,8 @@ context: |
   - All client-to-server calls use `${NEXT_PUBLIC_API_URL}/api` with `withCredentials: true` (httpOnly cookies). Never store JWTs in `localStorage` or `sessionStorage`.
   - Cloudflare credentials are encrypted at rest with AES-256-GCM (IV + GCM tag stored alongside ciphertext). `ENCRYPTION_KEY` must be exactly 64 hex chars (fail fast on boot otherwise). Never log plaintext tokens or secrets.
   - Authentication is Firebase OAuth only (Google + GitHub). No passwords exist; `/register` 307-redirects to `/login`. Identity anchor is `User.firebaseUid`.
-  - 2FA supports only TOTP (`totpDevices[]`, `hasTotp()` is single source of truth, 90s single-use lock) and WebAuthn passkeys (`passkeyCredentials[]`). No SMS, email OTP, or recovery codes exist.
-  - 2FA challenge tokens (`eb_2fa`) carry `stage: '2fa_required'`; `authenticate` middleware must reject any token containing `stage`.
+  - 2FA supports TOTP (`totpDevices[]`, `hasTotp()` is single source of truth, 90s single-use lock), WebAuthn passkeys (`passkeys[]`), and 5 one-time-shown 8-digit backup codes (`backupCodes[]`, salted `crypto.scrypt` hashes, sign-in fallback only, auto-cleared when the last TOTP/passkey is removed). No SMS or email OTP exist.
+  - 2FA challenge tokens (`eb_2fa`) carry `stage: 'pending-2fa'`; `authenticate` middleware must reject any token containing `stage`.
 
   Data, Worker & Concurrency invariants:
   - Load balancer and Gateway names are 3-50 chars, lowercase alphanumeric with hyphens, locked after creation. `scriptName` is derived via `generateScriptName(name)` with compound unique index `{ userId, scriptName }`.
@@ -36,7 +36,7 @@ rules:
     - "Always state what is in scope and out of scope."
     - "Identify affected subsystems (`client/`, `server/`, `k8s/`, MCP, Worker templates) and any changes to API contracts, MongoDB indexes, or Cloudflare deployment flows."
     - "Flag any governance-gated actions (index drops, live Cloudflare mutations, breaking changes)."
-    - "Stay grounded in EdgeBalancer invariants: never propose password auth, SMS/email 2FA, recovery codes, or client-side Cloudflare calls."
+    - "Stay grounded in EdgeBalancer invariants: never propose password auth, SMS/email 2FA, or client-side Cloudflare calls."
   specs:
     - "Specify REST endpoints using `/api/...` paths, the `{ success, data, message }` response wrapper, and httpOnly cookie auth boundaries."
     - "Cover edge cases, concurrency, failure modes, and security invariants (2FA `stage` rejection, Redis lock 409 conflicts, cancellation, idempotency, AES-256-GCM handling, `cloudflareAccountHash` uniqueness)."

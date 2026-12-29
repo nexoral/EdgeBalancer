@@ -38,9 +38,10 @@ if (missingEnvVars.length > 0) {
   process.exit(1);
 }
 
-// Validate ENCRYPTION_KEY length (must be 64 characters for 32-byte hex)
-if (process.env.ENCRYPTION_KEY && process.env.ENCRYPTION_KEY.length !== 64) {
-  console.error('❌ ENCRYPTION_KEY must be exactly 64 characters (32-byte hex string)');
+// Validate ENCRYPTION_KEY format (must be 64 hex characters for 32-byte key)
+const trimmedEncryptionKey = process.env.ENCRYPTION_KEY?.trim() ?? '';
+if (!/^[0-9a-fA-F]{64}$/.test(trimmedEncryptionKey)) {
+  console.error('❌ ENCRYPTION_KEY must be a 64-character hex string (32-byte key)');
   process.exit(1);
 }
 

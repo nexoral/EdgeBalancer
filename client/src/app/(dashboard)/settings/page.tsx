@@ -399,7 +399,7 @@ function TwoFactorSection({ user, refreshUser }: any) {
           </div>
         </div>
         <p style={{ fontSize: 13, color: 'var(--text-3)', margin: '6px 0 0', lineHeight: 1.55 }}>
-          Add a second verification step after sign-in. Enroll a spare device — there are no recovery codes, so a backup keeps you from being locked out.
+          Add a second verification step after sign-in. Enroll a spare device or generate one-time backup codes to avoid getting locked out.
         </p>
       </div>
 
@@ -407,6 +407,8 @@ function TwoFactorSection({ user, refreshUser }: any) {
         <TotpCard user={user} refreshUser={refreshUser} onPrefer={setPreference} />
         <PasskeyCard user={user} refreshUser={refreshUser} onPrefer={setPreference} />
       </div>
+
+      <BackupCodesCard user={user} refreshUser={refreshUser} />
 
       {/* Security & Session Guarantees */}
       <div
@@ -431,7 +433,7 @@ function TwoFactorSection({ user, refreshUser }: any) {
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Icons.Key size={13} style={{ color: 'var(--text-2)' }} />
-          No static recovery codes — enroll a spare device
+          One-time scrypt-hashed backup codes
         </span>
       </div>
     </motion.div>
@@ -638,7 +640,7 @@ function TotpCard({ user, refreshUser, onPrefer }: any) {
   const codePrompt = mode === 'enrolling'
     ? 'Enter the 6-digit code your app is showing to finish setup.'
     : devices.length > 1
-      ? 'Enter a code from one of your other authenticator apps to remove this one.'
+      ? 'Enter a code from any of your authenticator apps (including this one) to remove it.'
       : 'This is your last authenticator app — removing it turns two-factor authentication off.';
 
   return (
@@ -977,6 +979,208 @@ function PasskeyCard({ user, refreshUser, onPrefer }: any) {
             : `Remove "${removeTarget?.name}"? It will no longer work at sign-in.`
         }
         confirmText="Remove"
+        confirmVariant="danger"
+        loading={busy}
+      />
+    </div>
+  );
+}
+
+function BackupCodesCard({ user, refreshUser }: any) {
+  const totpCount = user?.totpDevices?.length ?? 0;
+  const passkeyCount = user?.passkeys?.length ?? 0;
+  const hasTwoFactor = totpCount > 0 || passkeyCount > 0;
+  const remaining = user?.backupCodesRemaining ?? 0;
+  const total = user?.backupCodesTotal ?? 0;
+
+  // Kept strictly in memory so codes are never persisted in browser storage.
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
+
+  const generate = async () => {
+    setBusy(true);
+    try {
+      const response = await api.generateBackupCodes();
+      const generated: string[] = response.data?.codes ?? [];
+      setCodes(generated);
+      setConfirmRegenerate(false);
+      await refreshUser();
+      toast.success(total > 0 ? 'New backup codes generated' : 'Backup codes generated');
+    } catch (error: any) {
+      toast.error(error.message || 'Could not generate backup codes');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCopyAll = async () => {
+    if (!codes?.length) return;
+    try {
+      await navigator.clipboard.writeText(codes.join('\n'));
+      toast.success('Backup codes copied');
+    } catch {
+      toast.error('Could not copy backup codes');
+    }
+  };
+
+  const handleDownload = () => {
+    if (!codes?.length) return;
+    const content = [
+      'EdgeBalancer Backup Codes',
+      'Each code can be used once to sign in if you lose access to your authenticator app or passkey.',
+      '',
+      ...codes,
+      '',
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'edgebalancer-backup-codes.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="feature-card" style={{ padding: 'clamp(18px, 2.5vw, 24px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 30, height: 30, borderRadius: 8,
+            background: 'var(--bg-2)', border: '1px solid var(--line)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          }}>
+            <Icons.Lock size={14} style={{ color: 'var(--accent)' }} />
+          </div>
+          <div>
+            <h3 style={{ fontSize: 16, margin: 0, fontWeight: 600, letterSpacing: '-0.015em' }}>Backup Codes</h3>
+            <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Single-use 8-digit sign-in recovery codes</div>
+          </div>
+        </div>
+        <span
+          className="mono"
+          style={{
+            fontSize: 10.5,
+            fontWeight: 600,
+            padding: '2px 8px',
+            borderRadius: 999,
+            background: remaining > 0 ? 'var(--green-dim)' : 'var(--bg-2)',
+            color: remaining > 0 ? 'var(--green)' : 'var(--text-3)',
+            border: '1px solid var(--line)',
+            flexShrink: 0,
+          }}
+        >
+          {total > 0 ? `${remaining} / ${total} remaining` : 'Not set'}
+        </span>
+      </div>
+
+      {!hasTwoFactor ? (
+        <div style={{
+          padding: '12px 14px', background: 'var(--bg-2)',
+          border: '1px solid var(--line)', borderRadius: 'var(--radius)',
+          display: 'flex', gap: 10, alignItems: 'center',
+        }}>
+          <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--text-3)', flexShrink: 0 }} />
+          <div style={{ fontSize: 13, color: 'var(--text-3)' }}>
+            Enable an authenticator app or passkey first to generate backup codes.
+          </div>
+        </div>
+      ) : codes ? (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+        >
+          <div style={{
+            padding: '12px 14px',
+            background: 'var(--bg-2)',
+            border: '1px solid var(--accent)',
+            borderRadius: 'var(--radius)',
+            fontSize: 12.5,
+            color: 'var(--text)',
+            lineHeight: 1.5,
+          }}>
+            Save these codes somewhere safe. They will not be shown again once you close or leave this page.
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+              gap: 8,
+            }}
+          >
+            {codes.map((code) => (
+              <div
+                key={code}
+                className="mono"
+                style={{
+                  padding: '10px 12px',
+                  textAlign: 'center',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  letterSpacing: '0.06em',
+                  background: 'var(--bg-2)',
+                  border: '1px solid var(--line)',
+                  borderRadius: 'var(--radius)',
+                  color: 'var(--text)',
+                }}
+              >
+                {code}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={handleCopyAll}>
+              <Icons.Copy size={14} /> Copy all
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={handleDownload}>
+              <Icons.Download size={14} /> Download .txt
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setCodes(null)}>
+              <Icons.Check size={14} /> Done / Hide codes
+            </button>
+          </div>
+        </motion.div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{
+            padding: '12px 14px', background: 'var(--bg-2)',
+            border: '1px solid var(--line)', borderRadius: 'var(--radius)',
+            display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap',
+          }}>
+            <div style={{ fontSize: 13, color: 'var(--text-2)' }}>
+              {total > 0
+                ? `${remaining} of ${total} backup codes remaining. Each code can only be used once at sign-in.`
+                : 'Generate 5 single-use codes in case you lose access to your authenticator app or passkey.'}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', paddingTop: 4, flexWrap: 'wrap' }}>
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              className="btn btn-primary btn-sm"
+              disabled={busy || !hasTwoFactor}
+              onClick={() => (total > 0 ? setConfirmRegenerate(true) : generate())}
+            >
+              {total > 0 ? <Icons.Refresh size={14} /> : <Icons.Plus size={14} />}
+              {total > 0 ? 'Regenerate backup codes' : 'Generate backup codes'}
+            </motion.button>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        isOpen={confirmRegenerate}
+        onClose={() => setConfirmRegenerate(false)}
+        onConfirm={generate}
+        title="Regenerate backup codes"
+        message="All previous backup codes will be invalidated immediately and replaced with 5 new codes."
+        confirmText="Regenerate"
         confirmVariant="danger"
         loading={busy}
       />

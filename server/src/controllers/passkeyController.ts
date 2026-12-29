@@ -9,6 +9,7 @@ import {
 import {
   CHALLENGE_COOKIE,
   PASSKEY_REG_COOKIE,
+  hasSecondFactor,
   issueChallengeCookie,
   issuePasskeyRegCookie,
   issueSessionCookie,
@@ -173,6 +174,9 @@ export const removePasskey = async (req: Request, res: Response, next: NextFunct
     }
 
     passkey.deleteOne();
+    if (!hasSecondFactor(user)) {
+      user.set('backupCodes', []);
+    }
     await user.save();
 
     res.json({

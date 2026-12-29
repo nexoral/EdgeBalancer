@@ -51,8 +51,8 @@ AI agents and developers **must adhere** to the following inviolable constraints
 2. **Deterministic Encryption**: Cloudflare credentials are encrypted at rest using AES-256-GCM. The initialization vector (IV) and GCM auth tag are stored alongside ciphertext. `ENCRYPTION_KEY` must be exactly 64 hexadecimal characters (fail fast if invalid).
 3. **No Password Authentication**: Registration and authentication occur strictly via Firebase OAuth (Google and GitHub). `/register` 307-redirects to `/login`.
 4. **Identity Anchor**: The database identity anchor is the Firebase `uid` (`User.firebaseUid`). Users with matching verified/unverified emails across OAuth providers merge into the same account; duplicate accounts under the same email are blocked.
-5. **2FA Enforcement**: 2FA supports only TOTP (`totpDevices[]`) and WebAuthn Passkeys (`passkeyCredentials[]`). **No SMS, no email OTP, no recovery codes exist.**
-6. **2FA Challenge Separation**: Authentication challenge tokens (`eb_2fa`) contain a `stage: '2fa_required'` claim. The `authenticate` middleware strictly rejects any token containing `stage` — challenge cookies cannot be used as session cookies.
+5. **2FA Enforcement**: 2FA supports TOTP (`totpDevices[]`), WebAuthn Passkeys (`passkeys[]`), and 5 one-time-shown 8-digit backup codes (`backupCodes[]`, salted `crypto.scrypt` hashes, sign-in fallback only, auto-cleared when the last TOTP device/passkey is removed). **No SMS or email OTP exist.**
+6. **2FA Challenge Separation**: Authentication challenge tokens (`eb_2fa`) contain a `stage: 'pending-2fa'` claim. The `authenticate` middleware strictly rejects any token containing `stage` — challenge cookies cannot be used as session cookies.
 </security_auth_rules>
 
 <data_state_rules>
@@ -316,7 +316,7 @@ When generating code or debugging this codebase, AI models must reference these 
 | **Response Wrapper** | `{ success: boolean, data: T, message: string }` | Never return raw naked objects or inconsistent top-level payloads. |
 | **Cloudflare Calls** | Server-side only via `CloudflareClient` | Never import Cloudflare SDKs or make `fetch()` to Cloudflare in `@client`. |
 | **Passwords** | Nonexistent in schema or routes | Never suggest password reset, bcrypt, salt, or password login fields. |
-| **2FA Options** | TOTP (`otplib`) and Passkeys (`@simplewebauthn`) | Never generate SMS verification, recovery codes, or email magic links. |
+| **2FA Options** | TOTP (`otpauth`), Passkeys (`@simplewebauthn`), and 5 salted `scrypt`-hashed backup codes (sign-in only) | Never generate SMS verification or email magic links. |
 | **Worker Script Name** | Derived from user-facing name via `generateScriptName` | Never allow arbitrary user-defined script names or script name renaming after creation. |
 | **Worker Updates** | Uses Worker Versions & Deployments API | Never completely tear down a Worker to update route configs. |
 | **AI Tool Calls** | Calls `*Orchestrator` functions directly | Never rewrite ad-hoc Cloudflare or Mongo calls inside `ai/services/tools/`. |

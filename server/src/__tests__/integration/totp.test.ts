@@ -365,19 +365,76 @@ describe('POST /api/auth/2fa/remove', () => {
     expect(res.json().data.user.totpEnabled).toBe(true);
   });
 
-  it('refuses the target device own code while another device remains', async () => {
+  it('removes a device using its own code even while another device remains', async () => {
     const { cookie } = await createTestUser();
-    const lost = await enrol(cookie);
-    await enrol(cookie);
+    const target = await enrol(cookie, 'Target');
+    const other = await enrol(cookie, 'Other');
 
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/2fa/remove',
       headers: cookie,
-      payload: { deviceId: lost.deviceId, code: codeFor(lost.secret) },
+      payload: { deviceId: target.deviceId, code: codeFor(target.secret) },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().data.user.totpDevices).toHaveLength(1);
+    expect(res.json().data.user.totpDevices[0].id).toBe(other.deviceId);
+    expect(res.json().data.user.totpEnabled).toBe(true);
+  });
+
+  it('keeps backup codes when another TOTP device remains and clears them on last removal', async () => {
+    const { user, cookie } = await createTestUser();
+    const first = await enrol(cookie, 'First');
+    const second = await enrol(cookie, 'Second');
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/backup-codes/generate',
+      headers: cookie,
+    });
+
+    const removeFirst = await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/remove',
+      headers: cookie,
+      payload: { deviceId: first.deviceId, code: codeFor(first.secret) },
+    });
+
+    expect(removeFirst.statusCode).toBe(200);
+    expect(removeFirst.json().data.user.backupCodesRemaining).toBe(5);
+    expect(removeFirst.json().data.user.backupCodesTotal).toBe(5);
+
+    const removeSecond = await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/remove',
+      headers: cookie,
+      payload: { deviceId: second.deviceId, code: codeFor(second.secret) },
+    });
+
+    expect(removeSecond.statusCode).toBe(200);
+    expect(removeSecond.json().data.user.totpEnabled).toBe(false);
+    expect(removeSecond.json().data.user.backupCodesRemaining).toBe(0);
+    expect(removeSecond.json().data.user.backupCodesTotal).toBe(0);
+
+    const stored = await User.findById(user._id);
+    expect(stored!.backupCodes).toHaveLength(0);
+  });
+
+  it('returns multi-device error message when code does not match any app', async () => {
+    const { cookie } = await createTestUser();
+    const first = await enrol(cookie, 'First');
+    await enrol(cookie, 'Second');
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/remove',
+      headers: cookie,
+      payload: { deviceId: first.deviceId, code: '000000' },
     });
 
     expect(res.statusCode).toBe(400);
+    expect(res.json().message).toBe('That code is not valid. Use a code from any of your authenticator apps.');
   });
 
   it('the last device is removed with its own code and turns two-factor off', async () => {

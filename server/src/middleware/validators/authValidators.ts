@@ -35,6 +35,13 @@ const codeErrors = (body: any): string[] => {
 
 export const totpCodeValidation = [validateBody(codeErrors)];
 
+export const backupCodeValidation = [
+  validateBody((body) => {
+    const code = typeof body?.code === 'string' ? body.code.replace(/[\s-]/g, '') : '';
+    return /^\d{8}$/.test(code) ? [] : ['An 8-digit backup code is required'];
+  }),
+];
+
 export const totpDeviceValidation = [
   validateBody((body) => {
     const errors = codeErrors(body);

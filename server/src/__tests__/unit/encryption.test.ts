@@ -39,3 +39,29 @@ describe('decrypt', () => {
     expect(() => decrypt(encrypted, iv, badTag)).toThrow();
   });
 });
+
+describe('ENCRYPTION_KEY validation', () => {
+  const originalKey = process.env.ENCRYPTION_KEY;
+
+  afterEach(() => {
+    process.env.ENCRYPTION_KEY = originalKey;
+  });
+
+  it('rejects a 64-character non-hex key', () => {
+    process.env.ENCRYPTION_KEY = 'z'.repeat(64);
+    expect(() => encrypt(PLAINTEXT)).toThrow(/64 characters/);
+    expect(() => decrypt('00', '0'.repeat(24), '0'.repeat(32))).toThrow(/64 characters/);
+  });
+
+  it('accepts a whitespace-padded valid 64-character hex key', () => {
+    const valid = 'a'.repeat(64);
+    process.env.ENCRYPTION_KEY = `  ${valid}\n`;
+    const { encrypted, iv, tag } = encrypt(PLAINTEXT);
+    expect(decrypt(encrypted, iv, tag)).toBe(PLAINTEXT);
+  });
+
+  it('rejects a whitespace-padded invalid key', () => {
+    process.env.ENCRYPTION_KEY = `  ${'g'.repeat(64)}  `;
+    expect(() => encrypt(PLAINTEXT)).toThrow(/64 characters/);
+  });
+});

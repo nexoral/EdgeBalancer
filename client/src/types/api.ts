@@ -21,6 +21,8 @@ export interface User {
   totpDevices?: Credential[];
   passkeys?: Credential[];
   preferredSecondFactor?: SecondFactorMethod | null;
+  backupCodesRemaining?: number;
+  backupCodesTotal?: number;
   plan?: 'free' | 'trial' | 'student' | 'pro' | 'student-annual' | 'pro-annual';
   planExpiresAt?: string | null;
   isPro?: boolean;
@@ -31,6 +33,7 @@ export interface User {
 }
 
 export type SecondFactorMethod = 'totp' | 'passkey';
+export type ChallengeMethod = SecondFactorMethod | 'backup';
 
 export interface Credential {
   id: string;
