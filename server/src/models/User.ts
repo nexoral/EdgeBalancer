@@ -20,6 +20,13 @@ export interface IPasskey {
   createdAt: Date;
 }
 
+export interface IBackupCode {
+  _id: Types.ObjectId;
+  hash: string;
+  salt: string;
+  usedAt: Date | null;
+}
+
 export type SecondFactorMethod = 'totp' | 'passkey';
 
 export interface IUser extends Document {
@@ -48,6 +55,7 @@ export interface IUser extends Document {
   cloudflareOAuthConnected?: boolean;
   totpDevices: Types.DocumentArray<ITotpDevice>;
   passkeys: Types.DocumentArray<IPasskey>;
+  backupCodes: Types.DocumentArray<IBackupCode>;
   preferredSecondFactor?: SecondFactorMethod | null;
   paymentId?: Types.ObjectId | null;
   hasEverSubscribed?: boolean;
@@ -87,6 +95,15 @@ const PasskeySchema = new Schema<IPasskey>(
     counter: { type: Number, default: 0 },
     transports: { type: [String], default: [] },
     createdAt: { type: Date, default: Date.now },
+  },
+  { _id: true }
+);
+
+const BackupCodeSchema = new Schema<IBackupCode>(
+  {
+    hash: { type: String, required: true },
+    salt: { type: String, required: true },
+    usedAt: { type: Date, default: null },
   },
   { _id: true }
 );
@@ -202,6 +219,10 @@ const UserSchema = new Schema<IUser>(
     },
     passkeys: {
       type: [PasskeySchema],
+      default: [],
+    },
+    backupCodes: {
+      type: [BackupCodeSchema],
       default: [],
     },
     preferredSecondFactor: {

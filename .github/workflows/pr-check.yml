@@ -9,8 +9,8 @@ on:
     types: [opened, synchronize, reopened]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   # ─────────────────────────────────────────────────────────────────────────────
@@ -105,6 +105,9 @@ jobs:
   auto-merge:
     name: Auto-Merge PR and Delete Branch
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     needs: [changes, client-test, server-test]
     if: |
       always() &&

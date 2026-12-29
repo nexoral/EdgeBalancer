@@ -1,0 +1,70 @@
+schema: spec-driven
+
+context: |
+  EdgeBalancer is a SaaS control plane (`client/`: Next.js 16, React 19, TypeScript strict, Tailwind v4; `server/`: Fastify 5, TypeScript strict, MongoDB/Mongoose, Redis, BullMQ, MCP). Runtime traffic flows directly from end users to Cloudflare Workers in the customer's Cloudflare account — never through EdgeBalancer servers.
+
+  Security & Auth invariants:
+  - Cloudflare API calls are server-only via `server/src/services/cloudflareClient.ts`. Never call Cloudflare APIs or expose Cloudflare tokens in `client/`.
+  - All client-to-server calls use `${NEXT_PUBLIC_API_URL}/api` with `withCredentials: true` (httpOnly cookies). Never store JWTs in `localStorage` or `sessionStorage`.
+  - Cloudflare credentials are encrypted at rest with AES-256-GCM (IV + GCM tag stored alongside ciphertext). `ENCRYPTION_KEY` must be exactly 64 hex chars (fail fast on boot otherwise). Never log plaintext tokens or secrets.
+  - Authentication is Firebase OAuth only (Google + GitHub). No passwords exist; `/register` 307-redirects to `/login`. Identity anchor is `User.firebaseUid`.
+  - 2FA supports TOTP (`totpDevices[]`, `hasTotp()` is single source of truth, 90s single-use lock), WebAuthn passkeys (`passkeys[]`), and 5 one-time-shown 8-digit backup codes (`backupCodes[]`, salted `crypto.scrypt` hashes, sign-in fallback only, auto-cleared when the last TOTP/passkey is removed). No SMS or email OTP exist.
+  - 2FA challenge tokens (`eb_2fa`) carry `stage: 'pending-2fa'`; `authenticate` middleware must reject any token containing `stage`.
+
+  Data, Worker & Concurrency invariants:
+  - Load balancer and Gateway names are 3-50 chars, lowercase alphanumeric with hyphens, locked after creation. `scriptName` is derived via `generateScriptName(name)` with compound unique index `{ userId, scriptName }`.
+  - One Cloudflare account per EdgeBalancer account, enforced via HMAC-SHA256 sparse-unique `cloudflareAccountHash`.
+  - Every successful create/update writes an immutable `Session` snapshot; mark previous snapshots `isActive: false` instead of mutating in place.
+  - Worker updates use the Worker Versions + Deployments API (never tear down/re-deploy scripts for updates). Hostname changes follow detach -> re-attach. Custom Domains silently beat Routes on hostname conflicts; bypass routes without scripts are ignored.
+  - Multi-step mutations claim Redis lock `lb:create:{accountId}:{scriptName}` (`SET NX EX`), release in `finally`, and fail-open if Redis is down. Rollback runs ONLY while holding the lock to prevent deleting a concurrent winner's Worker.
+  - POST/PUT mutation routes use `fastifyIdempotency` (`Idempotency-Key` header). Orchestrators check `cancellation.throwIfCancelled()` between external steps.
+
+  API, AI & UI invariants:
+  - All REST responses follow `{ success: boolean, data: T, message: string }`.
+  - AI and MCP tools execute for real via the exact same `*Orchestrator` functions as REST controllers (identical locking and rollback). AI runs stop immediately on 409 conflict or second tool failure.
+  - On the client, keep `AiReplyInput` state isolated from `AiAgentModal` (avoids backdrop blur lag), use `@simplewebauthn/browser` for passkeys, and keep `OtpInput.tsx` auto-submitting on the 6th digit with no manual submit button.
+
+  Code conventions & minimalism:
+  - Naming: `kebab-case.{controller,orchestrator,service,types}.ts` in `server/src/modules/`, `camelCase.ts` in flat legacy routes/controllers, `PascalCase.tsx` for React components, `I` prefix for Mongoose interfaces.
+  - Minimal changes only: delete over add, avoid unnecessary wrappers or dependencies, omit trivial comments (only `// ponytail: <ceiling> — <upgrade path>` for deliberate shortcuts).
+
+  Governance (ask user before acting):
+  - Never run `git commit` or `git push`, drop MongoDB collections/indexes, deploy live production Cloudflare Workers outside mocked tests, or spawn exploratory subagents without explicit user approval.
+
+rules:
+  proposal:
+    - "Always state what is in scope and out of scope."
+    - "Identify affected subsystems (`client/`, `server/`, `k8s/`, MCP, Worker templates) and any changes to API contracts, MongoDB indexes, or Cloudflare deployment flows."
+    - "Flag any governance-gated actions (index drops, live Cloudflare mutations, breaking changes)."
+    - "Stay grounded in EdgeBalancer invariants: never propose password auth, SMS/email 2FA, or client-side Cloudflare calls."
+  specs:
+    - "Specify REST endpoints using `/api/...` paths, the `{ success, data, message }` response wrapper, and httpOnly cookie auth boundaries."
+    - "Cover edge cases, concurrency, failure modes, and security invariants (2FA `stage` rejection, Redis lock 409 conflicts, cancellation, idempotency, AES-256-GCM handling, `cloudflareAccountHash` uniqueness)."
+    - "Require immutable `Session` snapshots (`isActive: false` on prior records) for any Load Balancer or Gateway mutation."
+    - "Require AI and MCP tools to share the exact same orchestrators and rollback guarantees as REST endpoints."
+  design:
+    - "Follow the `server/src/modules/` vertical-slice pattern (`controllers/` -> `orchestrators/` -> `services/` -> `*.routes.ts`) on the backend and Next.js App Router with isolated client state on the frontend."
+    - "For multi-step mutations, specify the Redis lock (`lb:create:{accountId}:{scriptName}`), lock-scoped rollback steps, `cancellation.throwIfCancelled()` checkpoints, and `fastifyIdempotency`."
+    - "Use Worker Versions + Deployments API for Worker updates and detach -> re-attach for hostname changes."
+    - "Preserve backward compatibility, trace callers and trust boundaries first, and prefer existing dependencies or platform built-ins over adding new packages."
+    - "Never expose plaintext credentials or tokens in logs, error responses, or client payloads."
+  tasks:
+    - "Order tasks by dependency: data/contracts -> backend services/orchestrators -> routes/MCP/AI tools -> frontend -> tests and verification."
+    - "Include verification tasks for every touched subsystem: `cd client && npx tsc --noEmit && npm test -- --runInBand` and/or `cd server && npx tsc --ignoreDeprecations 6.0 --noEmit && npm run build && npm test`."
+    - 'Include a Graphify rebuild task when code files change: `python3 -c "from graphify.watch import _rebuild_code; from pathlib import Path; _rebuild_code(Path(''.''))"`.'
+    - "Put explicit user-approval checkpoints before any `git commit`, `git push`, DB index drop, or live Cloudflare deployment."
+
+operations:
+  apply:
+    guidance:
+      - "Read the relevant subsystem guide (`client/AGENTS.md` or `server/AGENTS.md`) and `ARCHITECTURE.md` before editing code."
+      - "Grep all callers before changing shared code; fix root causes once in shared code rather than patching callsites."
+      - "Keep diffs minimal and preserve validation, error handling, locking, rollback, and cancellation safeguards."
+      - "In server integration tests, assign unique `firebaseUid` values when creating multiple users; run client tests with `--runInBand`."
+      - "Run required typecheck, build, and tests before finishing, and end implementation replies with 1-2 lines listing what was skipped/unchecked and any remaining risk."
+  archive:
+    guidance:
+      - "Confirm required client/server typecheck, server build, and test verification passed before archiving (or explicitly record what was skipped and why)."
+      - "Confirm Graphify was rebuilt if code files were modified."
+      - "Summarize updated main specs, archived change location, and any deferred `// ponytail:` shortcuts or risks."
+      - "Do not run `git commit` or `git push` without explicit user approval."

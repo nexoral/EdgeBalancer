@@ -26,7 +26,7 @@ When working in a subsystem, read its scoped `AGENTS.md` for local rules and arc
 * **Credentials AES-256-GCM**: Cloudflare tokens encrypted at rest. IV + GCM tag stored alongside. `ENCRYPTION_KEY` must be exactly 64 hex chars — fail fast otherwise.
 * **Auth**: Firebase OAuth (Google + GitHub) → JWT in httpOnly cookie (24h). Identity anchor is Firebase `uid`. 2FA challenge tokens carry `stage` and `authenticate` rejects any token with `stage`.
 * **LB Names**: 3–50 chars, lowercase + hyphens, locked after creation. `scriptName` derived from name, unique per user (`{userId, scriptName}`).
-* **2FA**: Authenticator TOTP + WebAuthn passkeys only. 2FA is on iff ≥1 confirmed device (`hasTotp()` is single source of truth). Single-use TOTP lock 90s.
+* **2FA**: Authenticator TOTP + WebAuthn passkeys + 5 one-time-shown 8-digit backup codes (salted `crypto.scrypt` hashes, sign-in fallback only, auto-cleared when the last TOTP/passkey is removed). 2FA is on iff ≥1 confirmed TOTP device or passkey (`hasTotp()` / `hasSecondFactor()` are single source of truth). Single-use TOTP lock 90s. No SMS or email OTP.
 * **Cloudflare Link**: One CF account per EdgeBalancer account (`cloudflareAccountHash` sparse-unique).
 * **Worker Updates**: Use Worker Versions + Deployments API (not script re-deploy). Hostname change = detach → re-attach.
 * **AI Tool Execution**: Destructive AI tools execute for real via the exact same REST orchestrators (identical rollback).

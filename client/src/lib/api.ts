@@ -104,6 +104,16 @@ class ApiClient {
     return response.data;
   }
 
+  async generateBackupCodes(): Promise<ApiResponse> {
+    const response = await this.client.post('/auth/2fa/backup-codes/generate');
+    return response.data;
+  }
+
+  async verifyBackupCode(data: { code: string }): Promise<ApiResponse> {
+    const response = await this.client.post('/auth/2fa/backup-codes/verify', data);
+    return response.data;
+  }
+
   async updatePhoneNumber(phone: string): Promise<ApiResponse<{ phoneNumber: string }>> {
     const response = await this.client.put('/auth/phone', { phone });
     return response.data;

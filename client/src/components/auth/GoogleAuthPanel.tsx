@@ -8,7 +8,7 @@ import { OtpInput } from '@/components/auth/OtpInput';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { Icons } from '@/components/shared/Icons';
 import toast from 'react-hot-toast';
-import type { SecondFactorMethod } from '@/types/api';
+import type { ChallengeMethod, SecondFactorMethod } from '@/types/api';
 
 const COPY = {
   step: 'signin' as const,
@@ -25,18 +25,25 @@ const COPY = {
   failureGithub: 'GitHub sign-in failed',
 };
 
-type Stage = null | 'passkey' | 'totp' | 'choose';
-type Busy = 'google' | 'github' | 'passkey' | 'totp' | null;
+type Stage = null | 'passkey' | 'totp' | 'backup' | 'choose';
+type Busy = 'google' | 'github' | 'passkey' | 'totp' | 'backup' | null;
+
+function formatBackupCodeInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
+}
 
 export function GoogleAuthPanel() {
   const router = useRouter();
-  const { user, loginWithGoogle, loginWithGitHub, verifyTotp, verifyPasskey, loading: authLoading } = useAuth();
+  const { user, loginWithGoogle, loginWithGitHub, verifyTotp, verifyPasskey, verifyBackupCode, loading: authLoading } = useAuth();
   const copy = COPY;
   const [busy, setBusy] = useState<Busy>(null);
   const [stage, setStage] = useState<Stage>(null);
-  const [methods, setMethods] = useState<SecondFactorMethod[]>([]);
+  const [methods, setMethods] = useState<ChallengeMethod[]>([]);
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState(false);
+  const [backupCode, setBackupCode] = useState('');
+  const [backupError, setBackupError] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
 
   useEffect(() => {
@@ -66,7 +73,7 @@ export function GoogleAuthPanel() {
 
   const handleLogin = async (
     provider: 'google' | 'github',
-    login: () => Promise<{ twoFactorRequired: boolean; methods: SecondFactorMethod[]; preferred: SecondFactorMethod | null }>,
+    login: () => Promise<{ twoFactorRequired: boolean; methods: ChallengeMethod[]; preferred: SecondFactorMethod | null }>,
     success: string,
     failure: string
   ) => {
@@ -76,9 +83,10 @@ export function GoogleAuthPanel() {
 
       if (twoFactorRequired) {
         setMethods(available);
-        const next = preferred && available.includes(preferred)
+        const primary = available.filter((method): method is SecondFactorMethod => method !== 'backup');
+        const next: Stage = preferred && primary.includes(preferred)
           ? preferred
-          : available.length === 1 ? available[0] : 'choose';
+          : primary.length === 1 ? primary[0] : 'choose';
 
         if (next === 'passkey') {
           await startPasskey();
@@ -114,6 +122,28 @@ export function GoogleAuthPanel() {
     }
   };
 
+  const handleBackupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const digits = backupCode.replace(/\D/g, '');
+    if (digits.length !== 8) {
+      setBackupError(true);
+      toast.error('Enter an 8-digit backup code');
+      return;
+    }
+
+    setBusy('backup');
+    setBackupError(false);
+    try {
+      await verifyBackupCode(digits);
+      finish('Signed in');
+    } catch (error: any) {
+      toast.error(error.message || 'That backup code is not valid');
+      setBackupError(true);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg)]">
@@ -139,18 +169,32 @@ export function GoogleAuthPanel() {
       </div>
     );
 
+    const heading =
+      stage === 'passkey'
+        ? 'Fetching Passkey'
+        : stage === 'totp'
+          ? 'Two-factor code'
+          : stage === 'backup'
+            ? 'Backup code'
+            : 'Choose a method';
+
+    const subtitle =
+      stage === 'passkey'
+        ? 'Confirm with your passkey, security key or password manager.'
+        : stage === 'totp'
+          ? 'Enter the 6-digit code from any of your authenticator apps.'
+          : stage === 'backup'
+            ? 'Enter one of your unused 8-digit backup codes.'
+            : 'How would you like to confirm it is you?';
+
     return (
-      <AuthLayout step="signin" onBack={() => { setStage(null); setMethods([]); }}>
+      <AuthLayout step="signin" onBack={() => { setStage(null); setMethods([]); setBackupCode(''); setBackupError(false); }}>
         <div className="kicker mb-2">// Step 02 of 02</div>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
-          {stage === 'passkey' ? 'Fetching Passkey' : stage === 'totp' ? 'Two-factor code' : 'Choose a method'}
+          {heading}
         </h2>
         <p className="text-xs sm:text-sm text-[var(--text-3)] mt-2 mb-6 leading-relaxed">
-          {stage === 'passkey'
-            ? 'Confirm with your passkey, security key or password manager.'
-            : stage === 'totp'
-              ? 'Enter the 6-digit code from any of your authenticator apps.'
-              : 'How would you like to confirm it is you?'}
+          {subtitle}
         </p>
 
         {stage === 'passkey' && (
@@ -186,6 +230,33 @@ export function GoogleAuthPanel() {
           </>
         )}
 
+        {stage === 'backup' && (
+          <form onSubmit={handleBackupSubmit} className="flex flex-col gap-3">
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              aria-label="8-digit backup code"
+              placeholder="1234-5678"
+              value={backupCode}
+              disabled={busy !== null}
+              autoFocus
+              onChange={(e) => {
+                setBackupCode(formatBackupCodeInput(e.target.value));
+                if (backupError) setBackupError(false);
+              }}
+              className={`input mono text-center text-lg tracking-[0.18em] ${backupError ? 'border-[var(--red)]' : ''}`}
+            />
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg w-full justify-center"
+              disabled={busy !== null || backupCode.replace(/\D/g, '').length !== 8}
+            >
+              {busy === 'backup' ? 'Verifying...' : 'Verify backup code'}
+            </button>
+          </form>
+        )}
+
         {stage === 'choose' && (
           <div className="flex flex-col gap-3">
             {methods.map((method) => (
@@ -193,10 +264,26 @@ export function GoogleAuthPanel() {
                 key={method}
                 type="button"
                 className="btn btn-ghost btn-lg w-full justify-start gap-3 shadow-xs"
-                onClick={() => (method === 'passkey' ? startPasskey() : setStage('totp'))}
+                onClick={() => {
+                  if (method === 'passkey') {
+                    startPasskey();
+                  } else if (method === 'backup') {
+                    setBackupCode('');
+                    setBackupError(false);
+                    setStage('backup');
+                  } else {
+                    setStage('totp');
+                  }
+                }}
               >
-                {method === 'passkey' ? <Icons.Key size={16} /> : <Icons.Lock size={16} />}
-                <span>{method === 'passkey' ? 'Passkey or security key' : 'Authenticator app code'}</span>
+                {method === 'passkey' ? <Icons.Key size={16} /> : method === 'backup' ? <Icons.Shield size={16} /> : <Icons.Lock size={16} />}
+                <span>
+                  {method === 'passkey'
+                    ? 'Passkey or security key'
+                    : method === 'backup'
+                      ? 'Use a backup code'
+                      : 'Authenticator app code'}
+                </span>
               </button>
             ))}
           </div>

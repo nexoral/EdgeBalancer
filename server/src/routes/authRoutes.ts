@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { logout, getCurrentUser, googleAuth, updatePhoneNumber } from '../controllers/authController';
 import { setupTotp, confirmTotp, removeTotp, verifyTotpLogin } from '../controllers/totpController';
+import { generateBackupCodes, verifyBackupCodeLogin } from '../controllers/backupCodeController';
 import {
   passkeyRegisterOptions,
   passkeyRegisterVerify,
@@ -19,6 +20,7 @@ import {
   renameValidation,
   totpCodeValidation,
   totpDeviceValidation,
+  backupCodeValidation,
 } from '../middleware/validators/authValidators';
 import { authenticate } from '../middleware/auth';
 import { runHandlers } from '../utils/routeRunner';
@@ -37,6 +39,9 @@ export default async function authRoutes(app: FastifyInstance) {
   app.post('/2fa/confirm', { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, ...totpDeviceValidation, confirmTotp], request, reply));
   app.post('/2fa/remove',  { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, ...totpDeviceValidation, removeTotp], request, reply));
   app.post('/2fa/verify',  { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([...totpCodeValidation, verifyTotpLogin], request, reply));
+
+  app.post('/2fa/backup-codes/generate', { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, generateBackupCodes], request, reply));
+  app.post('/2fa/backup-codes/verify',   { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([...backupCodeValidation, verifyBackupCodeLogin], request, reply));
 
   app.post('/2fa/passkey/register/options', { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, passkeyRegisterOptions], request, reply));
   app.post('/2fa/passkey/register/verify',  { config: { rateLimit: STRICT } }, async (request, reply) => runHandlers([authenticate, ...credentialNameValidation, ...passkeyResponseValidation, passkeyRegisterVerify], request, reply));

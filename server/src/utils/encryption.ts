@@ -2,7 +2,7 @@ import crypto from 'crypto';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12;
-const KEY_LENGTH_HEX = 64;
+const HEX_64_RE = /^[0-9a-fA-F]{64}$/;
 
 export interface EncryptedData {
   encrypted: string;
@@ -11,8 +11,8 @@ export interface EncryptedData {
 }
 
 const getKey = (): Buffer => {
-  const key = process.env.ENCRYPTION_KEY;
-  if (!key || key.length !== KEY_LENGTH_HEX) {
+  const key = process.env.ENCRYPTION_KEY?.trim();
+  if (!key || !HEX_64_RE.test(key)) {
     throw new Error('ENCRYPTION_KEY must be a 32-byte hex string (64 characters)');
   }
   return Buffer.from(key, 'hex');

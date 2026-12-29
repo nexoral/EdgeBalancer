@@ -27,6 +27,9 @@ export const availableMethods = (user: IUser): SecondFactorMethod[] => {
 
 export const hasSecondFactor = (user: IUser): boolean => availableMethods(user).length > 0;
 
+export const hasUnusedBackupCodes = (user: IUser): boolean =>
+  (user.backupCodes ?? []).some((code) => !code.usedAt);
+
 /** The user object every authenticated response returns. Secrets never appear here. */
 export const toUserPayload = (user: IUser) => {
   const payment = user.paymentId && typeof user.paymentId === 'object' && 'plan' in user.paymentId
@@ -59,6 +62,8 @@ export const toUserPayload = (user: IUser) => {
       name: passkey.name,
       createdAt: passkey.createdAt,
     })),
+    backupCodesRemaining: (user.backupCodes ?? []).filter((code) => !code.usedAt).length,
+    backupCodesTotal: (user.backupCodes ?? []).length,
     preferredSecondFactor: user.preferredSecondFactor ?? null,
     plan,
     planExpiresAt,

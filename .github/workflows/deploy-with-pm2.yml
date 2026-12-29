@@ -7,6 +7,10 @@ on:
       - 'server/**'
   workflow_dispatch:
 
+concurrency:
+  group: production-pm2-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy-with-pm2:
     name: Deploy with PM2

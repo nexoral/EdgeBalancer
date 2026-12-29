@@ -215,6 +215,43 @@ describe('POST /api/auth/google with a passkey enrolled', () => {
     expect(res.json().data.user).toBeDefined();
     expect(setCookies(res).some((c) => c.startsWith('eb_sid='))).toBe(true);
   });
+
+  it('keeps backup codes when another passkey remains and clears them on last passkey removal', async () => {
+    const { user, cookie } = await createTestUser({ firebaseUid: 'uid-pk-backup' });
+    const first = await addPasskey(cookie, 'Key 1', 'cred-bk-1');
+    const second = await addPasskey(cookie, 'Key 2', 'cred-bk-2');
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/backup-codes/generate',
+      headers: cookie,
+    });
+
+    const removeFirst = await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/passkey/remove',
+      headers: cookie,
+      payload: { passkeyId: first.verify.json().data.passkeyId },
+    });
+
+    expect(removeFirst.statusCode).toBe(200);
+    expect(removeFirst.json().data.user.backupCodesRemaining).toBe(5);
+    expect(removeFirst.json().data.user.backupCodesTotal).toBe(5);
+
+    const removeSecond = await app.inject({
+      method: 'POST',
+      url: '/api/auth/2fa/passkey/remove',
+      headers: cookie,
+      payload: { passkeyId: second.verify.json().data.passkeyId },
+    });
+
+    expect(removeSecond.statusCode).toBe(200);
+    expect(removeSecond.json().data.user.backupCodesRemaining).toBe(0);
+    expect(removeSecond.json().data.user.backupCodesTotal).toBe(0);
+
+    const stored = await User.findById(user._id);
+    expect(stored!.backupCodes).toHaveLength(0);
+  });
 });
 
 describe('POST /api/auth/2fa/passkey/auth', () => {

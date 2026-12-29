@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { getFirebaseAuth, googleAuthProvider, githubAuthProvider } from '@/lib/firebase';
-import type { SecondFactorMethod, User } from '@/types/api';
+import type { ChallengeMethod, SecondFactorMethod, User } from '@/types/api';
 import { authenticateWithPasskey } from '@/lib/passkey';
 import { signInWithPopup, signOut, AuthProvider as FirebaseAuthProvider } from 'firebase/auth';
 
@@ -14,13 +14,14 @@ interface AuthContextType {
   loginWithGitHub: () => Promise<TwoFactorChallenge>;
   verifyTotp: (code: string) => Promise<void>;
   verifyPasskey: () => Promise<void>;
+  verifyBackupCode: (code: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
 export interface TwoFactorChallenge {
   twoFactorRequired: boolean;
-  methods: SecondFactorMethod[];
+  methods: ChallengeMethod[];
   preferred: SecondFactorMethod | null;
 }
 
@@ -158,6 +159,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(response.data.user);
   };
 
+  const verifyBackupCode = async (code: string) => {
+    const response = await api.verifyBackupCode({ code });
+
+    if (!response.success || !response.data?.user) {
+      throw new Error(response.message || 'Verification failed');
+    }
+
+    setUser(response.data.user);
+  };
+
   const logout = async () => {
     await api.logout();
     setUser(null);
@@ -168,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, loginWithGoogle, loginWithGitHub, verifyTotp, verifyPasskey, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, loginWithGoogle, loginWithGitHub, verifyTotp, verifyPasskey, verifyBackupCode, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,6 +1,6 @@
 import { User } from '../models/User';
 import { addDevice, confirmedDevices, verifyAgainst } from '../services/totpService';
-import { CHALLENGE_COOKIE, issueSessionCookie, toUserPayload } from '../utils/authSession';
+import { CHALLENGE_COOKIE, hasSecondFactor, issueSessionCookie, toUserPayload } from '../utils/authSession';
 import { verifyToken } from '../utils/jwt';
 import type { AppRequest as Request, AppResponse as Response, NextFunction } from '../types/http';
 
@@ -75,22 +75,22 @@ export const removeTotp = async (req: Request, res: Response, next: NextFunction
       throw new Error('Authenticator app not found');
     }
 
-    // Removing a lost phone means its codes are unavailable, so another device has to authorise it.
-    // Only when it is the last one does its own code count — that path turns two-factor off.
-    const others = confirmedDevices(user).filter((other) => !other._id.equals(device._id));
-    const candidates = others.length > 0 ? others : [device];
+    const candidates = confirmedDevices(user);
 
     const verified = await verifyAgainst(candidates, code, user._id.toString());
     if (!verified) {
       res.status(400);
       throw new Error(
-        others.length > 0
-          ? 'That code is not valid. Use a code from one of your other authenticator apps.'
+        candidates.length > 1
+          ? 'That code is not valid. Use a code from any of your authenticator apps.'
           : 'That code is not valid. Check your authenticator app and try again.'
       );
     }
 
     device.deleteOne();
+    if (!hasSecondFactor(user)) {
+      user.set('backupCodes', []);
+    }
     await user.save();
 
     res.json({

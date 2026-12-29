@@ -22,6 +22,7 @@ const authState = (over: Partial<ReturnType<typeof useAuth>> = {}) => ({
   loginWithGitHub: jest.fn().mockResolvedValue({ twoFactorRequired: false, methods: [], preferred: null }),
   verifyTotp: jest.fn().mockResolvedValue(undefined),
   verifyPasskey: jest.fn().mockResolvedValue(undefined),
+  verifyBackupCode: jest.fn().mockResolvedValue(undefined),
   logout: jest.fn(),
   refreshUser: jest.fn(),
   ...over,
@@ -125,6 +126,24 @@ describe('GoogleAuthPanel', () => {
     await screen.findByLabelText('6-digit authentication code');
 
     expect(screen.queryByRole('button', { name: /Try another way/i })).not.toBeInTheDocument();
+  });
+
+  it('shows "Try another way" for totp + backup and submits an 8-digit backup code', async () => {
+    const verifyBackupCode = jest.fn().mockResolvedValue(undefined);
+    mockUseAuth.mockReturnValue(authState({ loginWithGoogle: challenge(['totp', 'backup'], null), verifyBackupCode }));
+
+    await signIn();
+    expect(await screen.findByLabelText('6-digit authentication code')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Try another way/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Use a backup code/i }));
+
+    const backupInput = await screen.findByLabelText('8-digit backup code');
+    await userEvent.type(backupInput, '1234-5678');
+    await userEvent.click(screen.getByRole('button', { name: /Verify backup code/i }));
+
+    await waitFor(() => expect(verifyBackupCode).toHaveBeenCalledWith('12345678'));
+    expect(push).toHaveBeenCalledWith('/overview');
   });
 
   it('falls back to the chooser when the passkey ceremony is cancelled', async () => {
